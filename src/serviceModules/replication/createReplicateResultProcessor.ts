@@ -1,5 +1,4 @@
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
-import { EVENT_LEGACY_INLINE_SKIPPED, legacyInlineTarget } from "@/serviceFeatures/legacyInlineEvents";
 import { EVENT_VAULT_REFLECTION_FAILED } from "@/common/events";
 import { ReplicateResultProcessor } from "./ReplicateResultProcessor";
 import { inspectReflection, reconcileScannedDocument } from "./replicateResultContext";
@@ -57,7 +56,6 @@ export function createReplicateResultProcessor(
         services: { API, context, keyValueDB, path, setting, vault },
         serviceModules: { fileHandler, storageAccess },
     };
-    // The Node.js CLI saves the result queue as one row per item. Other hosts keep the single key-value entry.
     const resultQueueOwner = ownsReplicationResultQueue(keyValueDB) ? keyValueDB : undefined;
     return new ReplicateResultProcessor(
         {
@@ -65,10 +63,6 @@ export function createReplicateResultProcessor(
             services: { appLifecycle, database, keyValueDB, path, replication, replicator, setting, vault },
             inspectReflection: (entry, source) => inspectReflection(inspection, entry, source),
             reconcileScannedDocument: (entry, operation) => reconcileScannedDocument(scan, entry, operation),
-            onLegacyInlineNote: (doc) => {
-                const target = legacyInlineTarget(doc);
-                if (target) context.events.emitEvent(EVENT_LEGACY_INLINE_SKIPPED, target);
-            },
             onVaultReflectionFailure: () => context.events.emitEvent(EVENT_VAULT_REFLECTION_FAILED),
             runLocalApplicationActivity,
         },

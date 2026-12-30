@@ -93,19 +93,4 @@ describe("LiveSync-owned translation catalogue", () => {
             "This file has unresolved conflicts."
         );
     });
-
-    it("keeps the additional-device P2P Fetch explanation in the LiveSync-owned provisional catalogue", () => {
-        expect(provisional.liveSyncProvisionalEnglishMessages).toMatchObject({
-            "Setup Complete: Preparing to Fetch from Another Device":
-                "Setup Complete: Preparing to Fetch from Another Device",
-            "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.":
-                "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.",
-            "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.":
-                "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.",
-            "Restart this device, then choose the source device when P2P Rebuild opens.":
-                "Restart this device, then choose the source device when P2P Rebuild opens.",
-            "Restart and Select Source Device": "Restart and Select Source Device",
-            "P2P Status pane": "P2P Status pane",
-        });
-    });
 });

@@ -131,9 +131,7 @@ export class ObsidianConfirm<T extends ObsidianServiceContext = ObsidianServiceC
         // Commonlib owns the transport decision, while LiveSync owns the
         // concrete Obsidian view which lets users revise that decision.
         const presentedMessage =
-            opt.title === "P2P Connection Request"
-                ? message.replace("Peer-to-Peer Replicator Pane", $msg("P2P Status pane"))
-                : message;
+            message;
         if (!this.hasCountdown(opt.timeout)) {
             const result = await confirmAction(
                 this._app,

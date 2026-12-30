@@ -14,8 +14,6 @@ import {
     REPLICATION_STATUS_CLOSED_ICON,
     REPLICATION_STATUS_CONNECTED_ICON,
     REPLICATION_STATUS_ERRORED_ICON,
-    REPLICATION_STATUS_JOURNAL_RECEIVE_ICON,
-    REPLICATION_STATUS_JOURNAL_SEND_ICON,
     REPLICATION_STATUS_IDLE_ICON,
     REPLICATION_STATUS_PAUSED_ICON,
     REPLICATION_STATUS_STARTED_ICON,
@@ -103,8 +101,6 @@ describe("projectReplicationStatusLabel", () => {
             ["STARTED", REPLICATION_STATUS_STARTED_ICON],
             ["PAUSED", REPLICATION_STATUS_PAUSED_ICON],
             ["CONNECTED", REPLICATION_STATUS_CONNECTED_ICON],
-            ["JOURNAL_SEND", REPLICATION_STATUS_JOURNAL_SEND_ICON],
-            ["JOURNAL_RECEIVE", REPLICATION_STATUS_JOURNAL_RECEIVE_ICON],
             ["ERRORED", REPLICATION_STATUS_ERRORED_ICON],
         ] as const;
 
@@ -259,16 +255,6 @@ describe("projectReplicationStatusLabel", () => {
         expect(
             project({ ...secondTransfer, couchDB: { phase: "one-shot", push: checkpoint(40), pull: checkpoint(50) } })
         ).toBe(`${REPLICATION_STATUS_CONNECTED_ICON} ${SENT_ARROW_ICON} 4 (0) ${RECEIVED_ARROW_ICON} 2 (0)`);
-    });
-
-    it("preserves the transfer countdown from Object Storage statistics", () => {
-        const projection = projectReplicationStatusLabel(
-            stats({ syncStatus: "JOURNAL_SEND", sent: 3, maxPushSeq: 20, lastSyncPushSeq: 17 }),
-            noNetworkActivity
-        );
-        expect(projection.message).toBe(
-            `${REPLICATION_STATUS_JOURNAL_SEND_ICON} ${SENT_ARROW_ICON} 3 (3) ${RECEIVED_ARROW_ICON} 0`
-        );
     });
 
     it("shows fast-forward checking with zero arrivals, transferred data, and the final idle count", () => {

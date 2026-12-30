@@ -230,16 +230,16 @@ describe("createStatusBarRenderer", () => {
         const { root, parent } = createFixture();
         const renderer = createStatusBarRenderer(parent);
 
-        renderer.render([{ key: "p2p", text: ` ${SENT_ARROW_ICON} `, value: "‒", suffix: " (1)" }]);
+        renderer.render([{ key: "sent", text: ` ${SENT_ARROW_ICON} `, value: "‒", suffix: " (1)" }]);
 
-        const item = findItem(root, "p2p");
+        const item = findItem(root, "sent");
         const value = findValue(item);
         expect(item.textContent).toBe(` ${SENT_ARROW_ICON} ‒ (1)`);
         expect(value.hidden).toBe(false);
         expect(value.textContent).toBe("‒");
         expect(value.style.getPropertyValue("--livesync-stat-width")).toBe("1ch");
 
-        renderer.render([{ key: "p2p", text: ` ${SENT_ARROW_ICON} `, value: 0, suffix: " (1)" }]);
+        renderer.render([{ key: "sent", text: ` ${SENT_ARROW_ICON} `, value: 0, suffix: " (1)" }]);
         expect(item.textContent).toBe(` ${SENT_ARROW_ICON} 0 (1)`);
         expect(value.style.getPropertyValue("--livesync-stat-width")).toBe("1ch");
         renderer.dispose();
@@ -390,13 +390,10 @@ describe("createStatusLineRenderer", () => {
         { key: "push-remaining", text: " (", value: 7, suffix: ")" },
         { key: "file-processing", text: " processing ", value: 8 },
         { key: "queue-replication", text: " queue ", value: 9 },
-        { key: "p2p", text: "\n" },
-        { key: "p2p-peer", text: "peer" },
-        { key: "p2p-peer-sending", text: " sending ", value: 1 },
         { key: "file-skip", text: "skip" },
     ];
 
-    it("keeps four permanent groups and routes parts by key, omitting the separator item", () => {
+    it("keeps 3 permanent groups and routes parts by key", () => {
         const { root, parent } = createFixture();
         const renderer = createStatusLineRenderer(parent);
 
@@ -404,7 +401,6 @@ describe("createStatusLineRenderer", () => {
             "livesync-stat-group livesync-stat-group-activity",
             "livesync-stat-group livesync-stat-group-replication",
             "livesync-stat-group livesync-stat-group-queues",
-            "livesync-stat-group livesync-stat-group-peers",
         ]);
         expect(root.children.every((child) => child.hidden)).toBe(true);
 
@@ -414,7 +410,6 @@ describe("createStatusLineRenderer", () => {
             "livesync-stat-group livesync-stat-group-activity",
             "livesync-stat-group livesync-stat-group-replication",
             "livesync-stat-group livesync-stat-group-queues",
-            "livesync-stat-group livesync-stat-group-peers",
         ]);
         expect(root.children.every((child) => child.hidden === false)).toBe(true);
         for (const key of ["sync-mode", "outgoing", "conflicts", "network"]) findItem(findGroup(root, "activity"), key);
@@ -422,10 +417,6 @@ describe("createStatusLineRenderer", () => {
             findItem(findGroup(root, "replication"), key);
         for (const key of ["file-processing", "queue-replication", "file-skip"])
             findItem(findGroup(root, "queues"), key);
-        for (const key of ["p2p-peer", "p2p-peer-sending"]) findItem(findGroup(root, "peers"), key);
-        expect(
-            findGroup(root, "peers").children.some((child) => child.className.split(" ").includes("livesync-stat-p2p"))
-        ).toBe(false);
         renderer.dispose();
     });
 
@@ -451,7 +442,6 @@ describe("createStatusLineRenderer", () => {
         const queuedItem = findItem(findGroup(root, "queues"), "queue-replication");
         expect(findGroup(root, "queues").hidden).toBe(false);
         expect(findGroup(root, "activity").hidden).toBe(true);
-        expect(findGroup(root, "peers").hidden).toBe(true);
 
         renderer.render(syncOnly);
         expect(findGroup(root, "queues").hidden).toBe(true);
@@ -465,21 +455,6 @@ describe("createStatusLineRenderer", () => {
         renderer.dispose();
     });
 
-    it("routes primary P2P parts without a separator into the replication group", () => {
-        const { root, parent } = createFixture();
-        const renderer = createStatusLineRenderer(parent);
-
-        renderer.render([
-            { key: "p2p-peer", text: "peer" },
-            { key: "p2p-peer-fetching", text: " fetching ", value: 2 },
-        ]);
-
-        findItem(findGroup(root, "replication"), "p2p-peer");
-        findItem(findGroup(root, "replication"), "p2p-peer-fetching");
-        expect(findGroup(root, "peers").hidden).toBe(true);
-        renderer.dispose();
-    });
-
     it("removes groups and items on dispose and ignores later renders", () => {
         const { root, parent } = createFixture();
         const externalNode = new TestElement(new TestDocument(), "strong");
@@ -487,7 +462,7 @@ describe("createStatusLineRenderer", () => {
         const renderer = createStatusLineRenderer(parent);
         renderer.render(fullParts);
         const groups = root.children.filter((node) => node !== externalNode);
-        expect(groups).toHaveLength(4);
+        expect(groups).toHaveLength(3);
 
         renderer.dispose();
         const childCountAfterDispose = root.childNodes.length;

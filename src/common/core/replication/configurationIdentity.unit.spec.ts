@@ -3,18 +3,14 @@ import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat
 import { createNewVaultSettings } from "@vrtmrz/livesync-commonlib/settings";
 import {
     getCouchDBReplicatorConfigurationIdentity,
-    getObjectStorageReplicatorConfigurationIdentity,
 } from "./configurationIdentity";
 
 describe("active Replicator configuration identity", () => {
-    it("treats an absent headers-only CouchDB cache switch as off and leaves Object Storage unaffected", () => {
+    it("treats an absent headers-only CouchDB cache switch as off", () => {
         const absent = configuredSettings();
         Reflect.deleteProperty(absent, "useCouchDBCacheControlHeadersOnly");
         expect(getCouchDBReplicatorConfigurationIdentity({ ...absent, useCouchDBCacheControlHeadersOnly: false })).toBe(
             getCouchDBReplicatorConfigurationIdentity(absent)
-        );
-        expect(getObjectStorageReplicatorConfigurationIdentity({ ...absent, useCouchDBCacheControlHeadersOnly: true })).toBe(
-            getObjectStorageReplicatorConfigurationIdentity(absent)
         );
     });
 
@@ -23,9 +19,6 @@ describe("active Replicator configuration identity", () => {
         const next = { ...previous, pathNormalizationVersion: 1 as const };
         expect(getCouchDBReplicatorConfigurationIdentity(next)).not.toBe(
             getCouchDBReplicatorConfigurationIdentity(previous)
-        );
-        expect(getObjectStorageReplicatorConfigurationIdentity(next)).not.toBe(
-            getObjectStorageReplicatorConfigurationIdentity(previous)
         );
     });
 
@@ -37,9 +30,6 @@ describe("active Replicator configuration identity", () => {
         expect(getCouchDBReplicatorConfigurationIdentity(explicitVersion0)).toBe(
             getCouchDBReplicatorConfigurationIdentity(missingVersion)
         );
-        expect(getObjectStorageReplicatorConfigurationIdentity(explicitVersion0)).toBe(
-            getObjectStorageReplicatorConfigurationIdentity(missingVersion)
-        );
     });
 
     function configuredSettings(overrides: Partial<ObsidianLiveSyncSettings> = {}): ObsidianLiveSyncSettings {
@@ -50,13 +40,6 @@ describe("active Replicator configuration identity", () => {
             couchDB_PASSWORD: "secret-a",
             couchDB_DBNAME: "vault",
             couchDB_CustomHeaders: "X-Second: two\nX-First: one",
-            endpoint: "https://objects.example.test/base",
-            accessKey: "alice",
-            secretKey: "secret-a",
-            bucket: "vault",
-            bucketPrefix: "notes/",
-            region: "auto",
-            bucketCustomHeaders: "X-Second: two\nX-First: one",
             encrypt: true,
             passphrase: "encryption-a",
             useDynamicIterationCount: false,
@@ -71,9 +54,6 @@ describe("active Replicator configuration identity", () => {
         const second = { ...first, idDerivationKey: "b".repeat(64) };
         expect(getCouchDBReplicatorConfigurationIdentity(second)).not.toBe(
             getCouchDBReplicatorConfigurationIdentity(first)
-        );
-        expect(getObjectStorageReplicatorConfigurationIdentity(second)).not.toBe(
-            getObjectStorageReplicatorConfigurationIdentity(first)
         );
     });
 
@@ -109,9 +89,6 @@ describe("active Replicator configuration identity", () => {
         expect(getCouchDBReplicatorConfigurationIdentity(otherProfile)).toBe(
             getCouchDBReplicatorConfigurationIdentity(settings)
         );
-        expect(getObjectStorageReplicatorConfigurationIdentity(otherProfile)).toBe(
-            getObjectStorageReplicatorConfigurationIdentity(settings)
-        );
     });
 
     it("recreates the CouchDB connection when internal Metadata encryption becomes effective", () => {
@@ -124,9 +101,6 @@ describe("active Replicator configuration identity", () => {
         const inactive = { ...active, usePathObfuscation: false };
         expect(getCouchDBReplicatorConfigurationIdentity({ ...inactive, encryptInternalMetadata: true })).toBe(
             getCouchDBReplicatorConfigurationIdentity(inactive)
-        );
-        expect(getObjectStorageReplicatorConfigurationIdentity(enabled)).toBe(
-            getObjectStorageReplicatorConfigurationIdentity(active)
         );
     });
 
@@ -166,35 +140,9 @@ describe("active Replicator configuration identity", () => {
         );
     });
 
-    it.each([
-        ["endpoint", "https://other.example.test/base"],
-        ["bucket", "other-vault"],
-        ["bucketPrefix", "archive/"],
-        ["region", "eu-west-1"],
-        ["accessKey", "bob"],
-        ["secretKey", "secret-b"],
-        ["forcePathStyle", false],
-        ["useCustomRequestHandler", true],
-        ["bucketCustomHeaders", "X-First: changed"],
-        ["encrypt", false],
-        ["passphrase", "encryption-b"],
-        ["useDynamicIterationCount", true],
-        ["E2EEAlgorithm", ""],
-        ["permitEmptyPassphrase", true],
-    ] satisfies Array<[keyof ObsidianLiveSyncSettings, ObsidianLiveSyncSettings[keyof ObsidianLiveSyncSettings]]>)(
-        "detects an Object Storage %s change",
-        (key, value) => {
-            const settings = configuredSettings();
-            expect(getObjectStorageReplicatorConfigurationIdentity({ ...settings, [key]: value })).not.toBe(
-                getObjectStorageReplicatorConfigurationIdentity(settings)
-            );
-        }
-    );
-
     it("normalises endpoint and header representation without using the setup URI grammar", () => {
         const settings = configuredSettings();
         const couchIdentity = getCouchDBReplicatorConfigurationIdentity(settings);
-        const objectStorageIdentity = getObjectStorageReplicatorConfigurationIdentity(settings);
 
         expect(
             getCouchDBReplicatorConfigurationIdentity({
@@ -203,13 +151,6 @@ describe("active Replicator configuration identity", () => {
                 couchDB_CustomHeaders: "X-First: one\nX-Second: two",
             })
         ).toBe(couchIdentity);
-        expect(
-            getObjectStorageReplicatorConfigurationIdentity({
-                ...settings,
-                endpoint: "https://objects.example.test:443/base/",
-                bucketCustomHeaders: "X-First: one\nX-Second: two",
-            })
-        ).toBe(objectStorageIdentity);
     });
 
     it("ignores inactive remote-security credentials", () => {
@@ -224,28 +165,14 @@ describe("active Replicator configuration identity", () => {
                 permitEmptyPassphrase: !settings.permitEmptyPassphrase,
             })
         ).toBe(getCouchDBReplicatorConfigurationIdentity(settings));
-        expect(
-            getObjectStorageReplicatorConfigurationIdentity({
-                ...settings,
-                passphrase: "inactive-b",
-                useDynamicIterationCount: !settings.useDynamicIterationCount,
-                E2EEAlgorithm: "",
-                permitEmptyPassphrase: !settings.permitEmptyPassphrase,
-            })
-        ).toBe(getObjectStorageReplicatorConfigurationIdentity(settings));
     });
 
     it("keeps malformed endpoints deterministic and scoped", () => {
-        const settings = configuredSettings({ couchDB_URI: "not a URL", endpoint: "also not a URL" });
+        const settings = configuredSettings({ couchDB_URI: "not a URL", });
 
         expect(() => getCouchDBReplicatorConfigurationIdentity(settings)).not.toThrow();
-        expect(() => getObjectStorageReplicatorConfigurationIdentity(settings)).not.toThrow();
         expect(
             getCouchDBReplicatorConfigurationIdentity({ ...settings, couchDB_URI: "different invalid URL" })
         ).not.toBe(getCouchDBReplicatorConfigurationIdentity(settings));
-        const unrelatedPluginChange = { ...settings, displayLanguage: "ja" };
-        expect(getObjectStorageReplicatorConfigurationIdentity(unrelatedPluginChange)).toBe(
-            getObjectStorageReplicatorConfigurationIdentity(settings)
-        );
     });
 });

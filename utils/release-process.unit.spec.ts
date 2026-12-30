@@ -10,11 +10,9 @@ import { ensureTags } from "./release-tags.mjs";
 const releaseNotesScript = fileURLToPath(new URL("./release-notes.mjs", import.meta.url));
 const versionBumpScript =
     process.env.VERSION_BUMP_SCRIPT || fileURLToPath(new URL("../version-bump.mjs", import.meta.url));
-const workspaceUpdateScript = fileURLToPath(new URL("../update-workspaces.mjs", import.meta.url));
 const prepareReleaseWorkflow = fileURLToPath(new URL("../.github/workflows/prepare-release.yml", import.meta.url));
 const finaliseReleaseWorkflow = fileURLToPath(new URL("../.github/workflows/finalise-release.yml", import.meta.url));
 const releaseWorkflow = fileURLToPath(new URL("../.github/workflows/release.yml", import.meta.url));
-const cliDockerWorkflow = fileURLToPath(new URL("../.github/workflows/cli-docker.yml", import.meta.url));
 const temporaryDirectories: string[] = [];
 
 afterEach(() => {
@@ -262,13 +260,6 @@ describe("release workflow", () => {
         expect(workflow).not.toContain("zip -r");
         expect(workflow).not.toContain("${{ github.event.repository.name }}.zip");
     });
-
-    it("does not promote a pre-release CLI image to stable moving tags", () => {
-        const workflow = readFileSync(cliDockerWorkflow, "utf8");
-
-        expect(workflow).toContain('if [[ "${VERSION}" == *-* ]]; then');
-        expect(workflow).toContain('TAGS="${IMAGE}:${VERSION}-cli,${IMAGE}:${VERSION}-sha-${SHORT_SHA}-cli"');
-    });
 });
 
 describe("release tags", () => {
@@ -325,121 +316,5 @@ describe("version bump", () => {
             "0.25.61": "1.7.2",
             "0.25.81": "1.7.2",
         });
-    });
-
-    it("runs release metadata scripts when the selected version is already the package version", () => {
-        const directory = makeTemporaryDirectory();
-        const workspaces = ["src/apps/cli", "src/apps/webpeer", "src/apps/webapp"];
-        writeJson(directory, "package.json", {
-            name: "release-lifecycle-fixture",
-            version: "1.0.0-beta.0",
-            private: true,
-            workspaces,
-            scripts: {
-                version: `node ${JSON.stringify(versionBumpScript)} && node ${JSON.stringify(workspaceUpdateScript)}`,
-            },
-        });
-        writeJson(directory, "manifest.json", { version: "1.0.0-alpha.9", minAppVersion: "1.7.2" });
-        writeJson(directory, "versions.json", { "0.25.83": "1.7.2" });
-        const lockPackages: Record<string, { version: string; workspaces?: string[] }> = {
-            "": { version: "1.0.0-beta.0", workspaces },
-        };
-        for (const workspace of ["cli", "webpeer", "webapp"]) {
-            writeJson(directory, `src/apps/${workspace}/package.json`, {
-                name: `release-lifecycle-${workspace}`,
-                version: `1.0.0-alpha.9-${workspace}`,
-            });
-            lockPackages[`src/apps/${workspace}`] = { version: `1.0.0-alpha.9-${workspace}` };
-        }
-        writeJson(directory, "package-lock.json", {
-            name: "release-lifecycle-fixture",
-            version: "1.0.0-beta.0",
-            lockfileVersion: 3,
-            requires: true,
-            packages: lockPackages,
-        });
-
-        const result = runNpm(["version", "1.0.0-beta.0", "--no-git-tag-version", "--allow-same-version"], directory);
-
-        expect(result.status, result.stderr).toBe(0);
-        expect(JSON.parse(readFileSync(join(directory, "manifest.json"), "utf8"))).toMatchObject({
-            version: "1.0.0-beta.0",
-            minAppVersion: "1.7.2",
-        });
-        expect(JSON.parse(readFileSync(join(directory, "versions.json"), "utf8"))).toEqual({
-            "0.25.83": "1.7.2",
-            "1.0.0-beta.0": "1.7.2",
-        });
-        const packageLock = JSON.parse(readFileSync(join(directory, "package-lock.json"), "utf8"));
-        expect(packageLock.version).toBe("1.0.0-beta.0");
-        expect(packageLock.packages[""].version).toBe("1.0.0-beta.0");
-        for (const workspace of ["cli", "webpeer", "webapp"]) {
-            const packageJson = JSON.parse(readFileSync(join(directory, `src/apps/${workspace}/package.json`), "utf8"));
-            expect(packageJson.version).toBe(`1.0.0-beta.0-${workspace}`);
-            expect(packageLock.packages[`src/apps/${workspace}`].version).toBe(`1.0.0-beta.0-${workspace}`);
-        }
-    });
-});
-
-describe("workspace version update", () => {
-    it("keeps workspace package and lockfile versions together", () => {
-        const directory = makeTemporaryDirectory();
-        const workspaces = ["src/apps/cli", "src/apps/webpeer", "src/apps/webapp"];
-        writeJson(directory, "package.json", {
-            version: "0.25.81",
-            workspaces,
-            dependencies: { "octagonal-wheels": "^0.1.51" },
-            devDependencies: { typescript: "^5.9.3" },
-        });
-        for (const workspace of ["cli", "webpeer", "webapp"]) {
-            writeJson(directory, `src/apps/${workspace}/package.json`, {
-                version: `0.25.80-${workspace}`,
-                dependencies: { "octagonal-wheels": "^0.1.50" },
-                devDependencies: { typescript: "^5.8.0" },
-            });
-        }
-        writeJson(directory, "package-lock.json", {
-            name: "obsidian-livesync",
-            version: "0.25.80",
-            lockfileVersion: 3,
-            packages: {
-                "": { version: "0.25.80", workspaces },
-                "src/apps/cli": {
-                    version: "0.25.80-cli",
-                    dependencies: { "octagonal-wheels": "^0.1.50" },
-                    devDependencies: { typescript: "^5.8.0" },
-                },
-                "src/apps/webpeer": {
-                    version: "0.25.80-webpeer",
-                    dependencies: { "octagonal-wheels": "^0.1.50" },
-                    devDependencies: { typescript: "^5.8.0" },
-                },
-                "src/apps/webapp": {
-                    version: "0.25.80-webapp",
-                    dependencies: { "octagonal-wheels": "^0.1.50" },
-                    devDependencies: { typescript: "^5.8.0" },
-                },
-            },
-        });
-
-        const result = runNode(workspaceUpdateScript, [], directory);
-
-        expect(result.status, result.stderr).toBe(0);
-        for (const workspace of ["cli", "webpeer", "webapp"]) {
-            const packageJson = JSON.parse(readFileSync(join(directory, `src/apps/${workspace}/package.json`), "utf8"));
-            expect(packageJson.version).toBe(`0.25.81-${workspace}`);
-            expect(packageJson.dependencies["octagonal-wheels"]).toBe("^0.1.51");
-            expect(packageJson.devDependencies.typescript).toBe("^5.9.3");
-        }
-        const packageLock = JSON.parse(readFileSync(join(directory, "package-lock.json"), "utf8"));
-        expect(packageLock.version).toBe("0.25.81");
-        expect(packageLock.packages[""].version).toBe("0.25.81");
-        expect(packageLock.packages["src/apps/cli"].version).toBe("0.25.81-cli");
-        expect(packageLock.packages["src/apps/webpeer"].version).toBe("0.25.81-webpeer");
-        expect(packageLock.packages["src/apps/webapp"].version).toBe("0.25.81-webapp");
-        for (const workspace of workspaces) {
-            expect(packageLock.packages[workspace].dependencies["octagonal-wheels"]).toBe("^0.1.51");
-            expect(packageLock.packages[workspace].devDependencies.typescript).toBe("^5.9.3");
-        }
     });
 });

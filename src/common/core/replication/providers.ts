@@ -1,9 +1,7 @@
-import { REMOTE_COUCHDB, REMOTE_MINIO, type RemoteDBSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { REMOTE_COUCHDB, type RemoteDBSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
-    CAPABILITY_NOT_APPLICABLE,
     CENTRAL_REMOTE_REPLICATION_READINESS,
     NO_INTERACTION,
-    PROVIDER_OWNED_CENTRAL_REMOTE_REPLICATION_READINESS,
     REPLICATION_PROGRESS_PRESENTATIONS,
     REMOTE_RESOURCE_KINDS,
     defineReplicatorProviderDefinitions,
@@ -22,37 +20,30 @@ import {
     LiveSyncCouchDBReplicator,
     type LiveSyncCouchDBReplicatorEnv,
 } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import { LiveSyncJournalReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/journal/LiveSyncJournalReplicator";
 import {
     getCouchDBReplicatorConfigurationIdentity,
-    getObjectStorageReplicatorConfigurationIdentity,
 } from "./configurationIdentity";
 import {
     createCouchDBJoinedDevicesResourceFactory,
-    createObjectStorageJoinedDevicesResourceFactory,
     createCouchDBConnectionProbeFactory,
     createCouchDBInitialFetchFastForwardResourceFactory,
     createCouchDBPreferredTweakProbeFactory,
     createCouchDBSecuritySeedResourceFactory,
     createCouchDBSynchronisationInformationResourceFactory,
-    createObjectStorageConnectionProbeFactory,
-    createObjectStoragePreferredTweakProbeFactory,
-    createObjectStorageSecuritySeedResourceFactory,
 } from "./resources";
 import {
     COUCHDB_CENTRAL_REMOTE_ADMINISTRATION_CAPABILITY,
-    OBJECT_STORAGE_CENTRAL_REMOTE_ADMINISTRATION_CAPABILITY,
 } from "./centralRemoteAdministration";
 
-/** Host environment sufficient to construct every current central provider. */
+/** Host environment sufficient to construct the CouchDB provider. */
 export type CentralReplicatorProviderHost = LiveSyncCouchDBReplicatorEnv;
 
-/** Minimal operation required by both central one-shot adapters. */
+/** Minimal operation required by CouchDB one-shot adapters. */
 interface OneShotOutcomeReplicator extends ReplicatorInstance {
     openOneShotReplicationWithOutcome(setting: RemoteDBSettings, showResult: boolean): Promise<ReplicationOutcome>;
 }
 
-/** Narrow structurally so the shared adapter does not depend on either concrete provider class. */
+/** Narrow structurally so the shared adapter does not depend on the concrete provider class. */
 function isOneShotOutcomeReplicator(instance: ReplicatorInstance): instance is OneShotOutcomeReplicator {
     return (
         "openOneShotReplicationWithOutcome" in instance &&
@@ -93,7 +84,7 @@ const unattendedOneShot: UnattendedOneShotRunner = async (instance, setting, req
 export function createCentralReplicatorProviderDefinitions(
     host: CentralReplicatorProviderHost
 ): ReplicatorProviderDefinitionMap {
-    return defineReplicatorProviderDefinitions([REMOTE_COUCHDB, REMOTE_MINIO] as const, {
+    return defineReplicatorProviderDefinitions([REMOTE_COUCHDB] as const, {
         [REMOTE_COUCHDB]: {
             kind: REMOTE_COUCHDB,
             diagnosticName: "CouchDB",
@@ -128,35 +119,6 @@ export function createCentralReplicatorProviderDefinitions(
             continuous: supportedOpenReplicationContinuous(),
             stopActiveTransfer: supportedStopActiveTransfer(),
         },
-        [REMOTE_MINIO]: {
-            kind: REMOTE_MINIO,
-            diagnosticName: "Object Storage",
-            readiness: PROVIDER_OWNED_CENTRAL_REMOTE_REPLICATION_READINESS,
-            isConfigured: (settings) =>
-                settings.remoteType === REMOTE_MINIO && !!settings.endpoint?.trim() && !!settings.bucket?.trim(),
-            configurationIdentity: getObjectStorageReplicatorConfigurationIdentity,
-            create: () => Promise.resolve(new LiveSyncJournalReplicator(host)),
-            remoteResources: {
-                [REMOTE_RESOURCE_KINDS.JOINED_DEVICES]: supportedCapability(
-                    createObjectStorageJoinedDevicesResourceFactory(host)
-                ),
-                [REMOTE_RESOURCE_KINDS.CONNECTION]: supportedCapability(
-                    createObjectStorageConnectionProbeFactory(host)
-                ),
-                [REMOTE_RESOURCE_KINDS.PREFERRED_TWEAK]: supportedCapability(
-                    createObjectStoragePreferredTweakProbeFactory(host)
-                ),
-                [REMOTE_RESOURCE_KINDS.SECURITY_SEED]: supportedCapability(
-                    createObjectStorageSecuritySeedResourceFactory(host)
-                ),
-                [REMOTE_RESOURCE_KINDS.SYNCHRONISATION_INFORMATION]: CAPABILITY_NOT_APPLICABLE,
-                [REMOTE_RESOURCE_KINDS.INITIAL_FETCH_FAST_FORWARD]: CAPABILITY_NOT_APPLICABLE,
-            },
-            centralRemoteAdministration: OBJECT_STORAGE_CENTRAL_REMOTE_ADMINISTRATION_CAPABILITY,
-            userInitiatedOneShot: supportedCapability(userInitiatedOneShot),
-            unattendedOneShot: supportedCapability(unattendedOneShot),
-            continuous: CAPABILITY_NOT_APPLICABLE,
-            stopActiveTransfer: supportedStopActiveTransfer(),
-        },
+
     });
 }

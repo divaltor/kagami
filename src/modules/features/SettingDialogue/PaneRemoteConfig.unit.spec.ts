@@ -12,8 +12,6 @@ vi.mock("@vrtmrz/livesync-commonlib/compat/common/types", () => ({
     LOG_LEVEL_NOTICE: 1,
     LOG_LEVEL_VERBOSE: 2,
     REMOTE_COUCHDB: "couchdb",
-    REMOTE_MINIO: "minio",
-    REMOTE_P2P: "p2p",
 }));
 vi.mock("@/deps.ts", () => ({
     Menu: class {},
@@ -105,8 +103,6 @@ vi.mock("@vrtmrz/livesync-commonlib/compat/common/ConnectionString", () => ({
 vi.mock("@/modules/features/SetupWizard/dialogs/SetupRemote.svelte", () => ({ default: {} }));
 vi.mock("@/modules/features/SetupWizard/dialogs/SetupRemoteE2EE.svelte", () => ({ default: {} }));
 vi.mock("@/modules/features/SetupWizard/dialogs/SetupRemoteCouchDB.svelte", () => ({ default: {} }));
-vi.mock("@/modules/features/SetupWizard/dialogs/SetupRemoteBucket.svelte", () => ({ default: {} }));
-vi.mock("@/modules/features/SetupWizard/dialogs/SetupRemoteP2P.svelte", () => ({ default: {} }));
 vi.mock("./remoteConfigBuffer.ts", () => ({
     syncActivatedRemoteSettings: vi.fn(),
 }));

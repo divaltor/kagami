@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
     DEFAULT_SETTINGS,
     REMOTE_COUCHDB,
-    REMOTE_MINIO,
-    REMOTE_P2P,
     type ObsidianLiveSyncSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { projectSyncModeLabel } from "./syncModeLabel.ts";
@@ -68,13 +66,5 @@ describe("configured synchronisation mode", () => {
             `${SYNC_MODE_LIVESYNC_ICON} ${SYNC_MODE_PERIODIC_ICON} ${SYNC_MODE_ON_EVENTS_ICON}`
         );
         expect(configured).toMatchObject({ liveSync: true, periodicReplication: true, syncOnSave: true });
-    });
-
-    it("supports Object Storage without treating P2P-specific scheduling as manual-only", () => {
-        expect(projectSyncModeLabel(settings({ remoteType: REMOTE_MINIO, periodicReplication: true }))?.text).toBe(
-            SYNC_MODE_PERIODIC_ICON
-        );
-        expect(projectSyncModeLabel(settings({ remoteType: REMOTE_P2P, P2P_Enabled: true }))).toBeUndefined();
-        expect(projectSyncModeLabel(settings({ isConfigured: false }))).toBeUndefined();
     });
 });

@@ -8,8 +8,9 @@ import {
     upsertRemoteConfigurationInPlace,
     type RemoteConfiguration,
 } from "@vrtmrz/livesync-commonlib/remote-configurations";
-import { REMOTE_COUCHDB, REMOTE_MINIO, REMOTE_P2P } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { ConnectionStringParser } from "@vrtmrz/livesync-commonlib/compat/common/ConnectionString";
+import { assertCouchDBSettings } from "@/common/core/settings/remoteConfiguration";
 import type { SyncGuardSettings } from "@/modules/services/ObsidianSettingService";
 
 type SetupSettings = Partial<ObsidianLiveSyncSettings>;
@@ -41,7 +42,6 @@ const LEGACY_IDENTITY_INPUT_KEYS: readonly (keyof ObsidianLiveSyncSettings)[] = 
  */
 const SETUP_PROFILE_SELECTION_IDS: readonly (keyof ObsidianLiveSyncSettings)[] = [
     "activeConfigurationId",
-    "P2P_ActiveRemoteConfigurationId",
 ];
 
 /** Return a settings preview with accepted fields overlaid and remote profiles merged by ID. */
@@ -65,13 +65,13 @@ export async function normaliseSetupImport(
     localProfiles: ObsidianLiveSyncSettings["remoteConfigurations"],
     adjustSettings: (settings: ObsidianLiveSyncSettings) => Promise<ObsidianLiveSyncSettings>
 ): Promise<SetupSettings> {
+    assertCouchDBSettings(input);
     const settings = { ...input };
     delete settings.syncGuardEnabled;
     delete settings.syncGuardMinimumFiles;
-    const hasLegacyConnection = [settings.couchDB_URI, settings.endpoint, settings.P2P_roomID].some(hasText);
+    const hasLegacyConnection = hasText(settings.couchDB_URI);
     const hasSelectedProfile =
-        refersToImportedProfileRow(settings.remoteConfigurations, settings.activeConfigurationId) ||
-        refersToImportedProfileRow(settings.remoteConfigurations, settings.P2P_ActiveRemoteConfigurationId);
+        refersToImportedProfileRow(settings.remoteConfigurations, settings.activeConfigurationId);
     const hasIdentityInput = LEGACY_IDENTITY_INPUT_KEYS.some((key) =>
         Object.prototype.hasOwnProperty.call(settings, key)
     );
@@ -135,7 +135,7 @@ async function migrateLegacyConnectionsToProfiles(
 
 /**
  * Remaps migrated selection IDs on the import copy to the accepted profile rows.
- * An unmapped main selection becomes an empty string. An unmapped P2P selection is left unchanged.
+ * An unmapped main selection becomes an empty string.
  */
 function remapMigratedSelectionIdsToAcceptedProfiles(
     settings: SetupSettings,
@@ -143,26 +143,19 @@ function remapMigratedSelectionIdsToAcceptedProfiles(
     acceptedByLegacyId: Map<string, RemoteConfiguration>
 ): void {
     settings.activeConfigurationId = acceptedByLegacyId.get(migrated.activeConfigurationId)?.id ?? "";
-    const p2p = acceptedByLegacyId.get(migrated.P2P_ActiveRemoteConfigurationId ?? "");
-    if (p2p) {
-        settings.P2P_ActiveRemoteConfigurationId = p2p.id;
-    }
+
 }
 
 /**
  * Projects the selected profile rows on the import copy back to compatibility fields.
- * Import-only rows do not select a remote. P2P values override main values on conflict.
+ * Import-only rows do not select a remote.
  */
 function projectSelectedProfilesToCompatSettings(settings: SetupSettings): void {
     const main = parseSetupProfile(settings.remoteConfigurations?.[settings.activeConfigurationId ?? ""]?.uri);
-    const remoteTypes = { couchdb: REMOTE_COUCHDB, s3: REMOTE_MINIO, p2p: REMOTE_P2P };
-    if (main && main.type !== "webdav") {
-        Object.assign(settings, main.settings, { remoteType: remoteTypes[main.type] });
+    if (main?.type === "couchdb") {
+        Object.assign(settings, main.settings, { remoteType: REMOTE_COUCHDB });
     }
-    const p2p = parseSetupProfile(settings.remoteConfigurations?.[settings.P2P_ActiveRemoteConfigurationId ?? ""]?.uri);
-    if (p2p?.type === "p2p") {
-        Object.assign(settings, p2p.settings);
-    }
+
 }
 
 /**
@@ -176,6 +169,7 @@ function resolveLegacyImportProfiles(
     const profiles = { ...localProfiles };
     const acceptedByLegacyId = new Map<string, RemoteConfiguration>();
     for (const legacy of Object.values(migrated.remoteConfigurations)) {
+        if (parseSetupProfile(legacy.uri)?.type !== "couchdb") continue;
         const matching = Object.values(profiles).find(({ isEncrypted, uri }) => !isEncrypted && uri === legacy.uri);
         if (matching) {
             acceptedByLegacyId.set(legacy.id, matching);
@@ -184,7 +178,7 @@ function resolveLegacyImportProfiles(
         let profile = legacy;
         if (Object.prototype.hasOwnProperty.call(profiles, legacy.id)) {
             const parsed = parseSetupProfile(legacy.uri);
-            if (!parsed || parsed.type === "webdav") continue;
+            if (!parsed || parsed.type !== "couchdb") continue;
             profile = upsertRemoteConfigurationInPlace(
                 { ...migrated, ...parsed.settings, remoteConfigurations: profiles },
                 parsed.type
@@ -217,10 +211,8 @@ function hasCredentialFields(settings: SetupSettings): boolean {
         ([key, value]) =>
             hasText(value) &&
             !SETUP_PROFILE_SELECTION_IDS.some((id) => id === key) &&
-            // A managed token is omitted from Markdown policy yet is treated as a credential here.
-            (key === "P2P_managedToken" ||
-                (Object.prototype.hasOwnProperty.call(SETTINGS_PROPERTY_POLICY, key) &&
-                    SETTINGS_PROPERTY_POLICY[key as keyof ObsidianLiveSyncSettings].markdown === "credentials"))
+            (Object.prototype.hasOwnProperty.call(SETTINGS_PROPERTY_POLICY, key) &&
+                    SETTINGS_PROPERTY_POLICY[key as keyof ObsidianLiveSyncSettings].markdown === "credentials")
     );
 }
 

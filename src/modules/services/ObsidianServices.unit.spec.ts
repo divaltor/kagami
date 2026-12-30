@@ -1,6 +1,6 @@
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { describe, expect, it, vi } from "vitest";
-import { REMOTE_COUCHDB, REMOTE_MINIO, REMOTE_P2P } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { REMOTE_COUCHDB, } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { ReflectionTarget } from "@vrtmrz/livesync-commonlib/replication";
 import type { StartupScanPolicy } from "@vrtmrz/livesync-commonlib/compat/services/base/ControlService";
 import {
@@ -172,8 +172,6 @@ describe("Obsidian reflection recovery", () => {
         [1, REMOTE_COUCHDB, true, false, false],
         [0, REMOTE_COUCHDB, true, true, true],
         [0, REMOTE_COUCHDB, false, true, false],
-        [0, REMOTE_MINIO, true, true, false],
-        [0, REMOTE_P2P, true, true, false],
     ] as const)(
         "checks the age limit %s, remote %s, and online reads %s",
         (limit, remoteType, online, local, remote) => {

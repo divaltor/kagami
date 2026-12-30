@@ -5,7 +5,6 @@ import { $msg, setLang } from "@/common/translation";
 import { askSimpleFetchMode } from "./redFlag.simpleFetch";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/settings";
 import { FlagFilesHumanReadable } from "@vrtmrz/livesync-commonlib/compat/common/models/redflag.const";
-import { REMOTE_P2P } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
 import { readFetchFlagState, writeFetchFlagState } from "./redFlag.fetchStateMarkdown";
 
 const REMOTE_WINS = "Overwrite all with remote files";
@@ -222,25 +221,6 @@ describe("Fetch restart confirmation regressions", () => {
         expect(confirmWithMessage.mock.calls[0][1]).toContain(REMOTE_WINS);
         expect(confirmWithMessage.mock.calls[0][1]).toContain($msg(KEEP_LOCAL));
         expect(files.get(flagPath)).toBe(rememberedMarkdown);
-    });
-
-    it("asks before applying saved choices after only the P2P passphrase changes", async () => {
-        const { host, files, flagPath, confirmWithMessage, settings } = await createHost();
-        Object.assign(settings, {
-            remoteType: REMOTE_P2P,
-            P2P_roomID: "group",
-            P2P_passphrase: "old-private-room-passphrase",
-        });
-        const { saveFetchSelection } = await import("./redFlag.fetchState");
-        await saveFetchSelection(host, REMOTE_WINS, KEEP_LOCAL);
-        settings.P2P_passphrase = "new-private-room-passphrase";
-        const original = files.get(flagPath);
-        confirmWithMessage.mockResolvedValueOnce(false);
-        await expect(askSimpleFetchMode(host)).resolves.toBe("cancelled");
-        expect(confirmWithMessage).toHaveBeenCalledOnce();
-        expect(confirmWithMessage.mock.calls[0][1]).toContain("group");
-        expect(confirmWithMessage.mock.calls[0][1]).not.toContain("new-private-room-passphrase");
-        expect(files.get(flagPath)).toBe(original);
     });
 
     it("uses new choices only for this attempt when the flag cannot be read as a selection", async () => {

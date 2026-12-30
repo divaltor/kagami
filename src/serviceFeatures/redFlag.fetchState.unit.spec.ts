@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/settings";
-import { REMOTE_MINIO, REMOTE_P2P } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
 import {
     FlagFilesHumanReadable,
     FlagFilesOriginal,
@@ -144,8 +143,6 @@ describe("Fetch flag state", () => {
 
     it.each([
         { remoteType: "" as const, couchDB_DBNAME: "different-vault" },
-        { remoteType: REMOTE_MINIO, endpoint: "https://s3.invalid", bucket: "other-bucket" },
-        { remoteType: REMOTE_P2P, P2P_roomID: "other-room" },
     ])("requires explicit confirmation for the currently selected remote: %j", async (remote) => {
         const { host, settings, confirm } = fixture();
         await saveFetchSelection(host, stage1, stage2);
@@ -170,29 +167,5 @@ describe("Fetch destination description", () => {
             additionalSuffixOfDatabaseName: "another-device",
         });
         expect(describeFetchRemote(settings)).toBe("CouchDB / https://example.invalid/path / vault");
-    });
-
-    it("shows Object Storage prefixes and P2P rooms without relay credentials", () => {
-        const { settings } = fixture();
-        Object.assign(settings, {
-            remoteType: REMOTE_MINIO,
-            endpoint: "https://s3.invalid",
-            region: "region",
-            bucket: "vault",
-            bucketPrefix: "one/",
-        });
-        expect(describeFetchRemote(settings)).toContain("vault / one/");
-        Object.assign(settings, {
-            remoteType: REMOTE_P2P,
-            P2P_roomID: "group",
-            P2P_passphrase: "secret",
-            P2P_relays: "wss://alice:secret@relay.invalid?token=secret,wss://other.invalid",
-        });
-        const description = describeFetchRemote(settings);
-        expect(description).toContain("group");
-        expect(description).toContain("wss://relay.invalid");
-        expect(description).toContain("wss://other.invalid");
-        expect(description).not.toContain("secret");
-        expect(description).not.toContain("alice");
     });
 });

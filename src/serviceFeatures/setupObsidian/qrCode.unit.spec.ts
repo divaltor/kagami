@@ -21,7 +21,7 @@ describe("setupObsidian/qrCode", () => {
     it("shows managed TURN settings and inactive profiles through the ordinary QR dialogue", async () => {
         const settings = {
             remoteConfigurations: {
-                managed: { uri: "sls+p2p://room?managedType=CF&managedId=turn-key&token=private-token" },
+                managed: { uri: "sls+couchdb://user:private-token@database.example/vault" },
             },
         };
         const confirmWithMessage = vi.fn();

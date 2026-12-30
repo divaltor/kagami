@@ -3,7 +3,6 @@ import type { LiveSyncLocalDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/
 import {
     DEFAULT_SETTINGS,
     REMOTE_COUCHDB,
-    REMOTE_P2P,
     type ObsidianLiveSyncSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 
@@ -28,7 +27,7 @@ function fixture() {
     const bytes = new TextEncoder().encode(body);
     const settings: ObsidianLiveSyncSettings = {
         ...DEFAULT_SETTINGS,
-        remoteType: REMOTE_P2P,
+        remoteType: REMOTE_COUCHDB,
         readChunksOnline: true,
         passphrase: "private encryption passphrase",
         couchDB_PASSWORD: "private credential",
@@ -203,7 +202,7 @@ describe("database diagnostic host composition", () => {
         }
     });
 
-    it("keeps local findings when the remote type is unsupported and projects both formats consistently", async () => {
+    it("keeps local findings when the remote is unavailable and projects both formats consistently", async () => {
         const data = fixture();
         const result = await runDatabaseDiagnostic(data.host, "integrity", "pseudonym");
         expect(diagnosticsMocks.analyseOptions).toHaveBeenLastCalledWith(
@@ -214,7 +213,7 @@ describe("database diagnostic host composition", () => {
         expect(data.put).not.toHaveBeenCalled();
         expect(data.storage.readHiddenFileBinary).toHaveBeenCalledWith(data.path);
         const json = JSON.parse(result.artifacts.find((artifact) => artifact.format === "json")!.content);
-        expect(json.errors).toContainEqual({ source: "remote", reason: "unsupported-remote" });
+        expect(json.errors).toContainEqual({ source: "remote", reason: "source-unavailable" });
         expect(json.observations[0]).toMatchObject({
             identity: "document-id-mismatch",
             content: { status: "available" },

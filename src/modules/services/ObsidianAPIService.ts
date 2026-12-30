@@ -1,7 +1,6 @@
 import { InjectableAPIService } from "@vrtmrz/livesync-commonlib/compat/services/implements/injectable/InjectableAPIService";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
 import { Platform, type Command, type ViewCreator } from "@/deps.ts";
-import { ObsHttpHandler } from "@/modules/essentialObsidian/APILib/ObsHttpHandler";
 import { ObsidianConfirm } from "./ObsidianConfirm";
 import type { Confirm } from "@vrtmrz/livesync-commonlib/compat/interfaces/Confirm";
 import { requestUrl, type RequestUrlParam } from "@/deps";
@@ -19,15 +18,13 @@ declare module "obsidian" {
 }
 
 export class ObsidianAPIService extends InjectableAPIService<ObsidianServiceContext> {
-    _customHandler: ObsHttpHandler | undefined;
     _confirmInstance: Confirm;
     constructor(context: ObsidianServiceContext) {
         super(context);
         this._confirmInstance = new ObsidianConfirm(context);
     }
-    getCustomFetchHandler(): ObsHttpHandler {
-        if (!this._customHandler) this._customHandler = new ObsHttpHandler(undefined, undefined);
-        return this._customHandler;
+    getCustomFetchHandler(): never {
+        throw new Error("Custom storage request handlers are not supported.");
     }
 
     async showWindow(viewType: string): Promise<void> {

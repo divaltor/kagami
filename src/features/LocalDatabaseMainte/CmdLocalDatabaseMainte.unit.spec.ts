@@ -37,8 +37,6 @@ vi.mock("@/common/events", () => ({
 import {
     DEFAULT_SETTINGS,
     REMOTE_COUCHDB,
-    REMOTE_MINIO,
-    REMOTE_P2P,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { LocalDatabaseMaintenance } from "./CmdLocalDatabaseMainte";
 import { ensureLocalDatabaseMaintenancePrerequisites } from "./maintenancePrerequisites";
@@ -104,12 +102,6 @@ describe("LocalDatabaseMaintenance prerequisites", () => {
 
         settings.useEdgeCaseMode = true;
         expect(garbageCollect?.checkCallback?.(true)).toBe(true);
-
-        settings.remoteType = REMOTE_P2P;
-        expect(garbageCollect?.checkCallback?.(true)).toBe(false);
-
-        settings.remoteType = REMOTE_MINIO;
-        expect(garbageCollect?.checkCallback?.(true)).toBe(false);
     });
 
     it("asks to disable on-demand chunk fetching before maintenance actions", async () => {

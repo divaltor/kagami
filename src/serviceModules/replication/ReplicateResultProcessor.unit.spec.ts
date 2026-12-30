@@ -53,7 +53,6 @@ function note(id: string): PouchDB.Core.ExistingDocument<EntryDoc> {
 type SetupOptions = Partial<ReflectionRecoveryCapability> & {
     waitForDatabaseReset?: boolean;
     onVaultReflectionFailure?: () => void;
-    onLegacyInlineNote?: (doc: unknown) => void;
     getRaw?: (id: string) => Promise<unknown>;
     readDBEntryFromMeta?: (entry: object, ...args: unknown[]) => Promise<unknown>;
     inspectReflection?: (entry: object) => Promise<"reflected" | "policy" | "pending">;
@@ -142,7 +141,6 @@ function setup(options: SetupOptions = {}) {
     const processor = new ReplicateResultProcessor(
         {
             onVaultReflectionFailure: options.onVaultReflectionFailure,
-            onLegacyInlineNote: options.onLegacyInlineNote,
             inspectReflection: options.inspectReflection,
             reconcileScannedDocument: options.reconcileScannedDocument,
             runLocalApplicationActivity: runBoundedLocalApplicationActivity,
@@ -742,12 +740,10 @@ describe("bounded reflection recovery", () => {
         ]);
     });
 
-    it("reports an inline file before it enters the reflection queue", () => {
-        const onLegacyInlineNote = vi.fn();
-        const { processor, replicationResultCount, processSynchroniseResult } = setup({ onLegacyInlineNote });
+    it("rejects an unsupported inline file before it enters the reflection queue", () => {
+        const { processor, replicationResultCount, processSynchroniseResult } = setup();
         const inline = { _id: "old.md", _rev: "1-old", data: "SGVsbG8=", ctime: 1, mtime: 2 };
         processor.enqueueAll([inline as unknown as PouchDB.Core.ExistingDocument<EntryDoc>]);
-        expect(onLegacyInlineNote).toHaveBeenCalledWith(inline);
         expect(replicationResultCount.value).toBe(0);
         expect(processSynchroniseResult).not.toHaveBeenCalled();
     });

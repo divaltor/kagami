@@ -4,12 +4,10 @@ import {
     type RemoteDBSettings,
     LOG_LEVEL_NOTICE,
     REMOTE_COUCHDB,
-    REMOTE_MINIO,
     type ConfigLevel,
     LEVEL_POWER_USER,
     LEVEL_ADVANCED,
     LEVEL_EDGE_CASE,
-    REMOTE_P2P,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { delay, isObjectDifferent, sizeToHumanReadable } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { Logger } from "@vrtmrz/livesync-commonlib/compat/common/logger";
@@ -52,8 +50,6 @@ import {
     type PageFunctions,
     type UpdateFunction,
 } from "./SettingPane.ts";
-import { JournalSyncCore } from "@vrtmrz/livesync-commonlib/compat/replication/journal/JournalSyncCore";
-import { MinioStorageAdapter } from "@vrtmrz/livesync-commonlib/compat/replication/journal/objectstore/MinioStorageAdapter";
 import { closeObsidianSettings } from "@/modules/coreObsidian/UI/obsidianSettings.ts";
 import {
     createAdvancedSettingDefinitionGroups,
@@ -75,7 +71,6 @@ import type {
 } from "obsidian";
 import { createExtraMenuSettingSpecGroup, createGeneralSettingSpecGroups } from "./GeneralSettingSpecs.ts";
 import { SetupManager } from "@/modules/features/SetupManager.ts";
-import { isP2PMainRemote } from "@/common/core/settings/remoteConfiguration.ts";
 import { withOwnedRemoteResource } from "@/common/core/replication/ownedRemoteResource.ts";
 import {
     getSyncGuardSettings,
@@ -1063,28 +1058,9 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         this.controlledElementFunc.length = 0;
     }
 
-    onlyOnP2POrCouchDB = () =>
-        ({
-            visibility:
-                this.isConfiguredAs("remoteType", REMOTE_P2P) || this.isConfiguredAs("remoteType", REMOTE_COUCHDB),
-        }) as OnUpdateResult;
-
     onlyOnCouchDB = () =>
         ({
             visibility: this.isConfiguredAs("remoteType", REMOTE_COUCHDB),
-        }) as OnUpdateResult;
-    onlyOnMinIO = () =>
-        ({
-            visibility: this.isConfiguredAs("remoteType", REMOTE_MINIO),
-        }) as OnUpdateResult;
-    onlyOnOnlyP2P = () =>
-        ({
-            visibility: this.isConfiguredAs("remoteType", REMOTE_P2P),
-        }) as OnUpdateResult;
-    onlyOnCouchDBOrMinIO = () =>
-        ({
-            visibility:
-                this.isConfiguredAs("remoteType", REMOTE_COUCHDB) || this.isConfiguredAs("remoteType", REMOTE_MINIO),
         }) as OnUpdateResult;
     /**
      * Checks the edited CouchDB passphrase through an owned synchronisation-
@@ -1093,7 +1069,6 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
      * result messages.
      */
     checkWorkingPassphrase = async (): Promise<boolean> => {
-        if (this.editingSettings.remoteType == REMOTE_MINIO) return true;
 
         const settingForCheck: RemoteDBSettings = {
             ...this.editingSettings,
@@ -1139,9 +1114,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
     rebuildDB = async (method: "localOnly" | "remoteOnly" | "rebuildBothByThisDevice" | "localOnlyWithChunks") => {
         if (method === "remoteOnly" && this.isDirty("pathNormalizationVersion")) {
             Logger(
-                $msg(
-                    "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. With P2P, Rebuild prepares only the source device's local database. Resolve colliding file names first."
-                ),
+                "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first.",
                 LOG_LEVEL_NOTICE
             );
             return;
@@ -1176,7 +1149,6 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         const keepEditing = $msg("Ui.SetupWizard.ApplySettingsInitialisation.KeepEditing");
         const setupManager = this.core.getModule(SetupManager);
         const result = await setupManager.applySettingsWithInitialisationChoice({
-            isP2P: isP2PMainRemote(this.editingSettings),
             validateChoice: async (mode) => {
                 if (mode !== "fetch" || (await this.checkWorkingPassphrase())) {
                     return true;
@@ -1356,29 +1328,5 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
             }
             this.requestUpdate();
         });
-    }
-
-    getMinioJournalSyncClient() {
-        // return new JournalSyncMinio(this.core.settings, this.core.simpleStore, this.core);
-        // const settings = this.editingSettings as ObsidianLiveSyncSettings;
-        return new JournalSyncCore(
-            this.core.settings,
-            this.core.simpleStore,
-            this.core,
-            new MinioStorageAdapter(this.core.settings, this.core)
-        );
-    }
-    /**
-     * Wipe the remote bucket through a short-lived Journal client.
-     * Journal wipes are batched and non-transactional, so a false result may
-     * leave a partial wipe which can be retried after all devices are stopped.
-     */
-    async resetRemoteBucket(): Promise<boolean> {
-        const minioJournal = this.getMinioJournalSyncClient();
-        try {
-            return await minioJournal.resetBucket({ clearLocalHistoryFirst: true });
-        } finally {
-            minioJournal.dispose();
-        }
     }
 }

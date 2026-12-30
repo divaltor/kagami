@@ -1,6 +1,5 @@
 import { useReflectionRecoveryReview } from "./serviceFeatures/replication/reflectionRecoveryReview";
 import type { ReplicationSchedulingViews } from "./serviceFeatures/replicationScheduling";
-import { useP2PSettingsPreparation } from "@/serviceFeatures/useP2PSettingsPreparation";
 import { LOG_LEVEL_URGENT } from "octagonal-wheels/common/logger";
 import { getLanguage, Notice, Plugin, type App, type PluginManifest } from "./deps";
 import { setGetLanguage } from "@vrtmrz/livesync-commonlib/compat/common/coreEnvFunctions";
@@ -8,7 +7,6 @@ setGetLanguage(getLanguage);
 import { LiveSyncCommands } from "./features/LiveSyncCommands.ts";
 import { HiddenFileSync } from "./features/HiddenFileSync/CmdHiddenFileSync.ts";
 import { ConfigSync } from "./features/ConfigSync/CmdConfigSync.ts";
-// import { ModuleDev } from "./modules/extras/ModuleDev.ts";
 
 import { ModuleLog } from "./modules/features/ModuleLog.ts";
 import { withOwnedResource } from "octagonal-wheels/resource";
@@ -44,10 +42,6 @@ import {
     showOnboardingInvitation,
     useSetupManagerHandlersFeature,
 } from "./serviceFeatures/setupObsidian/setupManagerHandlers.ts";
-import { useP2PReplicatorCommands, useP2PReplicatorFeature } from "@vrtmrz/livesync-commonlib/p2p";
-import { useP2PReplicatorUI } from "./serviceFeatures/useP2PReplicatorUI.ts";
-import { useReviewHarness } from "./serviceFeatures/useReviewHarness.ts";
-import { createOpenReplicationUI, createOpenRebuildUI } from "./features/P2PSync/P2PReplicator/P2PReplicationUI.ts";
 import { useCompatibilityReview } from "./serviceFeatures/compatibilityReview.ts";
 import { createObsidianCompatibilityReviewUi } from "./serviceFeatures/compatibilityReviewObsidian.ts";
 import { createFileReflectionProvenance } from "./serviceModules/FileReflectionProvenance.ts";
@@ -58,7 +52,6 @@ import { useSyncGuardFeature } from "./serviceFeatures/syncGuard";
 import { SyncGuardOverlay } from "./serviceFeatures/syncGuard/SyncGuardOverlay";
 import { useStartupLifecycleFeature } from "./serviceFeatures/startupLifecycle";
 import { registerObsidianDatabaseOpen } from "./serviceFeatures/obsidianStartupDatabase";
-import { useLegacyInlineConversion } from "./serviceFeatures/useLegacyInlineConversion";
 import { useJoinedDevicesFeature } from "./serviceFeatures/useJoinedDevices";
 import { useDatabaseDiagnosticsFeature } from "./serviceFeatures/useDatabaseDiagnostics";
 import { useDatabaseConnectionRecovery } from "./serviceFeatures/databaseConnectionRecovery";
@@ -198,7 +191,6 @@ export default class ObsidianLiveSyncPlugin extends Plugin {
                     new ModuleObsidianSettingsAsMarkdown(core),
                     new ModuleLog(this, core),
                     new ModuleObsidianGlobalHistory(this, core),
-                    // new ModuleDev(this, core),
                     new SetupManager(core), // this should be moved to core?
                 ];
                 return extraModules;
@@ -215,30 +207,12 @@ export default class ObsidianLiveSyncPlugin extends Plugin {
                 const curriedFeature = () => featuresInitialiser(core);
                 core.services.appLifecycle.onLayoutReady.addHandler(curriedFeature);
                 const setupManager = core.getModule(SetupManager);
-                const createInteractiveP2PReplication = createOpenReplicationUI(this.app);
-                const replicator = useP2PReplicatorFeature(
-                    core,
-                    (_compatibilityReplicator, p2p) => createInteractiveP2PReplication(p2p),
-                    createOpenRebuildUI(this.app),
-                    {
-                        prepareP2PSettings: useP2PSettingsPreparation(
-                            core.services.API.webCompatFetch.bind(core.services.API)
-                        ),
-                    }
-                );
-                setupManager.registerP2PSetupConnectionProbe(replicator.connectionProbe);
-                useP2PReplicatorCommands(core, replicator);
-                useP2PReplicatorUI(core, core, replicator, createInteractiveP2PReplication(replicator));
                 useObsidianReplicationRibbonFeature(core);
                 useSyncGuardFeature(core, (onBypass) => new SyncGuardOverlay(this.app.workspace.containerEl, onBypass));
                 useDatabaseDiagnosticsFeature(core);
                 useJoinedDevicesFeature(core, serviceHub.context.noticeGroups);
                 const { context, API, appLifecycle, database, path, UI, conflict, replication, vault, setting } =
                     serviceHub;
-                useLegacyInlineConversion(
-                    { services: { context, API, appLifecycle, database, path, UI }, serviceModules: {} },
-                    context.noticeGroups
-                );
                 useRemoteConfiguration(core);
 
                 useSetupProtocolFeature(core, setupManager);
@@ -276,7 +250,6 @@ export default class ObsidianLiveSyncPlugin extends Plugin {
                     inviteToOnboarding: () => showOnboardingInvitation(core, setupManager),
                     waitForCompatibilityReview: () => compatibilityReview.openReview(),
                 });
-                useReviewHarness(core, this, compatibilityReview);
             }
         );
     }

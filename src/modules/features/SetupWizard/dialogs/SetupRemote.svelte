@@ -9,8 +9,6 @@
     import { $msg as translateMessage } from "@/common/translation";
     import {
         TYPE_COUCHDB,
-        TYPE_BUCKET,
-        TYPE_P2P,
         TYPE_CANCELLED,
         type SetupRemoteResultType,
     } from "./setupDialogTypes";
@@ -23,16 +21,12 @@
     let proceedTitle = $derived.by(() => {
         if (userType === TYPE_COUCHDB) {
             return translateMessage("Continue to CouchDB setup");
-        } else if (userType === TYPE_BUCKET) {
-            return translateMessage("Ui.SetupWizard.SetupRemote.ProceedBucket");
-        } else if (userType === TYPE_P2P) {
-            return translateMessage("Ui.SetupWizard.SetupRemote.ProceedP2P");
         } else {
             return translateMessage("Please select an option to proceed");
         }
     });
     const canProceed = $derived.by(() => {
-        return userType === TYPE_COUCHDB || userType === TYPE_BUCKET || userType === TYPE_P2P;
+        return userType === TYPE_COUCHDB;
     });
 </script>
 
@@ -43,22 +37,8 @@
         <Option selectedValue={TYPE_COUCHDB} title="CouchDB" bind:value={userType}>
             {translateMessage("Ui.SetupWizard.SetupRemote.CouchDbOptionDesc")}
         </Option>
-        <Option
-            selectedValue={TYPE_BUCKET}
-            title={translateMessage("Ui.SetupWizard.SetupRemote.BucketOption")}
-            bind:value={userType}
-        >
-            {translateMessage("Ui.SetupWizard.SetupRemote.BucketOptionDesc")}
-        </Option>
-        <Option
-            selectedValue={TYPE_P2P}
-            title={translateMessage("Ui.SetupWizard.SetupRemote.P2POption")}
-            bind:value={userType}
-        >
-            {translateMessage(
-                "No central data-storage server is required, but a signalling relay is required for peer discovery. Both devices must be online at the same time. Vault data travels through the encrypted P2P connection, not through the signalling relay. Some features may be limited."
-            )}
-        </Option>
+
+
     </Options>
 </Instruction>
 <UserDecisions>

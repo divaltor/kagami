@@ -1,5 +1,5 @@
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
-import { REMOTE_COUCHDB, REMOTE_MINIO } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
+import { REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
 import type { StatusBarPart } from "./StatusBarRenderer.ts";
 import {
     SYNC_MODE_LIVESYNC_ICON,
@@ -22,7 +22,7 @@ type SyncModeSettings = Pick<
 >;
 
 export function projectSyncModeLabel(settings: Readonly<SyncModeSettings>): StatusBarPart | undefined {
-    if (!settings.isConfigured || (settings.remoteType !== REMOTE_COUCHDB && settings.remoteType !== REMOTE_MINIO)) {
+    if (!settings.isConfigured || settings.remoteType !== REMOTE_COUCHDB) {
         return undefined;
     }
 

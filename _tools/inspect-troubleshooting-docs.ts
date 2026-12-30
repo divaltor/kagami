@@ -15,7 +15,7 @@ export type TroubleshootingDocsInspection = {
     errors: InspectionError[];
 };
 
-const guidePaths = ["docs/troubleshooting.md", "docs/recovery.md", "docs/tips/p2p-sync-tips.md"] as const;
+const guidePaths = ["docs/troubleshooting.md", "docs/recovery.md"] as const;
 const messageCataloguePath = "src/common/messagesJson/en.json";
 const markdownLinkPattern = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^)]*["'])?\)/gu;
 

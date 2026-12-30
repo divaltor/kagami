@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
-import { DEFAULT_SETTINGS, REMOTE_MINIO } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { DEFAULT_SETTINGS, } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
     ControlService,
     type ControlServiceDependencies,
@@ -326,11 +326,10 @@ describe("CouchDB LiveSync after a network return", () => {
         }
     );
 
-    it("does not start Periodic or a different provider on a network event", async () => {
+    it("does not start Periodic on a network event", async () => {
         const vault = createVault();
         await vault.appLifecycle.onResumed.fire();
         vault.settle("offline");
-        vault.settings.remoteType = REMOTE_MINIO;
         vault.settings.liveSync = false;
         vault.settings.periodicReplication = true;
         vault.network(true);

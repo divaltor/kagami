@@ -19,36 +19,11 @@
         getInitialData?: () => OutroApplyInitialData | undefined;
     };
     const { setResult, getInitialData }: Props = $props();
-    const isP2P = $derived(getInitialData?.()?.isP2P === true);
     const enableUnencryptedContent = $derived(getInitialData?.()?.enableUnencryptedContent === true);
     // let userType = $state<OutroNewUserResultType>(TYPE_CANCELLED);
 </script>
 
-{#if isP2P}
-    <DialogHeader title={msg("Ui.SetupWizard.OutroNewP2PUser.Title")} />
-    <Guidance>
-        <p>{msg("Ui.SetupWizard.OutroNewP2PUser.GuidancePrimary")}</p>
-        <p>
-            <strong>{msg("Ui.SetupWizard.OutroNewP2PUser.Important")}</strong>
-            <br />
-            {msg("Ui.SetupWizard.OutroNewP2PUser.GuidanceNotice")}
-        </p>
-        {#if enableUnencryptedContent}
-            <PlaintextReceiptWarning />
-        {/if}
-    </Guidance>
-    <Instruction>
-        <Question>{msg("Ui.SetupWizard.OutroNewP2PUser.Question")}</Question>
-    </Instruction>
-    <UserDecisions>
-        <Decision
-            title={msg("Ui.SetupWizard.OutroNewP2PUser.Proceed")}
-            important={true}
-            commit={() => setResult(TYPE_APPLY)}
-        />
-        <Decision title={msg("No, please take me back")} commit={() => setResult(TYPE_CANCELLED)} />
-    </UserDecisions>
-{:else}
+
     <DialogHeader title={msg("Setup Complete: Preparing to Initialise Server")} />
     <Guidance>
         <p>
@@ -80,4 +55,3 @@
         />
         <Decision title={msg("No, please take me back")} commit={() => setResult(TYPE_CANCELLED)} />
     </UserDecisions>
-{/if}

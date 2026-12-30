@@ -1,34 +1,27 @@
 import { describe, expect, it, vi } from "vitest";
-import { MemoryValueStore } from "@vrtmrz/value-store";
 import { DEFAULT_SETTINGS, type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
-import { REMOTE_P2P } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import type { ServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import type { NecessaryServicesInterfaces } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
 import type { LocalDatabaseIdentityComparison } from "@vrtmrz/livesync-commonlib/compat/pouchdb/localDatabaseIdentity";
-import { createLiveSyncBrowserServiceHub } from "@/apps/browser/createLiveSyncBrowserServiceHub";
 import { generateReport } from "./reportTool";
 
 vi.mock("../../../../common/utils", () => ({ requestToCouchDBWithCredentials: vi.fn() }));
 type ReportHost = NecessaryServicesInterfaces<"setting" | "vault" | "database", never>;
 
-/** Wraps a real browser Hub, spying only on the three reads that generateReport consumes. */
 function createReportHost(
     settings: ObsidianLiveSyncSettings,
     comparison: LocalDatabaseIdentityComparison = "Unavailable: closed"
 ) {
-    const hub = createLiveSyncBrowserServiceHub<ServiceContext>({
-        deviceValues: new MemoryValueStore(),
-        getSystemVaultName: () => "report-vault",
-    });
-    vi.spyOn(hub.setting, "currentSettings").mockImplementation(() => settings);
-    vi.spyOn(hub.vault, "isStorageInsensitive").mockImplementation(() => false);
-    const readComparison = vi.spyOn(hub.database, "compareSavedIdentity").mockResolvedValue(comparison);
-    const { setting, vault, database } = hub;
-    const host: ReportHost = { services: { setting, vault, database }, serviceModules: {} };
+    const readComparison = vi.fn(async () => comparison);
+    const hub = {
+        setting: { currentSettings: vi.fn(() => settings) },
+        vault: { isStorageInsensitive: vi.fn(() => false) },
+        database: { compareSavedIdentity: readComparison },
+    };
+    const host = { services: hub, serviceModules: {} } as unknown as ReportHost;
     return { host, hub, readComparison };
 }
 
-describe("TURN credentials in diagnostic reports", () => {
+describe("credentials in CouchDB diagnostic reports", () => {
     it("redacts the derived ID key and its encrypted local wrapper", async () => {
         const key = "f3205cc41d24116d8c2484993c9d9a2e667373af338ba02f2ee71199adb82f2e";
         const wrapper = "encrypted-id-key-test-wrapper";
@@ -43,35 +36,6 @@ describe("TURN credentials in diagnostic reports", () => {
         const text = JSON.stringify(report);
         expect(text).not.toContain(key);
         expect(text).not.toContain(wrapper);
-    });
-
-    it("redacts provider tokens in all profiles and runtime credentials", async () => {
-        const token = "private+token/with=symbols";
-        const provider = { P2P_managedType: "CF", P2P_managedId: "private-key", P2P_managedToken: token };
-        const settings = {
-            ...DEFAULT_SETTINGS,
-            remoteType: REMOTE_P2P,
-            ...provider,
-            P2P_iceServers: [{ urls: "turn:example.test", username: "issued-user", credential: "issued-password" }],
-            P2P_iceServersExpiresAt: 123456789,
-            remoteConfigurations: {
-                inactive: {
-                    id: "inactive",
-                    name: "Inactive TURN",
-                    isEncrypted: false,
-                    uri: `sls+p2p://room?managedType=CF&managedId=private-key&token=${encodeURIComponent(token)}`,
-                },
-            },
-        };
-        const { host } = createReportHost(settings);
-        const report = await generateReport(host);
-        const text = JSON.stringify(report);
-        expect(text).not.toContain(token);
-        expect(text).not.toContain(encodeURIComponent(token));
-        expect(text).not.toContain("private-key");
-        expect(report.pluginConfig.remoteConfigurations.inactive.uri).toBe("sls+p2p://");
-        expect(settings.P2P_managedToken).toBe(token);
-        expect(text).not.toMatch(/issued-user|issued-password|P2P_iceServers/);
     });
 
     it.each(["Full Matched", "DB Name Matched", "No Match", "Unavailable", "Unavailable: closed"] as const)(

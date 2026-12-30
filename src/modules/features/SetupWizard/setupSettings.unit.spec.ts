@@ -7,14 +7,12 @@ describe("setupSettings credentials", () => {
         expect(
             importsSetupCredentials({
                 activeConfigurationId: "main",
-                P2P_ActiveRemoteConfigurationId: "p2p",
             })
         ).toBe(false);
     });
 
     it("detects an actual credential field", () => {
         expect(importsSetupCredentials({ couchDB_PASSWORD: "secret" })).toBe(true);
-        expect(importsSetupCredentials({ P2P_managedToken: "token" })).toBe(true);
     });
 });
 

@@ -9,7 +9,6 @@ import {
     LiveSyncCouchDBReplicator,
     type LiveSyncCouchDBReplicatorEnv,
 } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import { LiveSyncJournalReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/journal/LiveSyncJournalReplicator";
 import { createReplicatorDisposer, snapshotRemoteSettings, type ResourceReplicator } from "./shared";
 
 interface JoinedDevicesReplicator extends ResourceReplicator {
@@ -30,11 +29,4 @@ export function createCouchDBJoinedDevicesResourceFactory(
 ): JoinedDevicesResourceFactory {
     return (setting) =>
         Promise.resolve(createResource(new LiveSyncCouchDBReplicator(host), snapshotRemoteSettings(setting)));
-}
-
-export function createObjectStorageJoinedDevicesResourceFactory(
-    host: LiveSyncCouchDBReplicatorEnv
-): JoinedDevicesResourceFactory {
-    return (setting) =>
-        Promise.resolve(createResource(new LiveSyncJournalReplicator(host), snapshotRemoteSettings(setting)));
 }

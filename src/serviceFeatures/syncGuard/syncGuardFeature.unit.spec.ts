@@ -3,7 +3,6 @@ import { REMOTE_COUCHDB, type EntryDoc } from "@vrtmrz/livesync-commonlib/compat
 import type { CouchDBReplicationPhase, ReplicationStatics } from "@vrtmrz/livesync-commonlib/replication";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import {
-    EVENT_SETTING_SAVED,
     EVENT_SYNC_GUARD_PREFERENCES_CHANGED,
     EVENT_VAULT_REFLECTION_FAILED,
 } from "@/common/events";
@@ -263,10 +262,10 @@ describe("useSyncGuardFeature", () => {
         await h.onUnload[0]();
     });
 
-    it("ignores large P2P finite transfers when CouchDB catch-up is not running", async () => {
+    it("ignores finite transfers when CouchDB catch-up is not running", async () => {
         const h = setup({ minimumFiles: 2 });
         await h.onResumed[0]();
-        h.finiteReplicationActivityCount.value = 1; // P2P uses only the shared finite counter.
+        h.finiteReplicationActivityCount.value = 1;
         await h.parseHandlers[0]([receivedNote("peer-first"), receivedNote("peer-second")]);
         h.finiteReplicationActivityCount.value = 0;
         expect(h.updates.some((p) => p.phase === "transferring" || p.phase === "interrupted")).toBe(false);

@@ -22,10 +22,8 @@
 
     type Props = {
         setResult: (result: RebuildEverythingResult) => void;
-        getInitialData?: () => { isP2P?: boolean } | undefined;
     };
-    const { setResult, getInitialData }: Props = $props();
-    const isP2P = $derived(getInitialData?.()?.isP2P === true);
+    const { setResult }: Props = $props();
 
     let backupType = $state<ResultTypeBackup>(TYPE_CANCEL);
     let confirmationCheck1 = $state(false);
@@ -33,7 +31,6 @@
     let confirmationCheck3 = $state(false);
     const canProceed = $derived.by(() => {
         const backupConfirmed = backupType === TYPE_BACKUP_DONE || backupType === TYPE_BACKUP_SKIPPED;
-        if (isP2P) return backupConfirmed && confirmationCheck1;
         return backupConfirmed && confirmationCheck1 && confirmationCheck2 && confirmationCheck3;
     });
     let preventFetchingConfig = $state(false);
@@ -48,16 +45,7 @@
     }
 </script>
 
-{#if isP2P}
-    <DialogHeader title={msg("Ui.SetupWizard.RebuildEverythingP2P.Title")} />
-    <Guidance>{msg("Ui.SetupWizard.RebuildEverythingP2P.Guidance")}</Guidance>
-    <InfoNote>{msg("Ui.SetupWizard.RebuildEverythingP2P.Note")}</InfoNote>
-    <Guidance important title={msg("Ui.SetupWizard.RebuildEverythingP2P.ConfirmTitle")}>
-        <Check title={msg("Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalReset")} bind:value={confirmationCheck1}>
-            <InfoNote>{msg("Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalResetNote")}</InfoNote>
-        </Check>
-    </Guidance>
-{:else}
+
     <DialogHeader title={msg("Final Confirmation: Overwrite Server Data with This Device's Files")} />
     <Guidance
         >{msg(
@@ -90,7 +78,7 @@
             bind:value={confirmationCheck3}
         />
     </Guidance>
-{/if}
+
 <hr />
 <Instruction>
     <Question>{msg("Have you created a backup before proceeding?")}</Question>
@@ -126,7 +114,7 @@
         </Option>
     </Options>
 </Instruction>
-{#if !isP2P}
+
     <Instruction>
         <ExtraItems title={msg("Advanced")}>
             <Check title={msg("Use this device's settings")} bind:value={preventFetchingConfig}>
@@ -134,12 +122,10 @@
             </Check>
         </ExtraItems>
     </Instruction>
-{/if}
+
 <UserDecisions>
     <Decision
-        title={isP2P
-            ? msg("Ui.SetupWizard.RebuildEverythingP2P.Proceed")
-            : msg("I Understand, Overwrite Server")}
+        title={msg("I Understand, Overwrite Server")}
         important
         disabled={!canProceed}
         commit={() => commit()}

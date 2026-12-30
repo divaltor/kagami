@@ -51,10 +51,7 @@
             title={translateMessage("Ui.SetupWizard.SelectNew.ManualOption")}
             bind:value={userType}
         >
-            {translateMessage("Ui.SetupWizard.SelectNew.ManualOptionDesc")}
-            {translateMessage(
-                "P2P requires no central data-storage server, but it still uses a signalling relay for peer discovery."
-            )}
+            Configure the CouchDB connection and encryption settings manually.
         </Option>
     </Options>
 </Instruction>

@@ -1,6 +1,5 @@
 import { LOG_LEVEL_INFO } from "octagonal-wheels/common/logger";
 import type PouchDB from "pouchdb-core";
-import type { SimpleStore } from "octagonal-wheels/databases/SimpleStoreBase";
 import {
     type HasSettings,
     type ObsidianLiveSyncSettings,
@@ -14,7 +13,6 @@ import type { IFileHandler } from "@vrtmrz/livesync-commonlib/compat/interfaces/
 import type { StorageAccess } from "@vrtmrz/livesync-commonlib/compat/interfaces/StorageAccess";
 import type { LiveSyncLocalDBEnv } from "@vrtmrz/livesync-commonlib/compat/pouchdb/LiveSyncLocalDB";
 import type { LiveSyncCouchDBReplicatorEnv } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import type { CheckPointInfo } from "@vrtmrz/livesync-commonlib/compat/replication/journal/JournalSyncTypes";
 import type { LiveSyncAbstractReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/LiveSyncAbstractReplicator";
 import type { ReplicatorInstance } from "@vrtmrz/livesync-commonlib/replication";
 import type { ServiceContext } from "@vrtmrz/livesync-commonlib/context";
@@ -224,7 +222,7 @@ export class LiveSyncBaseCore<
      * @obsolete Use services.keyValueDB.simpleStore instead. A simple key-value store for storing non-file data, such as checkpoints, sync status, etc.
      */
     get simpleStore() {
-        return this.services.keyValueDB.simpleStore as SimpleStore<CheckPointInfo>;
+        return this.services.keyValueDB.simpleStore;
     }
 
     /**

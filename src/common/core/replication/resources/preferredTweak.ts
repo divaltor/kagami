@@ -4,7 +4,6 @@ import {
     LiveSyncCouchDBReplicator,
     type LiveSyncCouchDBReplicatorEnv,
 } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import { LiveSyncJournalReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/journal/LiveSyncJournalReplicator";
 import { createReplicatorDisposer, snapshotRemoteSettings, type ResourceReplicator } from "./shared";
 
 /** Host environment sufficient to construct either preferred-tweak probe. */
@@ -29,15 +28,5 @@ export function createCouchDBPreferredTweakProbeFactory(host: PreferredTweakReso
     return (setting) => {
         const snapshot = snapshotRemoteSettings(setting);
         return Promise.resolve(createPreferredTweakProbe(new LiveSyncCouchDBReplicator(host), snapshot));
-    };
-}
-
-/** Build an unpublished, independently disposed Object Storage preferred-tweak probe. */
-export function createObjectStoragePreferredTweakProbeFactory(
-    host: PreferredTweakResourceHost
-): PreferredTweakProbeFactory {
-    return (setting) => {
-        const snapshot = snapshotRemoteSettings(setting);
-        return Promise.resolve(createPreferredTweakProbe(new LiveSyncJournalReplicator(host), snapshot));
     };
 }

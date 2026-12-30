@@ -19,22 +19,20 @@ export type StatusBarRenderer = {
 const STATUS_LINE_GROUP = {
     /** Synchronisation mode, outgoing changes, conflicts, and network activity. */
     ACTIVITY: "activity",
-    /** Replication status, progress, and transfer counts, including primary P2P. */
+    /** Replication status, progress, and transfer counts. */
     REPLICATION: "replication",
     /** Pending file operations and processing queues. */
     QUEUES: "queues",
-    /** Auxiliary P2P activity on a separate line. */
-    PEERS: "peers",
 } as const;
 type StatusLineGroupName = (typeof STATUS_LINE_GROUP)[keyof typeof STATUS_LINE_GROUP];
 
 const ACTIVITY_KEYS = new Set(["sync-mode", "outgoing", "conflicts", "network"]);
 
-/** Route a part by key, using the P2P separator to distinguish auxiliary peers from primary replication. */
-function statusLineGroupFor(key: string, inAuxiliaryPeers: boolean): StatusLineGroupName {
+/** Route each part to its editor group. */
+function statusLineGroupFor(key: string): StatusLineGroupName {
     if (ACTIVITY_KEYS.has(key)) return STATUS_LINE_GROUP.ACTIVITY;
     if (key.startsWith("file-") || key.startsWith("queue-")) return STATUS_LINE_GROUP.QUEUES;
-    return inAuxiliaryPeers ? STATUS_LINE_GROUP.PEERS : STATUS_LINE_GROUP.REPLICATION;
+    return STATUS_LINE_GROUP.REPLICATION;
 }
 
 type RenderedItem = {
@@ -184,22 +182,15 @@ export function createStatusBarRenderer(parent: HTMLElement): StatusBarRenderer 
     };
 }
 
-/** Split editor items at the auxiliary P2P marker without rendering the marker itself. */
+/** Group editor items without changing their order within each group. */
 function groupStatusLineParts(parts: readonly StatusBarPart[]): Record<StatusLineGroupName, StatusBarPart[]> {
     const routed: Record<StatusLineGroupName, StatusBarPart[]> = {
         [STATUS_LINE_GROUP.ACTIVITY]: [],
         [STATUS_LINE_GROUP.REPLICATION]: [],
         [STATUS_LINE_GROUP.QUEUES]: [],
-        [STATUS_LINE_GROUP.PEERS]: [],
     };
-    let inAuxiliaryPeers = false;
     for (const part of parts) {
-        if (part.key === "p2p") {
-            // The separator item itself is omitted; following parts form the auxiliary peers line.
-            inAuxiliaryPeers = true;
-            continue;
-        }
-        routed[statusLineGroupFor(part.key, inAuxiliaryPeers)].push(part);
+        routed[statusLineGroupFor(part.key)].push(part);
     }
     return routed;
 }

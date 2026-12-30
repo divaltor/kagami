@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
     AUTO_MERGED,
     DEFAULT_SETTINGS,
-    REMOTE_P2P,
+    REMOTE_COUCHDB,
     type FilePathWithPrefix,
     type ObsidianLiveSyncSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
@@ -40,10 +40,10 @@ function createApi() {
     };
 }
 
-function p2pSettings(overrides: Partial<typeof DEFAULT_SETTINGS> = {}) {
+function couchDBSettings(overrides: Partial<typeof DEFAULT_SETTINGS> = {}) {
     return {
         ...DEFAULT_SETTINGS,
-        remoteType: REMOTE_P2P,
+        remoteType: REMOTE_COUCHDB,
         isConfigured: true,
         ...overrides,
     };
@@ -68,7 +68,7 @@ function createObsidianEventHarness(settings: Partial<typeof DEFAULT_SETTINGS>) 
     const core = {
         _services: services,
         services,
-        settings: p2pSettings(settings),
+        settings: couchDBSettings(settings),
     } as any;
     const plugin = {
         app: {
@@ -89,7 +89,7 @@ function createObsidianEventHarness(settings: Partial<typeof DEFAULT_SETTINGS>) 
     };
 }
 
-describe("automatic replication triggers while P2P is active", () => {
+describe("automatic CouchDB replication triggers", () => {
     afterEach(() => {
         eventHub.offAll();
         taskMocks.scheduleTask.mockClear();
@@ -105,7 +105,7 @@ describe("automatic replication triggers while P2P is active", () => {
         const core = {
             _services: services,
             services,
-            settings: p2pSettings({ periodicReplication: true, syncOnStart: false }),
+            settings: couchDBSettings({ periodicReplication: true, syncOnStart: false }),
         } as any;
         const context = createReplicationSchedulingContext({
             isReady: vi.fn(() => true),
@@ -129,7 +129,7 @@ describe("automatic replication triggers while P2P is active", () => {
 
     it("keeps database-save synchronisation on the event replication boundary", async () => {
         const replicateUnattendedByEvent = vi.fn(async (_request: unknown) => ({ status: "completed" as const }));
-        const settings = p2pSettings({ syncOnSave: true });
+        const settings = couchDBSettings({ syncOnSave: true });
         const initialise = createAutomaticReplicationTriggers({
             currentSettings: () => settings,
             isSuspended: vi.fn(() => false),
@@ -250,7 +250,7 @@ describe("automatic replication triggers while P2P is active", () => {
             appLifecycle: { isSuspended: vi.fn(() => false) },
             vault: { getActiveFilePath: vi.fn(() => undefined) },
             storageAccess: { getFileNames: vi.fn(async () => []) },
-            currentSettings: () => p2pSettings({ syncAfterMerge: true }),
+            currentSettings: () => couchDBSettings({ syncAfterMerge: true }),
             log: vi.fn(),
         } as unknown as ConflictResolutionOperationsDependencies);
 

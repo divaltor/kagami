@@ -7,7 +7,7 @@
         "allowJs": true,
         "noImplicitAny": true,
         "moduleResolution": "bundler",
-        "types": ["svelte", "node"],
+        "types": ["svelte", "node", "bun"],
         // "importsNotUsedAsValues": "error",
         "importHelpers": false,
         "alwaysStrict": true,
@@ -24,14 +24,10 @@
     },
     "include": ["**/*.ts", "test/**/*.test.ts", "**/*.unit.spec.ts", "**/*.svelte"],
     "exclude": [
-        "pouchdb-browser-webpack",
+        "node_modules",
         "utils",
-        "src/apps",
         "src/**/*.test.ts",
         "**/_test/**",
-        "test/browser-apps",
-        "test/e2e-cli",
-        "test/styles/*.deno.ts",
-        "utilsdeno"
+        "test/styles/*.deno.ts"
     ]
 }

@@ -144,7 +144,7 @@ body.is-mobile .conflict-version-date {
 }
 
 .op-warn-info {
-    border: 1px solid rgb(255, 209, 81);
+    border: 1px solid var(--color-yellow);
     padding: 2px;
     border-radius: 4px;
 }
@@ -152,7 +152,7 @@ body.is-mobile .conflict-version-date {
 .op-warn-info::before {
     content: "Notice";
     font-weight: bold;
-    color: rgb(255, 209, 81);
+    color: var(--color-yellow);
     position: relative;
     display: block;
 }

@@ -2,8 +2,6 @@ import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interf
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import {
     REMOTE_COUCHDB,
-    REMOTE_MINIO,
-    REMOTE_P2P,
 } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
 import {
     FlagFilesHumanReadable,
@@ -31,25 +29,6 @@ export function describeFetchRemote(settings: ObsidianLiveSyncSettings): string 
     switch (settings.remoteType) {
         case REMOTE_COUCHDB:
             return ["CouchDB", endpointDescription(settings.couchDB_URI), settings.couchDB_DBNAME].join(" / ");
-        case REMOTE_MINIO:
-            return [
-                "Object Storage",
-                endpointDescription(settings.endpoint),
-                settings.region,
-                settings.bucket,
-                settings.bucketPrefix,
-            ]
-                .filter(Boolean)
-                .join(" / ");
-        case REMOTE_P2P:
-            return [
-                "P2P",
-                settings.P2P_AppID,
-                settings.P2P_roomID,
-                ...settings.P2P_relays.split(",").map((relay) => endpointDescription(relay.trim())),
-            ]
-                .filter(Boolean)
-                .join(" / ");
         default:
             throw new Error("The selected remote type cannot use Fast Setup.");
     }

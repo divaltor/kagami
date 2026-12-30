@@ -1,9 +1,6 @@
-import {
-    hasManagedTurnSettings,
-    omitManagedTurnProfilesFromMarkdown,
-    preserveManagedTurnProfilesOnMarkdownImport,
-} from "@/common/core/settings/turnPrivacy";
+
 // import { PouchDB } from "../../lib/src/pouchdb/pouchdb-browser";
+import { assertCouchDBSettings, omitUnsupportedRemoteSettings } from "@/common/core/settings/remoteConfiguration";
 import { isObjectDifferent } from "octagonal-wheels/object";
 import { EVENT_SETTING_SAVED, eventHub } from "@/common/events";
 import { fireAndForget } from "octagonal-wheels/promises";
@@ -119,6 +116,7 @@ export class ModuleObsidianSettingsAsMarkdown extends AbstractModule {
                 throw new TypeError("The YAML settings must contain an object");
             }
             newSetting = parsed;
+            assertCouchDBSettings(newSetting);
         } catch (ex) {
             this._log("Could not parse YAML", LOG_LEVEL_NOTICE);
             this._log(ex, LOG_LEVEL_VERBOSE);
@@ -134,7 +132,6 @@ export class ModuleObsidianSettingsAsMarkdown extends AbstractModule {
         }
 
         const settingToApply = mergeMarkdownSettings(newSetting, this.settings);
-        preserveManagedTurnProfilesOnMarkdownImport(newSetting, this.settings, settingToApply);
         const oldSetting = this.generateSettingForMarkdown(
             this.settings,
             settingToApply.writeCredentialsForSettingSync
@@ -198,22 +195,14 @@ export class ModuleObsidianSettingsAsMarkdown extends AbstractModule {
 
     generateSettingForMarkdown(settings?: ObsidianLiveSyncSettings, keepCredential?: boolean): MarkdownSettings {
         const saveData = { ...(settings ? settings : this.settings) } as Partial<ObsidianLiveSyncSettings>;
+        omitUnsupportedRemoteSettings(saveData);
         const credentialsIncluded = saveData.writeCredentialsForSettingSync || keepCredential === true;
-        if (!credentialsIncluded) {
-            omitManagedTurnProfilesFromMarkdown(saveData);
-        }
         const includeCredentials = keepCredential === undefined ? undefined : credentialsIncluded;
         return createMarkdownSettings(saveData, includeCredentials);
     }
 
     async saveSettingToMarkdown(filename: string) {
         const saveData = this.generateSettingForMarkdown();
-        if (!this.settings.writeCredentialsForSettingSync && hasManagedTurnSettings(this.settings)) {
-            this._log(
-                "When credential export is disabled, connection profiles are omitted. To share them, export the settings manually from the settings screen.",
-                LOG_LEVEL_INFO
-            );
-        }
         const file = await this.core.storageAccess.isExists(filename);
 
         if (!file) {

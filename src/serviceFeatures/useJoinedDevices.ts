@@ -2,7 +2,6 @@ import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interf
 import {
     NODEINFO_DOCID,
     REMOTE_COUCHDB,
-    REMOTE_MINIO,
     type EntryNodeInfo,
     type RemoteDBSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
@@ -12,7 +11,6 @@ import JoinedDevicesDialog from "./joinedDevices/JoinedDevicesDialog.svelte";
 import { withOwnedRemoteResource } from "@/common/core/replication/ownedRemoteResource";
 import {
     getCouchDBReplicatorConfigurationIdentity,
-    getObjectStorageReplicatorConfigurationIdentity,
 } from "@/common/core/replication/configurationIdentity";
 import { $msg } from "@/common/translation";
 import { OPEN_JOINED_DEVICES } from "./joinedDevices/command";
@@ -29,9 +27,6 @@ const hiddenVersionNoticeDeviceIdsKey = "joined-devices-hidden-version-notice-de
 function remoteIdentity(settings: RemoteDBSettings): string | undefined {
     if (settings.remoteType === REMOTE_COUCHDB && settings.couchDB_URI && settings.couchDB_DBNAME) {
         return getCouchDBReplicatorConfigurationIdentity(settings);
-    }
-    if (settings.remoteType === REMOTE_MINIO && settings.endpoint && settings.bucket) {
-        return getObjectStorageReplicatorConfigurationIdentity(settings);
     }
     return undefined;
 }

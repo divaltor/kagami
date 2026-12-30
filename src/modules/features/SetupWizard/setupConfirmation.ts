@@ -30,9 +30,6 @@ export async function prepareWizardSettings(
             ? prepareAcceptedSetupSettings(input, { importsCredentials: importsSetupCredentials(input) })
             : { settings: { ...input }, changes: [] };
     delete accepted.isConfigured;
-    if (!imported && input.P2P_DevicePeerName !== undefined) {
-        accepted.P2P_DevicePeerName = input.P2P_DevicePeerName;
-    }
     const preview = await adjust(mergeSetupSettings(current, accepted));
     for (const key of Object.keys(accepted) as (keyof ObsidianLiveSyncSettings)[]) {
         // Only the rows in the form or import were accepted. The preview also contains the receiver's rows.
@@ -76,7 +73,7 @@ export function enablesUnencryptedContent(
     return !normaliseAcceptUnencryptedContent(current.acceptUnencryptedContent);
 }
 
-/** An inactive profile or a local device-name edit can be applied directly in the settings editor. */
+/** An inactive profile or an unchanged edit can be applied directly in the settings editor. */
 export function isDirectSetupEdit(
     current: ObsidianLiveSyncSettings,
     preview: ObsidianLiveSyncSettings,
@@ -87,8 +84,7 @@ export function isDirectSetupEdit(
     if (!activate) return true;
     // An import for the active remote goes through the operation chooser.
     if (imported) return false;
-    // Changing just the local P2P display name can also be saved directly.
-    return !isObjectDifferent({ ...current, P2P_DevicePeerName: "" }, { ...preview, P2P_DevicePeerName: "" }, true);
+    return !isObjectDifferent(current, preview, true);
 }
 
 /** Select only safety changes that turn off a setting enabled on this device at the time of saving. */

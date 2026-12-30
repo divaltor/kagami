@@ -28,14 +28,10 @@ export const REPLICATION_STATUS_CLOSED_ICON = "⏹";
 export const REPLICATION_STATUS_IDLE_ICON = "⚓";
 /** Synchronisation is starting. */
 export const REPLICATION_STATUS_STARTED_ICON = "⛵";
-/** Waiting for changes, or an idle P2P peer. */
+/** Waiting for changes. */
 export const REPLICATION_STATUS_PAUSED_ICON = "💤";
-/** Synchronisation is in progress, or an active P2P transfer. */
+/** Synchronisation is in progress. */
 export const REPLICATION_STATUS_CONNECTED_ICON = "⚡";
-/** Object Storage journal packages are being sent. */
-export const REPLICATION_STATUS_JOURNAL_SEND_ICON = `📦${SENT_ARROW_ICON}`;
-/** Object Storage journal packages are being received. */
-export const REPLICATION_STATUS_JOURNAL_RECEIVE_ICON = `📦${RECEIVED_ARROW_ICON}`;
 /** An error occurred. */
 export const REPLICATION_STATUS_ERRORED_ICON = "⚠";
 /** An unrecognised replication status. */

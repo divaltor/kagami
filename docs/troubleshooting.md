@@ -90,9 +90,7 @@ acceptable. See the [setting reference](settings.md#skip-stopped-journal-and-res
 available, except those sent by this device. It retains local data and this
 device's sent history, and cannot restore remote Journals which are missing.
 Check the resulting file contents and retained history; a completed receive
-after skipping does not prove that every Vault file is readable. CLI Fetch
-replaces its local database and has separate [interrupted reconstruction
-rules](../src/apps/cli/README.md#interrupted-reconstruction-and-older-runtime-state).
+after skipping does not prove that every Vault file is readable.
 
 ## An unchanged file appears as a conflict after restart
 
@@ -126,8 +124,6 @@ Then choose one of the two actions:
 - **Record the deletions this once** is for files which you deleted, moved, or renamed on purpose. Self-hosted LiveSync then checks the Vault again. If more files than the limit are missing and any of them is not one of the files which the dialogue was about, it records nothing and asks again about all of them. Otherwise it records the missing files, and the recorded deletions then reach the other devices.
 
 Either answer applies to that start-up only, and the dialogue is offered when Obsidian starts. To see it again, restart Obsidian.
-
-The CLI cannot ask. Its `daemon` and `mirror` commands name the first ten paths on standard error, log every path with `--verbose`, and exit with code `1`. After the same check, and only if the files were deleted, moved, or renamed on purpose, run the command once with `--ignore-offline-deletion-limit`. See [Start-up stops because many files are missing](../src/apps/cli/README.md#start-up-stops-because-many-files-are-missing).
 
 ## Files are missing or excluded
 
@@ -310,10 +306,6 @@ Use Safari on a Mac and follow Apple's [Inspecting iOS and iPadOS](https://devel
 4. Remove the request path, remote address, authority, authorisation, cookies, credentials, and response secrets before sharing.
 
    ![Concealed sample](../images/devtools2.png)
-
-## P2P does not connect or transfer changes
-
-Start with [P2P diagnostic observations, logs, and transfer progress](tips/p2p-diagnostics.md). Use [Peer-to-Peer Synchronisation Tips](tips/p2p-sync-tips.md) for network and configuration checks. Check signalling discovery separately from the WebRTC data path, and confirm which devices announce and follow changes. P2P is not a repair step for another transport.
 
 ## Obsidian or LiveSync remains suspended
 

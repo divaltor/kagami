@@ -16,8 +16,6 @@ import {
     REPLICATION_STATUS_CONNECTED_ICON,
     REPLICATION_STATUS_ERRORED_ICON,
     REPLICATION_STATUS_IDLE_ICON,
-    REPLICATION_STATUS_JOURNAL_RECEIVE_ICON,
-    REPLICATION_STATUS_JOURNAL_SEND_ICON,
     REPLICATION_STATUS_PAUSED_ICON,
     REPLICATION_STATUS_STARTED_ICON,
     REPLICATION_STATUS_UNKNOWN_ICON,
@@ -190,14 +188,7 @@ export function projectReplicationStatusLabel(
             icon = REPLICATION_STATUS_PAUSED_ICON;
             break;
         case "CONNECTED":
-        case "JOURNAL_SEND":
-        case "JOURNAL_RECEIVE":
-            icon =
-                stats.syncStatus === "JOURNAL_SEND"
-                    ? REPLICATION_STATUS_JOURNAL_SEND_ICON
-                    : stats.syncStatus === "JOURNAL_RECEIVE"
-                      ? REPLICATION_STATUS_JOURNAL_RECEIVE_ICON
-                      : REPLICATION_STATUS_CONNECTED_ICON;
+            icon = REPLICATION_STATUS_CONNECTED_ICON;
             break;
         case "ERRORED":
             icon = REPLICATION_STATUS_ERRORED_ICON;

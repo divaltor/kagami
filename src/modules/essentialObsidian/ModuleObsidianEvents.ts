@@ -112,17 +112,14 @@ export class ModuleObsidianEvents extends AbstractObsidianModule {
         this.watchWorkspaceOpen = this.watchWorkspaceOpen.bind(this);
         this.watchOnline = this.watchOnline.bind(this);
         // Already bound
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- The handler is bound above before registration.
         this.plugin.registerEvent(this.app.workspace.on("file-open", this.watchWorkspaceOpen));
         this.plugin.registerDomEvent(activeDocument, "visibilitychange", () => visibility.onVisibilityChanged());
         visibility.initialiseVisibility();
         this.plugin.registerDomEvent(compatGlobal, "focus", () => visibility.onFocusChanged(true));
         this.plugin.registerDomEvent(compatGlobal, "blur", () => visibility.onFocusChanged(false));
         // Already bound
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- The handler is bound above before registration.
         this.plugin.registerDomEvent(compatGlobal, "online", this.watchOnline);
         // Already bound
-        // eslint-disable-next-line @typescript-eslint/unbound-method -- The handler is bound above before registration.
         this.plugin.registerDomEvent(compatGlobal, "offline", this.watchOnline);
     }
 
@@ -204,8 +201,8 @@ export class ModuleObsidianEvents extends AbstractObsidianModule {
                 // const proc = this.core.processingFileEventCount.value;
                 const e = 0;
                 const proc = 0;
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Reading the tick establishes the reactive polling dependency.
-                const __ = __tick.value;
+                // Reading the tick establishes the reactive polling dependency.
+                void __tick.value;
                 return (
                     dbCount +
                     replicationCount +
