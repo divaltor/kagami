@@ -15,6 +15,7 @@ export class FetchEverythingModal extends ConfirmationModal {
   ) {
     super(app);
     this.setTitle("Download everything from server");
+    this.contentEl.addClass?.("kagami-settings");
     this.contentEl.createEl("p", {
       text: "This replaces this device's local database. Unsynchronised vault changes may become conflicts. Back up this vault before continuing.",
     });
@@ -98,6 +99,7 @@ export class RebuildEverythingModal extends ConfirmationModal {
   ) {
     super(app);
     this.setTitle("Overwrite server with this vault");
+    this.contentEl.addClass?.("kagami-settings");
     this.contentEl.createEl("p", {
       text: "All server synchronisation data will be deleted and rebuilt from this device. Changes only on other devices can be lost. Back up this vault and the server before continuing.",
     });

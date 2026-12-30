@@ -3,9 +3,9 @@ import { scheduleTask } from "@/common/utils";
 import { EVENT_PLUGIN_UNLOADED } from "@/common/events";
 import { $msg } from "@/common/translation";
 import type { Confirm, ConfirmActionLayout } from "@vrtmrz/livesync-commonlib/compat/interfaces/Confirm";
-import { confirmAction, pickOne, promptPassword, promptText } from "@vrtmrz/obsidian-plugin-kit";
+import { confirmAction, pickOne } from "@vrtmrz/obsidian-plugin-kit";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
-import { confirmWithMessageWithWideButton } from "@/modules/coreObsidian/UI/dialogs";
+import { askString as openInputStringDialog, confirmWithMessageWithWideButton } from "@/modules/coreObsidian/UI/dialogs";
 
 export class ObsidianConfirm<T extends ObsidianServiceContext = ObsidianServiceContext> implements Confirm {
     private _context: T;
@@ -61,17 +61,14 @@ export class ObsidianConfirm<T extends ObsidianServiceContext = ObsidianServiceC
         placeholder: string,
         isPassword: boolean = false
     ): Promise<string | false> {
-        const prompt = isPassword ? promptPassword : promptText;
-        const result = await prompt(
+        return openInputStringDialog(
             this._app,
-            {
-                title,
-                label: key,
-                placeholder,
-            },
-            this.dialogueLifecycle
+            title,
+            key,
+            placeholder,
+            isPassword,
+            this.dialogueController.signal
         );
-        return result ?? false;
     }
 
     async askYesNoDialog(

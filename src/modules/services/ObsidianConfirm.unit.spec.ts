@@ -53,33 +53,34 @@ beforeEach(() => {
 });
 
 describe("ObsidianConfirm Fancy Kit adapter", () => {
-    it("uses owner-bound Kit prompts and preserves cancellation and empty input", async () => {
+    it("uses owner-bound native input prompts and preserves cancellation and empty input", async () => {
         const { confirm, app } = createConfirm();
-        mocks.promptText.mockResolvedValueOnce(null);
-        mocks.promptPassword.mockResolvedValueOnce("");
+        mocks.legacyAskString.mockResolvedValueOnce(false);
+        mocks.legacyAskString.mockResolvedValueOnce("");
 
         await expect(confirm.askString("Name", "Device name", "New Remote")).resolves.toBe(false);
         await expect(confirm.askString("Secret", "Passphrase", "Enter it", true)).resolves.toBe("");
 
-        expect(mocks.promptText).toHaveBeenCalledWith(
+        expect(mocks.legacyAskString).toHaveBeenNthCalledWith(
+            1,
             app,
-            {
-                title: "Name",
-                label: "Device name",
-                placeholder: "New Remote",
-            },
-            { signal: expect.any(AbortSignal) }
+            "Name",
+            "Device name",
+            "New Remote",
+            false,
+            expect.any(AbortSignal)
         );
-        expect(mocks.promptPassword).toHaveBeenCalledWith(
+        expect(mocks.legacyAskString).toHaveBeenNthCalledWith(
+            2,
             app,
-            {
-                title: "Secret",
-                label: "Passphrase",
-                placeholder: "Enter it",
-            },
-            { signal: expect.any(AbortSignal) }
+            "Secret",
+            "Passphrase",
+            "Enter it",
+            true,
+            expect.any(AbortSignal)
         );
-        expect(mocks.legacyAskString).not.toHaveBeenCalled();
+        expect(mocks.promptText).not.toHaveBeenCalled();
+        expect(mocks.promptPassword).not.toHaveBeenCalled();
     });
 
     it("uses Kit for untimed yes/no and typed selection while preserving dismissed results", async () => {

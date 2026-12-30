@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+const { onEvent } = vi.hoisted(() => ({
+    onEvent: vi.fn<(event: string, callback: () => void) => void>(),
+}));
+
 vi.mock("@/deps.ts", () => ({
     addIcon: vi.fn(),
     diff_match_patch: class DiffMatchPatch {},
@@ -41,7 +45,7 @@ vi.mock("@/common/PeriodicProcessor.ts", () => ({
 vi.mock("@/common/events.ts", () => ({
     EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG: "open-plugin-sync",
     eventHub: {
-        onEvent: vi.fn(),
+        onEvent,
     },
 }));
 vi.mock("@/common/translation", () => ({
@@ -52,6 +56,7 @@ vi.mock("@/features/HiddenFileCommon/obsidianCommunityPlugins.ts", () => ({
 }));
 
 import { cancelTask } from "@/common/utils.ts";
+import { EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG, eventHub } from "@/common/events.ts";
 import type { DocumentID, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { ConfigSync, PluginDataExDisplayV2 } from "./CmdConfigSync";
 
@@ -65,6 +70,8 @@ describe("ConfigSync commands", () => {
             usePluginSync: false,
         };
         const showPluginSyncModal = vi.fn();
+        const addRibbonIcon = vi.fn();
+        onEvent.mockClear();
         const configSync = Object.create(ConfigSync.prototype) as ConfigSync;
         Object.assign(configSync, {
             core: {
@@ -72,24 +79,29 @@ describe("ConfigSync commands", () => {
                 services: {
                     API: {
                         addCommand: vi.fn((command) => commands.push(command)),
+                        addRibbonIcon,
                     },
                 },
             },
-            addRibbonIcon: vi.fn(() => ({
-                addClass: vi.fn(),
-            })),
+            addRibbonIcon,
             showPluginSyncModal,
         });
 
         configSync.onload();
 
+        expect(addRibbonIcon).not.toHaveBeenCalled();
         const command = commands.find(({ id }) => id === "livesync-plugin-dialog-ex");
         expect(command?.checkCallback?.(true)).toBe(false);
 
         settings.usePluginSync = true;
         expect(command?.checkCallback?.(true)).toBe(true);
+        expect(showPluginSyncModal).not.toHaveBeenCalled();
         expect(command?.checkCallback?.(false)).toBe(true);
         expect(showPluginSyncModal).toHaveBeenCalledOnce();
+        expect(eventHub.onEvent).toHaveBeenCalledWith(EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG, expect.any(Function));
+        const onOpen = onEvent.mock.calls.find(([event]) => event === EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG)![1];
+        onOpen();
+        expect(showPluginSyncModal).toHaveBeenCalledTimes(2);
     });
 
     it("cancels the pending configuration Notice before releasing its owned UI", async () => {

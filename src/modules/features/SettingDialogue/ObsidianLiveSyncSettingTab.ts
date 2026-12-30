@@ -19,6 +19,7 @@ import { formatIdRecoveryCode } from "@vrtmrz/livesync-commonlib/settings";
 import { REMOTE_RESOURCE_KINDS } from "@vrtmrz/livesync-commonlib/replication";
 import {
   EVENT_REQUEST_COPY_SETUP_URI,
+  EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG,
   EVENT_REQUEST_SHOW_SETUP_QR,
   EVENT_REQUEST_RELOAD_SETTING_TAB,
   EVENT_REQUEST_RUN_DOCTOR,
@@ -43,6 +44,9 @@ import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceC
 import { OPEN_JOINED_DEVICES } from "@/serviceFeatures/joinedDevices/command";
 import { discardSettingsAndLocalDatabase } from "@/serviceFeatures/setupObsidian/settingsReset";
 import { closeObsidianSettings } from "@/modules/coreObsidian/UI/obsidianSettings";
+import { attachPasswordToggle } from "@/modules/coreObsidian/UI/dialogs";
+import { VIEW_TYPE_LOG } from "@/modules/features/Log/LogPaneView";
+import { PluginDialogModal } from "@/features/ConfigSync/PluginDialogModal";
 import { withOwnedRemoteResource } from "@/common/core/replication/ownedRemoteResource";
 import { SetupManager, UserMode } from "@/modules/features/SetupManager";
 import { confirmAction } from "@/modules/features/SetupWizard/modals/InitialisationConfirmModal";
@@ -78,6 +82,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
     readonly plugin: ObsidianLiveSyncPlugin,
   ) {
     super(app, plugin);
+    this.containerEl?.addClass("kagami-settings");
     const refresh = () => this.update();
     eventHub.onEvent(EVENT_REQUEST_RELOAD_SETTING_TAB, refresh);
     plugin.register(() => eventHub.off(EVENT_REQUEST_RELOAD_SETTING_TAB, refresh));
@@ -162,9 +167,18 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           text.setValue(
             key === "passphrase" ? this.settingService.getE2EEPassphrase() : this.settingService.getCouchDBPassword(),
           );
-          lifetime.registerDomEvent(text.inputEl, "blur", () => {
+          const toggleBtn = attachPasswordToggle(text.inputEl, name, lifetime);
+          const commitIfChanged = () => {
             if (text.getValue() !== this.getControlValue(key))
               this.run(() => this.setControlValue(key, text.getValue()));
+          };
+          lifetime.registerDomEvent(text.inputEl, "blur", (event) => {
+            if (event.relatedTarget === toggleBtn) return;
+            commitIfChanged();
+          });
+          lifetime.registerDomEvent(toggleBtn, "blur", (event) => {
+            if (event.relatedTarget === text.inputEl) return;
+            commitIfChanged();
           });
         });
         return () => {
@@ -300,6 +314,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
       items: [
         {
           type: "group",
+          cls: "kagami-setting-group",
           heading: "Obsidian configuration",
           items: [
             {
@@ -310,6 +325,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "group",
+          cls: "kagami-setting-group",
           heading: "Community plugins",
           items: discoverInstalledPlugins(this.app).map((plugin) => ({
             ...this.toggle(plugin.name, `plugin:${plugin.id}`),
@@ -323,6 +339,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
   private ignoredFilesPage(): SettingDefinitionPage {
     const list: SettingDefinitionList = {
       type: "list",
+      cls: "kagami-setting-group",
       heading: "Ignored files",
       emptyState: "No ignored-file patterns.",
       items: this.ignorePatterns().map((_pattern, index) => ({
@@ -361,9 +378,15 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
       name: "Ignored files and size limit",
       items: [
         list,
-        this.number("Max file size (MB)", "syncMaxSizeInMB", 0),
-        this.toggle("Use ignore files", "useIgnoreFiles"),
-        { ...this.text("Ignore file names", "ignoreFiles", true), visible: () => this.settings.useIgnoreFiles },
+        {
+          type: "group",
+          cls: "kagami-setting-group",
+          items: [
+            this.number("Max file size (MB)", "syncMaxSizeInMB", 0),
+            this.toggle("Use ignore files", "useIgnoreFiles"),
+            { ...this.text("Ignore file names", "ignoreFiles", true), visible: () => this.settings.useIgnoreFiles },
+          ],
+        },
       ],
     };
   }
@@ -372,6 +395,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
     if (!this.settings.isConfigured)
       return {
         type: "group",
+        cls: "kagami-setting-group",
         heading: "Set up sync",
         items: [
           this.action("Set up CouchDB sync", () => this.setup.startOnBoarding()),
@@ -380,6 +404,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
       };
     return {
       type: "group",
+      cls: "kagami-setting-group",
       heading: "Connection",
       items: [
         {
@@ -388,25 +413,31 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           displayValue: () => `${this.settings.couchDB_URI} / ${this.settings.couchDB_DBNAME}`,
           status: () => (!this.settings.isConfigured || this.core.replicator?.remoteLocked ? "warning" : null),
           items: [
-            this.text("Server URL", "couchDB_URI"),
-            this.text("Username", "couchDB_USER"),
-            this.password("Password", "couchDB_PASSWORD"),
-            this.text("Database name", "couchDB_DBNAME"),
-            this.toggle("Use Obsidian request API", "useRequestAPI"),
-            this.text("Custom headers", "couchDB_CustomHeaders", true),
-            this.action("Test connection", () => this.testConnection()),
-            this.action("Check and fix server settings", async () => {
-              const results = await checkConfig({ ...this.settings });
-              if (await fixServerSettings(this.app, results)) {
-                const checked = await checkConfig({ ...this.settings });
-                new Notice(
-                  checked
-                    .filter((result) => "result" in result && result.result === "error")
-                    .map((result) => result.message)
-                    .join("\n") || "Server settings verified.",
-                );
-              } else new Notice(results.map((result) => result.message).join("\n"));
-            }),
+            {
+              type: "group",
+              cls: "kagami-setting-group",
+              items: [
+                this.text("Server URL", "couchDB_URI"),
+                this.text("Username", "couchDB_USER"),
+                this.password("Password", "couchDB_PASSWORD"),
+                this.text("Database name", "couchDB_DBNAME"),
+                this.toggle("Use Obsidian request API", "useRequestAPI"),
+                this.text("Custom headers", "couchDB_CustomHeaders", true),
+                this.action("Test connection", () => this.testConnection()),
+                this.action("Check and fix server settings", async () => {
+                  const results = await checkConfig({ ...this.settings });
+                  if (await fixServerSettings(this.app, results)) {
+                    const checked = await checkConfig({ ...this.settings });
+                    new Notice(
+                      checked
+                        .filter((result) => "result" in result && result.result === "error")
+                        .map((result) => result.message)
+                        .join("\n") || "Server settings verified.",
+                    );
+                  } else new Notice(results.map((result) => result.message).join("\n"));
+                }),
+              ],
+            },
           ],
         },
         {
@@ -415,53 +446,74 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           displayValue: () => (this.settings.encrypt ? "Enabled" : "Off"),
           status: () => (this.settings.encrypt ? null : "warning"),
           items: [
-            this.toggle("Encrypt notes", "encrypt"),
-            this.password("Passphrase", "passphrase"),
-            this.toggle("Encrypt file names and metadata", "usePathObfuscation"),
             {
-              ...this.action("View ID recovery code", () => {
-                const code = formatIdRecoveryCode(this.settings.idDerivationKey);
-                const modal = new Modal(this.app);
-                modal.setTitle("ID recovery code");
-                modal.contentEl.createEl("p", {
-                  cls: "setting-item-description",
-                  text: "Keep this code secret. Store it somewhere safe before replacing every device.",
-                });
-                const row = modal.contentEl.createDiv({ cls: "op-flex" });
-                row.setCssStyles({ alignItems: "flex-start", gap: "var(--size-4-2)" });
-                const textarea = row.createEl("textarea", {
-                  cls: "kagami-code-box",
-                  attr: { readonly: "", rows: "3", "aria-label": "ID recovery code" },
-                  text: code,
-                });
-                textarea.setCssStyles({ resize: "none", flexGrow: "1" });
-                const copyBtn = row.createEl("button", {
-                  cls: "kagami-icon-btn",
-                  attr: { type: "button", "aria-label": "Copy ID recovery code" },
-                });
-                setIcon(copyBtn, "copy");
-                const status = modal.contentEl.createEl("p", {
-                  cls: "kagami-status-note",
-                  attr: { role: "status" },
-                });
-                copyBtn.addEventListener("click", () => {
-                  void navigator.clipboard.writeText(code).then(
-                    () => {
-                      setIcon(copyBtn, "check");
-                      status.setText("Copied to clipboard.");
-                    },
-                    (cause: unknown) => {
-                      new Notice(`Could not copy to the clipboard: ${String(cause)}`);
-                    },
-                  );
-                });
-                const actions = modal.contentEl.createDiv({ cls: "modal-button-container" });
-                actions
-                  .createEl("button", { cls: "mod-cta", text: "Close", attr: { type: "button" } })
-                  .addEventListener("click", () => modal.close());
-                modal.open();
-              }),
-              visible: () => Boolean(this.settings.idDerivationKey),
+              type: "group",
+              cls: "kagami-setting-group",
+              items: [
+                this.toggle("Encrypt notes", "encrypt"),
+                this.password("Passphrase", "passphrase"),
+                this.toggle("Encrypt file names and metadata", "usePathObfuscation"),
+                {
+                  ...this.action("View ID recovery code", () => {
+                    const code = formatIdRecoveryCode(this.settings.idDerivationKey);
+                    const modal = new Modal(this.app);
+                    let resetTimer: number | undefined;
+                    const originalClose = modal.onClose.bind(modal);
+                    modal.onClose = () => {
+                      if (resetTimer !== undefined) {
+                        window.clearTimeout(resetTimer);
+                        resetTimer = undefined;
+                      }
+                      originalClose();
+                    };
+                    modal.setTitle("ID recovery code");
+                    modal.contentEl.createEl("p", {
+                      cls: "setting-item-description",
+                      text: "Keep this code secret. Store it somewhere safe before replacing every device.",
+                    });
+                    const boxWrap = modal.contentEl.createDiv({ cls: "kagami-code-box-wrap" });
+                    const textarea = boxWrap.createEl("textarea", {
+                      cls: "kagami-code-box kagami-code-box--with-action",
+                      attr: { readonly: "", rows: "3", "aria-label": "ID recovery code", spellcheck: "false" },
+                      text: code,
+                    });
+                    textarea.setCssStyles({ resize: "none" });
+                    const copyBtn = boxWrap.createEl("button", {
+                      cls: "clickable-icon kagami-code-copy-btn",
+                      attr: { type: "button", "aria-label": "Copy ID recovery code" },
+                    });
+                    setIcon(copyBtn, "copy");
+                    const status = modal.contentEl.createEl("p", {
+                      cls: "kagami-status-note",
+                      attr: { role: "status", "aria-live": "polite" },
+                    });
+                    copyBtn.addEventListener("click", () => {
+                      void navigator.clipboard.writeText(code).then(
+                        () => {
+                          setIcon(copyBtn, "check");
+                          copyBtn.addClass("is-copied");
+                          status.setText("Copied to clipboard.");
+                          if (resetTimer !== undefined) window.clearTimeout(resetTimer);
+                          resetTimer = window.setTimeout(() => {
+                            resetTimer = undefined;
+                            setIcon(copyBtn, "copy");
+                            copyBtn.removeClass("is-copied");
+                          }, 1500);
+                        },
+                        (cause: unknown) => {
+                          new Notice(`Could not copy to the clipboard: ${String(cause)}`);
+                        },
+                      );
+                    });
+                    const actions = modal.contentEl.createDiv({ cls: "modal-button-container" });
+                    actions
+                      .createEl("button", { cls: "mod-cta", text: "Close", attr: { type: "button" } })
+                      .addEventListener("click", () => modal.close());
+                    modal.open();
+                  }),
+                  visible: () => Boolean(this.settings.idDerivationKey),
+                },
+              ],
             },
           ],
         },
@@ -520,6 +572,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "group",
+          cls: "kagami-setting-group",
           heading: "Sync recovery",
           items: [
             this.confirm(
@@ -551,6 +604,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "group",
+          cls: "kagami-setting-group",
           heading: "Storage",
           items: [
             this.action(
@@ -590,6 +644,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         },
         {
           type: "group",
+          cls: "kagami-setting-group",
           heading: "Diagnostics",
           items: [
             this.action("Run sync doctor", () => {
@@ -600,6 +655,25 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
             }),
             this.action("Inspect database integrity", () => {
               eventHub.emitEvent(EVENT_INSPECT_DB_INTEGRITY);
+            }),
+          ],
+        },
+        {
+          type: "group",
+          cls: "kagami-setting-group",
+          heading: "Debug",
+          items: [
+            this.action("Show log", () => {
+              this.closeSetting();
+              void this.services.API.showWindow(VIEW_TYPE_LOG);
+            }),
+            this.action("Show customization sync", () => {
+              this.closeSetting();
+              if (this.settings.usePluginSync) {
+                eventHub.emitEvent(EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG);
+              } else {
+                new PluginDialogModal(this.app, this.plugin).open();
+              }
             }),
             this.action("Copy diagnostic report", () =>
               this.app.commands.executeCommandById(`${this.plugin.manifest.id}:dump-debug-info`),
@@ -614,6 +688,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
   private legacyCoexistenceGroup(): SettingDefinitionGroup {
     return {
       type: "group",
+      cls: "kagami-setting-group",
       heading: "Conflicting sync plugin active",
       visible: () => isOfficialLiveSyncEnabled(this.app),
       items: [
@@ -648,6 +723,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
       this.connectionGroup(),
       {
         type: "group",
+        cls: "kagami-setting-group",
         heading: "Sync",
         items: [
           {
@@ -689,9 +765,15 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           },
         ],
       },
-      { type: "group", heading: "What to sync", items: [this.vaultPluginPage(), this.ignoredFilesPage()] },
       {
         type: "group",
+        cls: "kagami-setting-group",
+        heading: "What to sync",
+        items: [this.vaultPluginPage(), this.ignoredFilesPage()],
+      },
+      {
+        type: "group",
+        cls: "kagami-setting-group",
         heading: "Safety and maintenance",
         items: [
           this.toggle("Show sync status in status bar", "showStatusOnStatusbar"),

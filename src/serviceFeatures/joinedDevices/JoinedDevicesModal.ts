@@ -1,28 +1,75 @@
-import { type App, Menu, Modal, setIcon } from "@/deps";
+import { type App, Modal, setIcon } from "@/deps";
 import { $msg as translate } from "@/common/translation";
 import type { JoinedDeviceRow, JoinedDevicesDialogOptions, JoinedDevicesView } from "./types";
 
 const LOAD_ERROR =
   "The device information could not be loaded. Close this dialogue and open Joined devices again if the remote configuration has changed.";
 
-function formatLastConnected(timestamp: number | undefined) {
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+function formatLastConnected(timestamp: number | undefined): string {
   if (timestamp === undefined || !Number.isFinite(timestamp) || timestamp <= 0) return translate("Not recorded");
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return translate("Not recorded");
   return date.toLocaleString();
 }
 
-/** Lists the devices recorded by the active remote and lets the user mute or forget them. */
+function formatRelativeTime(timestamp: number | undefined, isSelf: boolean): string {
+  if (timestamp === undefined || !Number.isFinite(timestamp) || timestamp <= 0) {
+    return isSelf ? "Now" : translate("Not recorded");
+  }
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return translate("Not recorded");
+  const diffMs = Date.now() - timestamp;
+  if (diffMs < 60_000) return "Just now";
+  const minutes = Math.round(diffMs / 60_000);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days} d ago`;
+  return `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`;
+}
+
+function platformIconName(platform: string | undefined): string {
+  const normalized = (platform ?? "").trim().toLowerCase();
+  if (normalized === "macos" || normalized === "darwin" || normalized === "windows" || normalized === "win32") {
+    return "laptop";
+  }
+  if (normalized === "ios" || normalized === "android") return "smartphone";
+  if (normalized === "ipados") return "tablet";
+  if (normalized === "linux") return "monitor";
+  return "help-circle";
+}
+
+function formatPlatform(platform: string | undefined): string {
+  const trimmed = (platform ?? "").trim();
+  if (!trimmed) return translate("Unknown platform");
+  const lower = trimmed.toLowerCase();
+  if (lower === "macos") return "macOS";
+  if (lower === "ios") return "iOS";
+  if (lower === "ipados") return "iPadOS";
+  if (lower === "android") return "Android";
+  if (lower === "windows") return "Windows";
+  if (lower === "linux") return "Linux";
+  return trimmed;
+}
+
+/** Lists the devices recorded by the active remote with an expandable detail inspector. */
 export class JoinedDevicesModal extends Modal {
   private view?: JoinedDevicesView;
   private isRefreshing = false;
+  private selectedId?: string;
   private confirmingId?: string;
   private forgettingId?: string;
   private savingPreferenceId?: string;
   private statusMessage = "";
   private errorMessage = "";
   private preferenceError = "";
-  private deviceMenu?: Menu;
+  private preferenceFeedback?: { id: string; text: string };
+  private feedbackTimer?: number;
+  private aboutOpen = false;
+  private pendingFocusSelector?: string;
   private disposed = false;
   private resolve?: () => void;
 
@@ -52,18 +99,39 @@ export class JoinedDevicesModal extends Modal {
 
   override onClose() {
     this.disposed = true;
-    this.deviceMenu?.hide();
-    this.deviceMenu = undefined;
+    if (this.feedbackTimer !== undefined) {
+      window.clearTimeout(this.feedbackTimer);
+      this.feedbackTimer = undefined;
+    }
     this.options.cancel();
     this.contentEl.empty();
     this.resolve?.();
     this.resolve = undefined;
   }
 
+  private clearFeedbackTimer() {
+    if (this.feedbackTimer !== undefined) {
+      window.clearTimeout(this.feedbackTimer);
+      this.feedbackTimer = undefined;
+    }
+  }
+
+  private setPreferenceFeedback(id: string, text: string) {
+    this.clearFeedbackTimer();
+    this.preferenceFeedback = { id, text };
+    this.feedbackTimer = window.setTimeout(() => {
+      this.feedbackTimer = undefined;
+      if (this.disposed) return;
+      this.preferenceFeedback = undefined;
+      this.render();
+    }, 1600);
+  }
+
   private async saveVersionNoticesHidden(id: string, hidden: boolean) {
     if (this.disposed || this.busy) return;
     this.savingPreferenceId = id;
     this.preferenceError = "";
+    this.pendingFocusSelector = `[data-device-switch="${CSS.escape(id)}"]`;
     this.render();
     try {
       await this.options.setVersionNoticesHidden(id, hidden);
@@ -74,6 +142,7 @@ export class JoinedDevicesModal extends Modal {
           device.id === id ? { ...device, versionNoticesHidden: hidden } : device,
         ),
       };
+      this.setPreferenceFeedback(id, hidden ? "Muted" : "Enabled");
       this.savingPreferenceId = undefined;
       await this.refreshView();
     } catch {
@@ -83,6 +152,7 @@ export class JoinedDevicesModal extends Modal {
     } finally {
       if (!this.disposed) {
         this.savingPreferenceId = undefined;
+        this.pendingFocusSelector = `[data-device-switch="${CSS.escape(id)}"]`;
         this.render();
       }
     }
@@ -101,6 +171,10 @@ export class JoinedDevicesModal extends Modal {
       const view = await this.options.refresh();
       if (this.disposed) return;
       this.view = view;
+      if (this.selectedId && !view.devices.some((device) => device.id === this.selectedId)) {
+        this.selectedId = undefined;
+        this.confirmingId = undefined;
+      }
     } catch {
       if (!this.disposed) this.errorMessage = translate(LOAD_ERROR);
     } finally {
@@ -111,25 +185,26 @@ export class JoinedDevicesModal extends Modal {
     }
   }
 
-  private openDeviceMenu(button: HTMLButtonElement, device: JoinedDeviceRow) {
-    if (this.disposed || this.busy || device.self) return;
-    this.deviceMenu?.hide();
-    this.deviceMenu = new Menu().addItem((item) => {
-      item
-        .setTitle(translate("Forget device record…"))
-        .setIcon("trash-2")
-        .setWarning(true)
-        .onClick(() => this.toggleConfirmation(device));
-    });
-    const rect = button.getBoundingClientRect();
-    this.deviceMenu.showAtPosition({ x: rect.right, y: rect.bottom }, button.ownerDocument);
+  private toggleSelection(device: JoinedDeviceRow) {
+    if (this.disposed) return;
+    const nextSelected = this.selectedId === device.id ? undefined : device.id;
+    this.selectedId = nextSelected;
+    if (this.confirmingId && this.confirmingId !== nextSelected) {
+      this.confirmingId = undefined;
+    }
+    this.pendingFocusSelector = `[data-device-row="${CSS.escape(device.id)}"]`;
+    this.render();
   }
 
   private toggleConfirmation(device: JoinedDeviceRow) {
     if (this.disposed || this.busy || device.self) return;
-    this.confirmingId = this.confirmingId === device.id ? undefined : device.id;
+    const entering = this.confirmingId !== device.id;
+    this.confirmingId = entering ? device.id : undefined;
     this.errorMessage = "";
     this.statusMessage = "";
+    this.pendingFocusSelector = entering
+      ? `[data-device-cancel="${CSS.escape(device.id)}"]`
+      : `[data-device-forget-trigger="${CSS.escape(device.id)}"]`;
     this.render();
   }
 
@@ -145,9 +220,11 @@ export class JoinedDevicesModal extends Modal {
       if (this.disposed) return;
       if (result === "forgotten") {
         this.statusMessage = translate("The device record was forgotten.");
+        this.selectedId = undefined;
         await this.refreshView(true);
       } else if (result === "not-found") {
         this.statusMessage = translate("The device record was already absent.");
+        this.selectedId = undefined;
         await this.refreshView(true);
       } else if (result === "conflict") {
         this.errorMessage = translate(
@@ -173,41 +250,45 @@ export class JoinedDevicesModal extends Modal {
   }
 
   private stateMessage(parent: HTMLElement, text: string) {
-    const p = parent.createEl("p", { cls: "op-warn-info", text });
-    p.setCssStyles({ margin: "0", overflowWrap: "anywhere" });
+    const p = parent.createEl("p", { cls: "op-warn-info kagami-device-banner", text });
     return p;
   }
 
   private errorLine(parent: HTMLElement, text: string) {
-    parent.createEl("p", { cls: "mod-warning", text, attr: { role: "alert" } }).setCssStyles({
-      margin: "0",
-      color: "var(--text-error)",
-    });
+    parent.createEl("p", { cls: "kagami-device-error mod-warning", text, attr: { role: "alert" } });
   }
 
   private render() {
     if (this.disposed) return;
     const el = this.contentEl;
     el.empty();
-    el.setCssStyles({ display: "flex", flexDirection: "column", gap: "var(--size-4-2)", minWidth: "0" });
+    el.addClass("kagami-devices-modal");
     const busy = this.busy;
     const view = this.view;
 
     el.createEl("p", {
-      text: translate(
-        "This list shows device information recorded by the remote. It does not show whether a device is online now.",
-      ),
+      cls: "setting-item-description kagami-devices-lead",
+      text: "Devices recorded by this remote, not live online status. Select a device for details.",
     });
-    this.stateMessage(
-      el,
-      "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage.",
-    );
-    el.createEl("p", {
-      cls: "setting-item-description",
+
+    const about = el.createEl("details", { cls: "kagami-form-details kagami-devices-about" });
+    about.open = this.aboutOpen;
+    about.addEventListener("toggle", () => {
+      this.aboutOpen = about.open;
+    });
+    const summary = about.createEl("summary");
+    setIcon(summary.createSpan({ cls: "kagami-form-details-icon", attr: { "aria-hidden": "true" } }), "chevron-right");
+    summary.createSpan({ text: "About version compatibility" });
+    const aboutBody = about.createDiv({ cls: "kagami-devices-about-body" });
+    aboutBody.createEl("p", {
+      text: "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage.",
+    });
+    aboutBody.createEl("p", {
       text: translate(
         "Version notice choices are saved only for this Vault on this device. Compatibility checks remain enabled.",
       ),
     });
+
     if (this.preferenceError) this.errorLine(el, this.preferenceError);
 
     if (view) {
@@ -229,7 +310,7 @@ export class JoinedDevicesModal extends Modal {
     }
     if (this.errorMessage) this.errorLine(el, this.errorMessage);
     if (this.statusMessage) {
-      el.createEl("p", { cls: "kagami-status-note", text: this.statusMessage, attr: { role: "status" } });
+      el.createEl("p", { cls: "kagami-device-status", text: this.statusMessage, attr: { role: "status" } });
     }
     if (this.isRefreshing && !view) {
       el.createEl("p", {
@@ -241,75 +322,177 @@ export class JoinedDevicesModal extends Modal {
 
     if (view) {
       if (view.devices.length > 0) {
-        const list = el.createEl("ul");
-        list.setCssStyles({ display: "grid", gap: "var(--size-4-2)", listStyle: "none", margin: "0", padding: "0" });
+        const list = el.createEl("ul", { cls: "kagami-devices-list" });
+        if (this.isRefreshing) list.addClass("is-refreshing");
         for (const device of view.devices) this.renderDevice(list, device, view, busy);
       } else if (!this.isRefreshing) {
-        el.createEl("p", { text: translate("No joined devices are recorded on this remote.") });
+        const empty = el.createDiv({ cls: "kagami-devices-empty" });
+        const emptyIcon = empty.createSpan({ cls: "kagami-devices-empty-icon", attr: { "aria-hidden": "true" } });
+        setIcon(emptyIcon, "monitor-smartphone");
+        empty.createEl("strong", { text: translate("No joined devices are recorded on this remote.") });
+        empty.createEl("p", {
+          cls: "setting-item-description",
+          text: "Devices appear here after they synchronise with this remote. The list shows recorded information, not whether a device is online now.",
+        });
       }
     }
 
-    const controls = el.createDiv({ cls: "modal-button-container" });
-    const refresh = controls.createEl("button", { text: translate("Refresh"), attr: { type: "button" } });
+    const controls = el.createDiv({ cls: "modal-button-container kagami-devices-footer" });
+    if (view && view.devices.length > 0) {
+      const countText =
+        view.devices.length === 1 ? "1 device recorded" : `${view.devices.length} devices recorded`;
+      controls.createSpan({ cls: "kagami-devices-count", text: countText });
+    }
+    const refresh = controls.createEl("button", {
+      text: this.isRefreshing ? "Refreshing…" : translate("Refresh"),
+      attr: { type: "button" },
+    });
     refresh.disabled = busy;
     refresh.addEventListener("click", () => void this.refreshView());
     controls
-      .createEl("button", { text: translate("Close"), attr: { type: "button" } })
+      .createEl("button", { cls: "mod-cta", text: translate("Close"), attr: { type: "button" } })
       .addEventListener("click", () => this.close());
+
+    if (this.pendingFocusSelector) {
+      const target = el.querySelector<HTMLElement>(this.pendingFocusSelector);
+      this.pendingFocusSelector = undefined;
+      target?.focus();
+    }
   }
 
   private renderDevice(list: HTMLElement, device: JoinedDeviceRow, view: JoinedDevicesView, busy: boolean) {
-    const card = list.createEl("li");
-    card.setCssStyles({
-      display: "flex",
-      flexDirection: "column",
-      gap: "var(--size-4-2)",
-      minWidth: "0",
-      overflowWrap: "anywhere",
-      border: "1px solid var(--background-modifier-border)",
-      borderRadius: "var(--radius-m)",
-      padding: "var(--size-4-3)",
-    });
-    const heading = card.createDiv({ cls: "op-flex" });
-    heading.setCssStyles({ flexWrap: "wrap", justifyContent: "space-between", gap: "var(--size-4-2)" });
-    const identity = heading.createDiv({ cls: "op-flex" });
-    identity.setCssStyles({ flexWrap: "wrap", alignItems: "center", gap: "var(--size-4-2)", minWidth: "0" });
-    const badge = (parent: HTMLElement, text: string, warning = false) => {
-      const span = parent.createSpan({ cls: "flair", text });
-      if (warning) span.setCssStyles({ color: "var(--text-warning)" });
-    };
-    if (device.self) badge(identity, translate("This device"));
-    identity.createEl("code", { text: device.id }).setCssStyles({ overflowWrap: "anywhere", whiteSpace: "normal" });
-    const badges = heading.createDiv({ cls: "op-flex" });
-    badges.setCssStyles({ flexWrap: "wrap", alignItems: "center", gap: "var(--size-4-2)" });
-    badge(badges, device.accepted ? translate("Accepted") : translate("Not accepted"));
-    if (device.lockedOut) badge(badges, translate("Locked out"), true);
+    const isSelected = this.selectedId === device.id;
+    const inspectorId = `kagami-device-inspector-${device.id.replace(/[^a-zA-Z0-9_-]/gu, "_")}`;
+    const item = list.createEl("li", { cls: "kagami-device-item" });
 
-    if (device.self && device.lockedOut) {
-      this.stateMessage(
-        card,
-        translate("This device has been locked out. Use the existing recovery process to join again."),
-      );
+    const row = item.createEl("button", {
+      cls: "kagami-device-row",
+      attr: {
+        type: "button",
+        "aria-expanded": String(isSelected),
+        "aria-controls": inspectorId,
+        "data-device-row": device.id,
+      },
+    });
+    row.addEventListener("click", () => this.toggleSelection(device));
+
+    const icon = row.createSpan({ cls: "kagami-device-platform-icon", attr: { "aria-hidden": "true" } });
+    setIcon(icon, platformIconName(device.platform));
+
+    const identity = row.createSpan({ cls: "kagami-device-identity" });
+    identity.createSpan({ cls: "kagami-device-id", text: device.id, attr: { title: device.id } });
+    if (device.self) {
+      identity.createSpan({ cls: "kagami-device-pill kagami-device-pill--self", text: translate("This device") });
+    }
+    if (device.versionNoticesHidden) {
+      const mutedIcon = identity.createSpan({
+        cls: "kagami-device-muted-icon",
+        attr: { "aria-label": "Version notices muted", title: "Version notices muted" },
+      });
+      setIcon(mutedIcon, "bell-off");
     }
 
-    const details = card.createEl("dl", { cls: "kagami-meta-grid" });
+    const status = row.createSpan({ cls: "kagami-device-state" });
+    if (device.lockedOut) {
+      status.addClass("is-warning");
+      status.createSpan({ cls: "kagami-device-dot", attr: { "aria-hidden": "true" } });
+      status.createSpan({ text: translate("Locked out") });
+    } else if (!device.accepted) {
+      status.addClass("is-warning");
+      status.createSpan({ cls: "kagami-device-dot", attr: { "aria-hidden": "true" } });
+      status.createSpan({ text: translate("Not accepted") });
+    } else {
+      status.addClass("is-ok");
+      status.createSpan({ cls: "kagami-device-dot", attr: { "aria-hidden": "true" } });
+      status.createSpan({ text: translate("Accepted") });
+    }
+
+    row.createSpan({
+      cls: "kagami-device-time",
+      text: formatRelativeTime(device.lastConnected, device.self),
+      attr: { title: formatLastConnected(device.lastConnected) },
+    });
+
+    const chevron = row.createSpan({ cls: "kagami-device-chevron", attr: { "aria-hidden": "true" } });
+    setIcon(chevron, "chevron-right");
+
+    if (!isSelected) return;
+
+    const inspector = item.createDiv({ cls: "kagami-device-inspector", attr: { id: inspectorId } });
+
+    if (device.id.length > 18) {
+      const idBlock = inspector.createDiv({ cls: "kagami-device-full-id" });
+      idBlock.createSpan({ cls: "kagami-device-spec-label", text: "Device ID" });
+      idBlock.createEl("code", { text: device.id });
+    }
+
+    const details = inspector.createEl("dl", { cls: "kagami-device-spec" });
     const detail = (term: string, value: string) => {
-      const row = details.createDiv();
-      row.createEl("dt", { text: term });
-      row.createEl("dd", { text: value });
+      const cell = details.createDiv();
+      cell.createEl("dt", { text: term });
+      cell.createEl("dd", { text: value });
     };
-    detail(translate("Platform"), device.platform || translate("Unknown platform"));
+    detail(translate("Platform"), formatPlatform(device.platform));
     detail(translate("Plug-in version"), device.pluginVersion || translate("Not recorded"));
     detail(translate("App version"), device.appVersion || translate("Not recorded"));
     detail(translate("Last recorded"), formatLastConnected(device.lastConnected));
 
-    if (device.self) return;
+    if (device.self && device.lockedOut) {
+      this.stateMessage(
+        inspector,
+        translate("This device has been locked out. Use the existing recovery process to join again."),
+      );
+    }
+
+    if (device.self) {
+      inspector.createEl("p", {
+        cls: "setting-item-description kagami-device-self-note",
+        text: "This is the device you are using. Its own record cannot be muted or forgotten here.",
+      });
+      return;
+    }
+
+    const noticeRow = inspector.createDiv({ cls: "kagami-device-control-row" });
+    const noticeInfo = noticeRow.createDiv({ cls: "kagami-device-control-info" });
+    const switchLabelId = `${inspectorId}-notices-label`;
+    noticeInfo.createDiv({
+      cls: "kagami-device-control-title",
+      text: "Version mismatch notices",
+      attr: { id: switchLabelId },
+    });
+    noticeInfo.createDiv({
+      cls: "setting-item-description",
+      text: "Saved only for this Vault on this device. Compatibility checks remain enabled.",
+    });
+    const noticeAction = noticeRow.createDiv({ cls: "kagami-device-control-action" });
+    if (this.savingPreferenceId === device.id) {
+      noticeAction.createSpan({ cls: "kagami-status-note", text: "Saving…", attr: { role: "status" } });
+    } else if (this.preferenceFeedback?.id === device.id) {
+      noticeAction.createSpan({
+        cls: "kagami-device-feedback",
+        text: this.preferenceFeedback.text,
+        attr: { role: "status" },
+      });
+    }
+    const noticesEnabled = !device.versionNoticesHidden;
+    const toggleBtn = noticeAction.createEl("button", {
+      cls: `checkbox-container kagami-device-switch${noticesEnabled ? " is-enabled" : ""}`,
+      attr: {
+        type: "button",
+        role: "switch",
+        "aria-checked": String(noticesEnabled),
+        "aria-labelledby": switchLabelId,
+        "data-device-switch": device.id,
+      },
+    });
+    toggleBtn.disabled = busy;
+    toggleBtn.addEventListener("click", () => void this.saveVersionNoticesHidden(device.id, noticesEnabled));
+
     if (this.confirmingId === device.id) {
-      const confirm = card.createDiv({ cls: "op-warn-info" });
+      const confirm = inspector.createDiv({ cls: "kagami-device-confirm" });
       confirm.createEl("p").createEl("strong", { text: translate("Forget this device record?") });
-      confirm.createEl("p", { text: translate("This removes only this device's record from the remote.") });
       confirm.createEl("p", {
-        text: translate("Forgetting the record does not delete Vault files or revoke credentials."),
+        text: `${translate("This removes only this device's record from the remote.")} ${translate("Forgetting the record does not delete Vault files or revoke credentials.")}`,
       });
       confirm.createEl("p", {
         text: view.locked
@@ -318,8 +501,11 @@ export class JoinedDevicesModal extends Modal {
             )
           : translate("This remote is unlocked. A device that returns can register again."),
       });
-      const actions = confirm.createDiv({ cls: "modal-button-container" });
-      const cancel = actions.createEl("button", { text: translate("Cancel"), attr: { type: "button" } });
+      const actions = confirm.createDiv({ cls: "modal-button-container kagami-device-confirm-actions" });
+      const cancel = actions.createEl("button", {
+        text: translate("Cancel"),
+        attr: { type: "button", "data-device-cancel": device.id },
+      });
       cancel.disabled = busy;
       cancel.addEventListener("click", () => this.toggleConfirmation(device));
       const forget = actions.createEl("button", {
@@ -331,24 +517,27 @@ export class JoinedDevicesModal extends Modal {
       forget.addEventListener("click", () => void this.forgetDevice(device));
       return;
     }
-    const actions = card.createDiv({ cls: "modal-button-container" });
+
+    const dangerRow = inspector.createDiv({ cls: "kagami-device-danger-row" });
+    const dangerInfo = dangerRow.createDiv({ cls: "kagami-device-control-info" });
+    dangerInfo.createDiv({ cls: "kagami-device-control-title", text: translate("Forget device record") });
+    dangerInfo.createDiv({
+      cls: "setting-item-description",
+      text: "Removes only this device's record from the remote.",
+    });
+    const dangerAction = dangerRow.createDiv({ cls: "kagami-device-control-action" });
     if (this.forgettingId === device.id) {
-      actions.createSpan({ cls: "kagami-status-note", text: translate("Forgetting…"), attr: { role: "status" } });
+      dangerAction.createSpan({ cls: "kagami-status-note", text: translate("Forgetting…"), attr: { role: "status" } });
     }
-    const mute = actions.createEl("button", {
-      text: device.versionNoticesHidden ? translate("Unmute version notices") : translate("Mute version notices"),
-      attr: { type: "button" },
+    const forgetBtn = dangerAction.createEl("button", {
+      cls: "kagami-danger-btn",
+      attr: { type: "button", "data-device-forget-trigger": device.id },
     });
-    mute.disabled = busy;
-    mute.addEventListener("click", () => void this.saveVersionNoticesHidden(device.id, !device.versionNoticesHidden));
-    const moreLabel = translate("More actions for ${DEVICE}", { DEVICE: device.id });
-    const more = actions.createEl("button", {
-      cls: "kagami-icon-btn",
-      attr: { type: "button", "aria-label": moreLabel, title: moreLabel, "aria-haspopup": "menu" },
-    });
-    setIcon(more, "more-horizontal");
-    more.disabled = busy;
-    more.addEventListener("click", () => this.openDeviceMenu(more, device));
+    const trashIcon = forgetBtn.createSpan({ cls: "kagami-btn-icon", attr: { "aria-hidden": "true" } });
+    setIcon(trashIcon, "trash-2");
+    forgetBtn.createSpan({ text: translate("Forget device record") });
+    forgetBtn.disabled = busy;
+    forgetBtn.addEventListener("click", () => this.toggleConfirmation(device));
   }
 }
 

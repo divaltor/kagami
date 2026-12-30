@@ -1147,16 +1147,13 @@ Setup:
       Note : le plus souvent, c'est sûr si votre base distante est hébergée
       avec un certificat SSL et si votre réseau n'est pas compromis.
     Title: Récupérer la configuration depuis la base distante ?
-  QRCode: >-
-    Nous avons généré un QR code pour transférer les paramètres. Scannez-le
-    avec votre téléphone ou un autre appareil.
+  QRCode: |-
+    Nous avons généré un QR code pour transférer les paramètres. Scannez-le avec votre téléphone ou un autre appareil.
 
-    Note : le QR code n'est pas chiffré, soyez prudent en l'affichant.
+    > [!warning]
+    > **Note : le QR code n'est pas chiffré.** Gardez-le privé pendant qu'il est affiché à l'écran.
 
-
-    >[!POUR VOS YEUX SEULEMENT]-
-
-    > <div class="sls-qr">${qr_image}</div>
+    <div class="sls-qr">${qr_image}</div>
   ShowQRCode:
     _value: Afficher le QR code
     Desc: Afficher le QR code pour transférer les paramètres.

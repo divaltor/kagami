@@ -1,4 +1,4 @@
-import { ButtonComponent } from "@/deps.ts";
+import { ButtonComponent, setIcon } from "@/deps.ts";
 import { App, FuzzySuggestModal, MarkdownRenderer, Modal, Platform, Plugin, Setting, Component } from "@/deps.ts";
 import { EVENT_PLUGIN_UNLOADED, eventHub } from "@/common/events.ts";
 import { compatGlobal, type CompatIntervalHandle } from "@vrtmrz/livesync-commonlib/compat/common/coreEnvFunctions";
@@ -19,6 +19,58 @@ class AutoClosableModal extends Modal {
     }
 }
 
+export function attachPasswordToggle(
+    input: HTMLInputElement,
+    labelName: string,
+    lifetime?: Component
+): HTMLButtonElement {
+    const parent = input.parentElement;
+    if (parent && !parent.hasClass("kagami-password-field")) {
+        const wrapper = parent.createDiv({ cls: "kagami-password-field" });
+        parent.insertBefore(wrapper, input);
+        wrapper.appendChild(input);
+    }
+    const host = input.parentElement!;
+    const targetName = labelName.trim().toLowerCase() || "password";
+    const button = host.createEl("button", {
+        cls: "clickable-icon kagami-input-action-btn",
+        attr: {
+            type: "button",
+            "aria-label": `Show ${targetName}`,
+            "aria-pressed": "false",
+        },
+    });
+    setIcon(button, "eye");
+
+    const preventBlur = (event: MouseEvent) => {
+        // Keep focus inside the input so toggling visibility does not trigger blur validation or saves.
+        event.preventDefault();
+    };
+    const toggle = () => {
+        const nextVisible = input.type === "password";
+        input.type = nextVisible ? "text" : "password";
+        setIcon(button, nextVisible ? "eye-off" : "eye");
+        button.setAttr("aria-label", `${nextVisible ? "Hide" : "Show"} ${targetName}`);
+        button.setAttr("aria-pressed", String(nextVisible));
+        const end = input.value.length;
+        input.focus();
+        try {
+            input.setSelectionRange(end, end);
+        } catch {
+            // Selection range is unsupported on some input states.
+        }
+    };
+
+    if (lifetime) {
+        lifetime.registerDomEvent(button, "mousedown", preventBlur);
+        lifetime.registerDomEvent(button, "click", toggle);
+    } else {
+        button.addEventListener("mousedown", preventBlur);
+        button.addEventListener("click", toggle);
+    }
+    return button;
+}
+
 export class InputStringDialog extends AutoClosableModal {
     result: string | false = false;
     onSubmit: (result: string | false) => void;
@@ -27,6 +79,8 @@ export class InputStringDialog extends AutoClosableModal {
     placeholder: string;
     isManuallyClosed = false;
     isPassword = false;
+    private readonly signal?: AbortSignal;
+    private readonly onAbort = () => this.close();
 
     constructor(
         app: App,
@@ -34,7 +88,8 @@ export class InputStringDialog extends AutoClosableModal {
         key: string,
         placeholder: string,
         isPassword: boolean,
-        onSubmit: (result: string | false) => void
+        onSubmit: (result: string | false) => void,
+        signal?: AbortSignal
     ) {
         super(app);
         this.onSubmit = onSubmit;
@@ -42,9 +97,15 @@ export class InputStringDialog extends AutoClosableModal {
         this.placeholder = placeholder;
         this.key = key;
         this.isPassword = isPassword;
+        this.signal = signal;
     }
 
     override onOpen() {
+        if (this.signal?.aborted) {
+            this.close();
+            return;
+        }
+        this.signal?.addEventListener("abort", this.onAbort, { once: true });
         const { contentEl } = this;
         this.titleEl.setText(this.title);
         const formEl = contentEl.createEl("form", { cls: "kagami-form", attr: { novalidate: "" } });
@@ -60,8 +121,16 @@ export class InputStringDialog extends AutoClosableModal {
                 spellcheck: "false",
             },
         });
+        if (this.isPassword) {
+            attachPasswordToggle(input, this.key);
+        }
         input.addEventListener("input", () => {
             this.result = input.value;
+        });
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && event.isComposing) {
+                event.preventDefault();
+            }
         });
         const buttons = formEl.createDiv({ cls: "modal-button-container" });
         buttons
@@ -82,6 +151,7 @@ export class InputStringDialog extends AutoClosableModal {
     }
 
     override onClose() {
+        this.signal?.removeEventListener("abort", this.onAbort);
         super.onClose();
         const { contentEl } = this;
         contentEl.empty();
@@ -318,10 +388,12 @@ export const askString = (
     title: string,
     key: string,
     placeholder: string,
-    isPassword: boolean = false
+    isPassword: boolean = false,
+    signal?: AbortSignal
 ): Promise<string | false> => {
+    if (signal?.aborted) return Promise.resolve(false);
     return new Promise((res) => {
-        const dialog = new InputStringDialog(app, title, key, placeholder, isPassword, (result) => res(result));
+        const dialog = new InputStringDialog(app, title, key, placeholder, isPassword, (result) => res(result), signal);
         dialog.open();
     });
 };

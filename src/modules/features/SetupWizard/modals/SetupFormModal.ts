@@ -1,4 +1,5 @@
 import { App, Component, Modal, Platform } from "@/deps";
+import { attachPasswordToggle } from "@/modules/coreObsidian/UI/dialogs";
 
 export abstract class SetupFormModal<T> extends Modal {
   protected readonly lifetime = new Component();
@@ -35,6 +36,9 @@ export abstract class SetupFormModal<T> extends Modal {
     const error = info.createDiv({ cls: "setting-item-description mod-warning", attr: { "aria-live": "polite" } });
     const control = label.createDiv({ cls: "setting-item-control" });
     const input = control.createEl("input", { type, value, attr: { autocomplete, spellcheck: "false" } });
+    if (type === "password") {
+      attachPasswordToggle(input, name, this.lifetime);
+    }
     let dirty = false;
     const check = () => {
       const message = validate(input.value);

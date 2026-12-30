@@ -1439,16 +1439,13 @@ Setup:
       Nota: normalmente puedes hacerlo sin riesgo si tu base de datos remota se
       sirve con un certificado SSL y tu red no está comprometida.
     Title: ¿Obtener la configuración de la base de datos remota?
-  QRCode: >-
-    Hemos generado un código QR para transferir los ajustes. Escanéalo con tu
-    móvil u otro dispositivo.
+  QRCode: |-
+    Hemos generado un código QR para transferir los ajustes. Escanéalo con tu móvil u otro dispositivo.
 
-    Nota: el código QR no está cifrado, así que ten cuidado al abrirlo.
+    > [!warning]
+    > **Nota: el código QR no está cifrado.** Mantenlo en privado mientras se muestre en pantalla.
 
-
-    >[!SOLO PARA TUS OJOS]-
-
-    > <div class="sls-qr">${qr_image}</div>
+    <div class="sls-qr">${qr_image}</div>
   ShowQRCode:
     _value: Mostrar el código QR
     Desc: Muestra un código QR para transferir los ajustes.

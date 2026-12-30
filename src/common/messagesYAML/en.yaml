@@ -1741,16 +1741,13 @@ Setup:
             Note: Mostly, you are safe to do this, that your remote database is hosted
             with a SSL certificate, and your network is not compromised.
         Title: Fetch configuration from remote database?
-    QRCode: >-
-        We have generated a QR code to transfer the settings. Please scan the QR
-        code with your phone or other device.
+    QRCode: |-
+        We have generated a QR code to transfer the settings. Scan the QR code with your phone or other device.
 
-        Note: The QR code is not encrypted, so be careful to open this.
+        > [!warning]
+        > **Note: The QR code is not encrypted.** Keep it private while it is displayed on screen.
 
-
-        >[!FOR YOUR EYES ONLY]-
-
-        > <div class="sls-qr">${qr_image}</div>
+        <div class="sls-qr">${qr_image}</div>
     ShowQRCode:
         _value: Show QR code
         Desc: Show QR code to transfer the settings.

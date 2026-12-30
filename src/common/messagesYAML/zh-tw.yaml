@@ -1794,10 +1794,11 @@ Setup:
     Title: 要從遠端資料庫取回設定嗎？
   QRCode: |-
     我們已產生用於傳遞設定的 QR 碼，請用你的手機或其他裝置掃描這個 QR 碼。
-    注意：這個 QR 碼未經加密，開啟時請務必小心。
 
-    >[!僅供本人查看]-
-    > <div class="sls-qr">${qr_image}</div>
+    > [!warning]
+    > **注意：這個 QR 碼未經加密。** 顯示在螢幕上時，請勿讓他人看到。
+
+    <div class="sls-qr">${qr_image}</div>
   RemoteE2EE:
     Title: 端對端加密
     Guidance: 請設定你的端對端加密選項。

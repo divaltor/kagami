@@ -30,7 +30,11 @@ Your settings will not be sent to any server; they will be processed only on you
 Please scan this QR code with your mobile's camera, and open the page in your browser.
 After all parts are collected, the page will navigate you back to Obsidian with the aggregated settings.
 
+> [!warning]
+> **Note: The QR code is not encrypted.** Keep it private while it is displayed on screen.
+
 Progress: ${currentIndex + 1} / ${result.total}
+
 ${result.parts[currentIndex]}`;
 
             const buttons = [];

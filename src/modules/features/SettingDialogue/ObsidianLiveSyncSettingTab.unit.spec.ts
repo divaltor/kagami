@@ -20,6 +20,13 @@ vi.mock("@/modules/features/SetupManager", () => ({
 vi.mock("@/modules/features/SetupWizard/modals/SetupModal", () => ({ fixServerSettings: vi.fn() }));
 vi.mock("@/modules/features/SetupWizard/modals/InitialisationConfirmModal", () => ({ confirmAction: vi.fn() }));
 vi.mock("@/modules/coreObsidian/UI/obsidianSettings", () => ({ closeObsidianSettings: vi.fn() }));
+vi.mock("@/modules/coreObsidian/UI/dialogs", () => ({ attachPasswordToggle: vi.fn() }));
+vi.mock("@/modules/features/Log/LogPaneView", () => ({ VIEW_TYPE_LOG: "log-log" }));
+vi.mock("@/features/ConfigSync/PluginDialogModal", () => ({
+  PluginDialogModal: class {
+    open = vi.fn();
+  },
+}));
 vi.mock("@/features/VaultPluginSync/vaultPluginSync", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/VaultPluginSync/vaultPluginSync")>()),
   discoverInstalledPlugins: vi.fn(() => [
@@ -172,6 +179,21 @@ describe("Native declarative settings", () => {
     const { tab, setting } = fixture();
     await expect(tab.setControlValue("periodicReplicationInterval", interval)).rejects.toThrow();
     expect(setting.saveSettingData).not.toHaveBeenCalled();
+  });
+
+  it("exposes Show log and Show customization sync under the Debug settings group", () => {
+    const { tab } = fixture();
+    const maintenance = page(
+      group(tab.getSettingDefinitions(), "Safety and maintenance").items ?? [],
+      "Maintenance and troubleshooting",
+    );
+    const debug = group(maintenance.items ?? [], "Debug");
+    expect(debug.items?.map((item) => item.name)).toEqual([
+      "Show log",
+      "Show customization sync",
+      "Copy diagnostic report",
+      "Verbose logging",
+    ]);
   });
 
   it("persists editable ignore list patterns and rejects invalid expressions", async () => {

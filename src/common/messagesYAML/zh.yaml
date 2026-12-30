@@ -1303,10 +1303,11 @@ Setup:
     Title: 要从远程数据库获取配置吗？
   QRCode: |-
     我们已生成用于传输设置的二维码。请使用手机或其他设备扫描该二维码。
-    注意：此二维码未加密，请谨慎打开。
 
-    >[!FOR YOUR EYES ONLY]-
-    > <div class="sls-qr">${qr_image}</div>
+    > [!warning]
+    > **注意：此二维码未加密。** 显示在屏幕上时，请勿让他人看到。
+
+    <div class="sls-qr">${qr_image}</div>
   RemoteE2EE:
     AdvancedTitle: 高级
     AlgorithmWarning: 更改加密算法会导致之前使用其他算法加密的数据无法访问。请确保所有设备都配置为使用同一算法，以保持对数据的访问能力。

@@ -1,6 +1,6 @@
 import { writable } from "@/common/simpleStore.ts";
 import type PouchDB from "pouchdb-core";
-import { type PluginManifest, parseYaml, type ListedFiles, diff_match_patch, Platform, addIcon } from "@/deps.ts";
+import { type PluginManifest, parseYaml, type ListedFiles, diff_match_patch, Platform } from "@/deps.ts";
 
 import type {
   EntryDoc,
@@ -445,14 +445,7 @@ export class ConfigSync extends LiveSyncCommands {
     this.services.context.notices.hide(UPDATED_CONFIGURATION_NOTICE_KEY);
     return stopped;
   }
-  addRibbonIcon = this.services.API.addRibbonIcon.bind(this.services.API);
   onload() {
-    addIcon(
-      "custom-sync",
-      `<g transform="rotate(-90 75 218)"  fill="currentColor" fill-rule="evenodd">
-            <path d="m272 166-9.38 9.38 9.38 9.38 9.38-9.38c1.96-1.93 5.11-1.9 7.03 0.058 1.91 1.94 1.91 5.04 0 6.98l-9.38 9.38 5.86 5.86-11.7 11.7c-8.34 8.35-21.4 9.68-31.3 3.19l-3.84 3.98c-8.45 8.7-20.1 13.6-32.2 13.6h-5.55v-9.95h5.55c9.43-0.0182 18.5-3.84 25-10.6l3.95-4.09c-6.54-9.86-5.23-23 3.14-31.3l11.7-11.7 5.86 5.86 9.38-9.38c1.96-1.93 5.11-1.9 7.03 0.0564 1.91 1.93 1.91 5.04 2e-3 6.98z"/>
-        </g>`,
-    );
     this.services.API.addCommand({
       id: "livesync-plugin-dialog-ex",
       name: "Show customization sync dialog",
@@ -466,9 +459,6 @@ export class ConfigSync extends LiveSyncCommands {
         return true;
       },
     });
-    this.addRibbonIcon("custom-sync", $msg("cmdConfigSync.showCustomizationSync"), () => {
-      this.showPluginSyncModal();
-    }).addClass("livesync-ribbon-showcustom");
     eventHub.onEvent(EVENT_REQUEST_OPEN_PLUGIN_SYNC_DIALOG, () => this.showPluginSyncModal());
   }
 
@@ -538,11 +528,6 @@ export class ConfigSync extends LiveSyncCommands {
         : 0,
     );
     return true;
-  }
-  _everyAfterResumeProcess(): Promise<boolean> {
-    const q = activeDocument.querySelector(`.livesync-ribbon-showcustom`);
-    q?.toggleClass("sls-hidden", !this.isThisModuleEnabled());
-    return Promise.resolve(true);
   }
   private isCurrentPluginList(generation: number): boolean {
     return !this.unloaded && generation === this.pluginListGeneration && this.isThisModuleEnabled();
@@ -1926,7 +1911,6 @@ export class ConfigSync extends LiveSyncCommands {
     services.replication.processVirtualDocument.addHandler(this._anyModuleParsedReplicationResultItem.bind(this));
     services.setting.onRealiseSetting.addHandler(this._everyRealizeSettingSyncMode.bind(this));
     services.appLifecycle.onResuming.addHandler(this._everyOnResumeProcess.bind(this));
-    services.appLifecycle.onResumed.addHandler(this._everyAfterResumeProcess.bind(this));
     services.replication.onBeforeReplicate.addHandler(this._everyBeforeReplicate.bind(this));
     services.databaseEvents.onDatabaseInitialised.addHandler(this._everyOnDatabaseInitialized.bind(this));
     services.setting.suspendExtraSync.addHandler(this._allSuspendExtraSync.bind(this));

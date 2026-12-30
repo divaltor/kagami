@@ -465,7 +465,17 @@ body.is-mobile .livesync-compatibility-review-notice {
     display: flex;
     justify-content: center;
     align-items: center;
-    max-width: max-content;
+    width: fit-content;
+    margin: var(--size-4-3) auto;
+    border-radius: var(--radius-m);
+    overflow: hidden;
+    outline: 1px solid var(--background-modifier-border);
+    outline-offset: -1px;
+}
+
+.sls-qr svg,
+.sls-qr img {
+    display: block;
 }
 
 .sls-keypair pre {
@@ -820,6 +830,32 @@ body.is-mobile .livesync-status-statusline {
     display: none;
 }
 
+/* Native settings and modal vertical alignment (Obsidian 1.16+ defaults .setting-item to flex-start) */
+.kagami-settings .setting-item:not(.setting-item-heading),
+.kagami-setting-group .setting-item:not(.setting-item-heading),
+.kagami-form .setting-item:not(.setting-item-heading) {
+    align-items: center;
+}
+
+.kagami-settings .setting-item-info,
+.kagami-setting-group .setting-item-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+@container (max-width: 400px) {
+    .kagami-settings .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading, .mod-list *)),
+    .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading, .mod-list *)) {
+        align-items: flex-start;
+    }
+}
+
+body.is-phone .kagami-settings .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading)),
+body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading)) {
+    align-items: flex-start;
+}
+
 /* Native modal forms and aligned control labels */
 .kagami-form {
     display: flex;
@@ -868,9 +904,73 @@ body.is-mobile .livesync-status-statusline {
     padding: 0;
 }
 
-.kagami-form .kagami-form-row .setting-item-control > input {
+.kagami-form .kagami-form-row .setting-item-control > input,
+.kagami-form .kagami-form-row .setting-item-control > .kagami-password-field {
     width: 100%;
     margin: 0;
+}
+
+/* Inline password reveal toggle inside input */
+.kagami-password-field {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+}
+
+.kagami-password-field > input {
+    width: 100%;
+    padding-inline-end: calc(var(--input-height, 32px) + var(--size-4-1));
+}
+
+.kagami-password-field .kagami-input-action-btn {
+    position: absolute;
+    inset-inline-end: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--input-height, 32px) - 6px);
+    height: calc(var(--input-height, 32px) - 6px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition-property: color, background-color, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-input-action-btn::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.kagami-input-action-btn svg {
+    width: var(--icon-s, 16px);
+    height: var(--icon-s, 16px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kagami-input-action-btn:hover {
+        color: var(--text-normal);
+        background: var(--background-modifier-hover);
+    }
+}
+
+.kagami-input-action-btn:active {
+    transform: translateY(-50%) scale(0.97);
+}
+
+.kagami-input-action-btn:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: 1px;
 }
 
 .kagami-form-error {
@@ -1084,14 +1184,78 @@ body.is-mobile .livesync-status-statusline {
     font-variant-numeric: tabular-nums;
 }
 
+.kagami-code-box-wrap {
+    position: relative;
+    width: 100%;
+}
+
 .kagami-code-box {
+    display: block;
     width: 100%;
     font-family: var(--font-monospace);
     font-size: var(--font-ui-small);
+    line-height: 1.5;
     border: 1px solid var(--background-modifier-border);
-    border-radius: var(--radius-s);
-    padding: var(--size-4-2);
+    border-radius: var(--radius-m);
+    padding: var(--size-4-2) var(--size-4-3);
     background: var(--background-primary-alt);
+}
+
+.kagami-code-box--with-action {
+    padding-inline-end: calc(var(--input-height, 32px) + var(--size-4-3));
+}
+
+.kagami-code-copy-btn {
+    position: absolute;
+    top: 6px;
+    inset-inline-end: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--text-muted);
+    box-shadow: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition-property: color, background-color, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-code-copy-btn::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.kagami-code-copy-btn svg {
+    width: var(--icon-s, 16px);
+    height: var(--icon-s, 16px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kagami-code-copy-btn:hover {
+        color: var(--text-normal);
+        background: var(--background-modifier-hover);
+    }
+}
+
+.kagami-code-copy-btn:active {
+    transform: scale(0.97);
+}
+
+.kagami-code-copy-btn:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: 1px;
+}
+
+.kagami-code-copy-btn.is-copied {
+    color: var(--text-success);
 }
 
 .kagami-icon-btn {
@@ -1160,6 +1324,461 @@ body.is-mobile .livesync-status-statusline {
     font-size: var(--font-ui-small);
 }
 
+/* Joined devices modal (Master-detail inspector) */
+.kagami-devices-modal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-3);
+    min-width: 0;
+}
+
+.kagami-devices-lead {
+    margin: 0;
+    padding: 0;
+    text-wrap: pretty;
+}
+
+.kagami-devices-about {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+}
+
+.kagami-devices-about > summary {
+    padding: var(--size-4-1) 0;
+}
+
+.kagami-devices-about-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-2);
+    margin-top: var(--size-4-2);
+    padding: var(--size-4-3);
+    border-radius: var(--radius-s);
+    background: var(--background-secondary);
+    color: var(--text-muted);
+    font-size: var(--font-ui-small);
+}
+
+.kagami-devices-about-body p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.kagami-device-banner {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.kagami-device-error {
+    margin: 0;
+    color: var(--text-error);
+    font-size: var(--font-ui-small);
+}
+
+.kagami-device-status {
+    margin: 0;
+    padding: var(--size-4-2) var(--size-4-3);
+    border-radius: var(--radius-s);
+    background: var(--background-secondary);
+    color: var(--text-success);
+    font-size: var(--font-ui-small);
+}
+
+.kagami-devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: var(--size-4-1);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    background: var(--background-primary);
+    transition-property: opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-devices-list.is-refreshing {
+    opacity: 0.55;
+}
+
+.kagami-device-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.kagami-device-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto auto 16px;
+    align-items: center;
+    gap: var(--size-4-2);
+    width: 100%;
+    min-height: 40px;
+    height: auto;
+    padding: var(--size-4-2) var(--size-4-3);
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-normal);
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition-property: background-color, color;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-device-row[aria-expanded="true"] {
+    background: var(--background-modifier-hover);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kagami-device-row:hover {
+        background: var(--background-modifier-hover);
+    }
+}
+
+.kagami-device-row:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: 1px;
+}
+
+.kagami-device-platform-icon,
+.kagami-device-muted-icon,
+.kagami-device-chevron,
+.kagami-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.kagami-device-platform-icon {
+    color: var(--text-muted);
+}
+
+.kagami-device-platform-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.kagami-device-identity {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4-2);
+    min-width: 0;
+}
+
+.kagami-device-id {
+    font-family: var(--font-monospace);
+    font-size: var(--font-ui-small);
+    font-weight: var(--font-medium);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.kagami-device-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 var(--size-4-2);
+    border-radius: 999px;
+    font-size: var(--font-ui-smaller);
+    font-weight: var(--font-medium);
+    white-space: nowrap;
+    flex: none;
+}
+
+.kagami-device-pill--self {
+    background: var(--background-modifier-hover);
+    color: var(--text-accent);
+}
+
+.kagami-device-muted-icon {
+    color: var(--text-muted);
+}
+
+.kagami-device-muted-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.kagami-device-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-ui-smaller);
+    white-space: nowrap;
+}
+
+.kagami-device-state.is-ok {
+    color: var(--text-success);
+}
+
+.kagami-device-state.is-warning {
+    color: var(--text-warning);
+}
+
+.kagami-device-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+}
+
+.kagami-device-time {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: 4.75rem;
+    text-align: end;
+}
+
+.kagami-device-chevron {
+    color: var(--text-muted);
+    transition-property: transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-device-chevron svg {
+    width: 14px;
+    height: 14px;
+}
+
+.kagami-device-row[aria-expanded="true"] .kagami-device-chevron {
+    transform: rotate(90deg);
+}
+
+.kagami-device-inspector {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-3);
+    margin: var(--size-4-1) 0 var(--size-4-2);
+    padding: var(--size-4-3) var(--size-4-4);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--background-modifier-border);
+    background: var(--background-secondary);
+}
+
+.kagami-device-full-id {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.kagami-device-full-id code {
+    font-family: var(--font-monospace);
+    font-size: var(--font-ui-smaller);
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.kagami-device-spec {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--size-4-3) var(--size-4-5);
+    margin: 0;
+}
+
+.kagami-device-spec dt,
+.kagami-device-spec-label {
+    color: var(--text-muted);
+    font-size: var(--font-ui-smaller);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.kagami-device-spec dd {
+    margin: 2px 0 0;
+    font-size: var(--font-ui-small);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.kagami-device-self-note {
+    margin: 0;
+    padding-top: var(--size-4-3);
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.kagami-device-control-row,
+.kagami-device-danger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-4-4);
+    padding-top: var(--size-4-3);
+    border-top: 1px solid var(--background-modifier-border);
+}
+
+.kagami-device-control-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.kagami-device-control-info .setting-item-description {
+    padding-top: 0;
+}
+
+.kagami-device-control-title {
+    font-size: var(--font-ui-small);
+    font-weight: var(--font-medium);
+    color: var(--text-normal);
+}
+
+.kagami-device-control-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--size-4-2);
+    flex: none;
+}
+
+.kagami-device-feedback {
+    font-size: var(--font-ui-smaller);
+    color: var(--text-success);
+}
+
+.kagami-device-switch {
+    position: relative;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.kagami-device-switch::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+}
+
+.kagami-device-switch:focus-visible {
+    outline: 2px solid var(--background-modifier-border-focus);
+    outline-offset: 2px;
+}
+
+.kagami-danger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--size-4-2);
+    white-space: nowrap;
+    color: var(--text-error);
+    border: 1px solid var(--background-modifier-border);
+    background: transparent;
+    box-shadow: none;
+    touch-action: manipulation;
+    transition-property: background-color, border-color, transform;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+}
+
+.kagami-danger-btn .kagami-btn-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .kagami-danger-btn:hover:not(:disabled) {
+        background: var(--background-modifier-error-hover);
+        color: var(--text-on-accent);
+        border-color: transparent;
+    }
+}
+
+.kagami-danger-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.kagami-device-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-4-2);
+    padding: var(--size-4-3);
+    border-radius: var(--radius-s);
+    border: 1px solid var(--background-modifier-error);
+    background: var(--background-primary);
+    font-size: var(--font-ui-small);
+}
+
+.kagami-device-confirm p {
+    margin: 0;
+    text-wrap: pretty;
+}
+
+.kagami-device-confirm-actions {
+    margin-top: var(--size-4-2);
+    gap: var(--size-4-3);
+}
+
+.kagami-devices-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--size-4-2);
+    padding: var(--size-4-6) var(--size-4-4);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-m);
+    background: var(--background-secondary);
+}
+
+.kagami-devices-empty-icon {
+    color: var(--text-muted);
+}
+
+.kagami-devices-empty-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.kagami-devices-footer {
+    align-items: center;
+}
+
+.kagami-devices-count {
+    margin-inline-end: auto;
+    font-size: var(--font-ui-smaller);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+    .kagami-device-row {
+        grid-template-columns: 20px minmax(0, 1fr) auto 16px;
+    }
+
+    .kagami-device-time {
+        display: none;
+    }
+
+    .kagami-device-spec {
+        grid-template-columns: 1fr;
+    }
+
+    .kagami-device-danger-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--size-4-2);
+    }
+
+    .kagami-device-danger-row .kagami-danger-btn {
+        width: 100%;
+    }
+}
+
 @media (pointer: coarse) {
     .kagami-form input,
     .kagami-form textarea,
@@ -1173,6 +1792,15 @@ body.is-mobile .livesync-status-statusline {
 
     .kagami-icon-btn {
         min-width: 44px;
+        min-height: 44px;
+    }
+
+    .kagami-input-action-btn::before,
+    .kagami-code-copy-btn::before {
+        inset: -8px;
+    }
+
+    .kagami-device-row {
         min-height: 44px;
     }
 }
@@ -1207,11 +1835,23 @@ body.is-phone .kagami-form .kagami-form-row .setting-item-control {
     .kagami-form button,
     .kagami-form-details > summary,
     .kagami-form-details-icon,
-    .kagami-segmented-option {
+    .kagami-segmented-option,
+    .kagami-input-action-btn,
+    .kagami-code-copy-btn,
+    .kagami-devices-list,
+    .kagami-device-row,
+    .kagami-device-chevron,
+    .kagami-danger-btn {
         transition: none;
     }
 
-    .kagami-form button:active:not(:disabled) {
+    .kagami-form button:active:not(:disabled),
+    .kagami-code-copy-btn:active,
+    .kagami-danger-btn:active:not(:disabled) {
         transform: none;
+    }
+
+    .kagami-input-action-btn:active {
+        transform: translateY(-50%);
     }
 }

@@ -37,6 +37,7 @@ export class PluginDialogModal extends Modal {
   private render(): void {
     const { contentEl } = this;
     contentEl.empty();
+    contentEl.addClass("kagami-settings");
 
     const configDir = this.app.vault.configDir;
     const settings = this.plugin.core.settings;

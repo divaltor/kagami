@@ -33,6 +33,7 @@ async function createHarness() {
             addLog: bindableFunction<(message: unknown, level?: number, key?: string) => void>("log"),
             addCommand: vi.fn(),
             registerWindow: vi.fn(),
+            showWindow: vi.fn(),
             addRibbonIcon: vi.fn(),
             registerProtocolHandler: vi.fn(),
             registerCleanup: vi.fn<(callback: () => void) => void>(),
@@ -62,6 +63,22 @@ describe("ModuleLog service connection", () => {
     });
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it("keeps the log view and command available without adding a ribbon icon", async () => {
+        const { services, module } = await createHarness();
+
+        await services.appLifecycle.onInitialise();
+
+        expect(services.API.addRibbonIcon).not.toHaveBeenCalled();
+        expect(services.API.registerWindow).toHaveBeenCalledWith("log", expect.any(Function));
+        const command = services.API.addCommand.mock.calls
+            .map(([command]) => command)
+            .find(({ id }) => id === "view-log");
+        expect(command).toMatchObject({ id: "view-log", name: "Show log" });
+        command.callback();
+        expect(services.API.showWindow).toHaveBeenCalledExactlyOnceWith("log");
+        await module.logResource.dispose();
     });
 
     it("registers status renderer cleanup through the API without native plug-in registration", async () => {

@@ -1301,10 +1301,11 @@ Setup:
     Title: 원격 데이터베이스에서 구성을 가져올까요?
   QRCode: |-
     설정을 전송하기 위한 QR 코드를 생성했습니다. 휴대폰이나 다른 기기로 QR 코드를 스캔해 주세요.
-    참고: QR 코드는 암호화되지 않았으므로 열 때 주의하세요.
 
-    >[!FOR YOUR EYES ONLY]-
-    > <div class="sls-qr">${qr_image}</div>
+    > [!warning]
+    > **참고: QR 코드는 암호화되지 않았습니다.** 화면에 표시되는 동안 다른 사람에게 노출되지 않도록 주의하세요.
+
+    <div class="sls-qr">${qr_image}</div>
   RemoteE2EE:
     AdvancedTitle: 고급
     AlgorithmWarning: 암호화 알고리즘을 변경하면 다른 알고리즘으로 암호화된 기존 데이터에 접근할 수 없게 됩니다. 모든 기기에서 동일한 알고리즘을 사용하도록 설정해 데이터 접근성을 유지하세요.

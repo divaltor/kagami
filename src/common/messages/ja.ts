@@ -1,4 +1,4 @@
 import ja from "@/common/messagesJson/ja.json";
 export const PartialMessages = {
-    ja,
+  ja,
 } as const;

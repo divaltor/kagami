@@ -1,4 +1,4 @@
 import fr from "@/common/messagesJson/fr.json";
 export const PartialMessages = {
-    fr,
+  fr,
 } as const;
