@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Starts the Docker daemon that CouchDB integration tests need after the orb wakes.
+set -euo pipefail
+
+systemctl is-active --quiet docker || sudo systemctl start docker

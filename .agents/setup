@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb to build, check, and test this plug-in.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() {
+	local name="$1"
+	shift
+	local start=$SECONDS
+	echo "==> ${name}"
+	"$@"
+	echo "<== ${name} ($((SECONDS - start))s)"
+}
+
+# Keep in step with `packageManager` in package.json and the CI workflows.
+bun_version="1.5.0"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+install_bun() {
+	# Bash login shells here read ~/.bash_profile, and this Bun must precede the older /usr/local/bin/bun.
+	local line='export PATH="$HOME/.bun/bin:$PATH"'
+	grep -Fqx "$line" "$HOME/.bash_profile" 2>/dev/null || echo "$line" >>"$HOME/.bash_profile"
+	if [[ "$(bun --version 2>/dev/null || true)" == "$bun_version" ]]; then
+		echo "Bun ${bun_version} is already installed"
+		return
+	fi
+	curl -fsSL --compressed https://bun.sh/install | bash -s "bun-v${bun_version}"
+}
+
+write_env() {
+	# `bun run dev` reads .env; CI uses the same values.
+	[[ -f .env ]] || printf 'BUILD_MODE=dev\nPATHS_TEST_INSTALL=\n' >.env
+}
+
+prepare_docker() {
+	# Integration tests run `docker` without sudo via `bun run test:docker-couchdb:start`.
+	# Group membership applies to processes started after setup; .agents/resume starts the daemon.
+	id -nG "$(id -un)" | tr ' ' '\n' | grep -qx docker || sudo usermod -aG docker "$(id -un)"
+	systemctl is-active --quiet docker || sudo systemctl start docker
+	sudo docker image inspect couchdb:3.5.0 >/dev/null 2>&1 || sudo docker pull --quiet couchdb:3.5.0
+}
+
+step "Bun ${bun_version}" install_bun
+step "Dependencies" bun install --frozen-lockfile
+step ".env" write_env
+step "Docker and CouchDB image" prepare_docker

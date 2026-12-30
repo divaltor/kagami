@@ -35,3 +35,6 @@ src/apps/webapp/test-results/
 _testdata/**
 utils/bench/splitResults.csv
 .eslintcache
+
+# Amp orb portals
+.amp/portals/*
