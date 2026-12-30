@@ -13,14 +13,13 @@
     "build": "bun run esbuild.config.mjs production",
     "buildDev": "bun run esbuild.config.mjs dev",
     "typecheck": "bun check --no-script",
-    "svelte-check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint:obsidian": "eslint src --max-warnings 0",
     "lint": "bun lint --no-script && bun fmt --check && bun run lint:obsidian && bun run scripts/check-obsidian.ts",
     "format": "bun fmt",
     "precheck:compatibility": "bun run build",
     "check:compatibility": "bun utils/check-compatibility.js --file main.js --ios 15",
-    "check": "bun run typecheck && bun run svelte-check && bun run lint && bun run check:compatibility",
-    "verify": "bun run typecheck && bun run svelte-check && bun run lint && bun run test:unit && bun run build",
+    "check": "bun run typecheck && bun run lint && bun run check:compatibility",
+    "verify": "bun run typecheck && bun run lint && bun run test:unit && bun run build",
     "i18n:bake": "bun run i18n:yaml2json && bun run i18n:bakejson && bun run i18n:format",
     "i18n:bakejson": "bun _tools/bakei18n.ts",
     "i18n:format": "bun fmt \"src/common/messagesJson/*.json\" \"src/common/messages/*.ts\"",
@@ -45,8 +44,6 @@
     "@emnapi/core": "1.11.1",
     "@emnapi/runtime": "1.11.1",
     "@interfere/landmines": "0.1.1",
-    "@sveltejs/vite-plugin-svelte": "^7.1.2",
-    "@tsconfig/svelte": "^5.0.8",
     "@types/bun": "1.5.0",
     "@types/diff-match-patch": "^1.0.36",
     "@types/markdown-it": "^14.1.2",
@@ -64,7 +61,6 @@
     "acorn": "8.19.2",
     "esbuild": "0.28.1",
     "esbuild-plugin-inline-worker": "^0.1.1",
-    "esbuild-svelte": "^0.9.4",
     "eslint": "9.39.5",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-obsidianmd": "0.6.0",
@@ -88,9 +84,6 @@
     "pouchdb-merge": "^9.0.0",
     "pouchdb-replication": "^9.0.0",
     "pouchdb-utils": "^9.0.0",
-    "svelte": "5.56.3",
-    "svelte-check": "^4.6.0",
-    "svelte-preprocess": "6.0.5",
     "terser": "^5.51.4",
     "tinyglobby": "^0.2.15",
     "transform-pouch": "^2.0.0",
@@ -118,9 +111,6 @@
   "overrides": {
     "obsidian": {
       "moment": "2.31.0"
-    },
-    "svelte": {
-      "devalue": "5.9.3"
     },
     "pouchdb-core": {
       "uuid": "11.1.1"

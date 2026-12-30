@@ -5,14 +5,9 @@ import {
   FlagFilesHumanReadable,
   FlagFilesOriginal,
 } from "@vrtmrz/livesync-commonlib/compat/common/models/redflag.const";
-import FetchEverything from "@/modules/features/SetupWizard/dialogs/FetchEverything.svelte";
-import RebuildEverything from "@/modules/features/SetupWizard/dialogs/RebuildEverything.svelte";
+import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
 import { assessTweakCompatibility, type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { RemotePreferredTweakStatuses } from "@vrtmrz/livesync-commonlib/compat/common/models/tweak.definition";
-import type {
-  FetchEverythingResult,
-  RebuildEverythingResult,
-} from "@/modules/features/SetupWizard/dialogs/setupDialogTypes";
 import { askAndPerformFastSetupOnScheduledFetchAll } from "./redFlag.simpleFetch";
 import { deleteScheduledFlags, FlagCleanupError } from "./redFlag.cleanup";
 import { OBSIDIAN_LAYOUT_PRIORITY } from "./obsidianLayoutPriority";
@@ -139,7 +134,8 @@ export function createFetchAllFlagHandler(
     }
     // if useFastSetup is undefined, it means user choose to proceed with normal fetch process, so continue to ask for fetch method.
 
-    const method = await host.services.UI.dialogManager.openWithExplicitCancel<FetchEverythingResult>(FetchEverything);
+    const { FetchEverythingModal } = await import("@/modules/features/SetupWizard/modals/RedFlagActionModals");
+    const method = await FetchEverythingModal.ask((host.services.UI.context as ObsidianServiceContext).app);
     if (method === "cancelled") {
       log("Fetch everything cancelled by user.", LOG_LEVEL_NOTICE);
       return await cancelScheduledInitialisation(host, log, cleanupFlag);
@@ -475,10 +471,8 @@ export function createRebuildFlagHandler(
   // Handle the rebuild everything scheduled operation
   const onScheduled = async () => {
     const settings = host.services.setting.currentSettings();
-    const method = await host.services.UI.dialogManager.openWithExplicitCancel<
-      RebuildEverythingResult,
-      Record<string, never>
-    >(RebuildEverything, {});
+    const { RebuildEverythingModal } = await import("@/modules/features/SetupWizard/modals/RedFlagActionModals");
+    const method = await RebuildEverythingModal.ask((host.services.UI.context as ObsidianServiceContext).app);
     if (method === "cancelled") {
       log("Rebuild everything cancelled by user.", LOG_LEVEL_NOTICE);
       return await cancelScheduledInitialisation(host, log, cleanupFlag);

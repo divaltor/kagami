@@ -1,1332 +1,661 @@
-import { App, Component, PluginSettingTab, requireApiVersion, SettingPage } from "@/deps.ts";
+import { App, Component, Modal, Notice, Platform, PluginSettingTab } from "@/deps";
+import type {
+  SettingDefinitionControl,
+  SettingDefinitionGroup,
+  SettingDefinitionItem,
+  SettingDefinitionList,
+  SettingDefinitionPage,
+  SettingGroupItem,
+} from "obsidian";
+import type ObsidianLiveSyncPlugin from "@/main";
 import {
-    type ObsidianLiveSyncSettings,
-    type RemoteDBSettings,
-    LOG_LEVEL_NOTICE,
-    REMOTE_COUCHDB,
-    type ConfigLevel,
-    LEVEL_POWER_USER,
-    LEVEL_ADVANCED,
-    LEVEL_EDGE_CASE,
+  type CustomRegExpSource,
+  type ObsidianLiveSyncSettings,
+  REMOTE_COUCHDB,
+  FlagFilesOriginal,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { delay, isObjectDifferent, sizeToHumanReadable } from "@vrtmrz/livesync-commonlib/compat/common/utils";
-import { Logger } from "@vrtmrz/livesync-commonlib/compat/common/logger";
-import { testCrypt } from "octagonal-wheels/encryption/encryption";
-import ObsidianLiveSyncPlugin from "@/main.ts";
-import { scheduleTask } from "@/common/utils.ts";
+import { constructCustomRegExpList, splitCustomRegExpList } from "@vrtmrz/livesync-commonlib/compat/common/utils";
+import { formatIdRecoveryCode } from "@vrtmrz/livesync-commonlib/settings";
 import { REMOTE_RESOURCE_KINDS } from "@vrtmrz/livesync-commonlib/replication";
 import {
-    type AllSettingItemKey,
-    type AllStringItemKey,
-    type AllNumericItemKey,
-    type AllBooleanItemKey,
-    type AllSettings,
-    OnDialogSettingsDefault,
-    type OnDialogSettings,
-    getConfName,
-} from "./settingConstants.ts";
-import { $msg } from "@/common/translation";
-import { LiveSyncSetting as Setting } from "./LiveSyncSetting.ts";
-import { fireAndForget, yieldNextAnimationFrame } from "octagonal-wheels/promises";
+  EVENT_REQUEST_COPY_SETUP_URI,
+  EVENT_REQUEST_SHOW_SETUP_QR,
+  EVENT_REQUEST_RELOAD_SETTING_TAB,
+  EVENT_REQUEST_RUN_DOCTOR,
+  EVENT_REQUEST_RUN_FIX_INCOMPLETE,
+  EVENT_INSPECT_DB_INTEGRITY,
+  EVENT_REQUEST_PERFORM_GC_V3,
+  EVENT_ON_UNRESOLVED_ERROR,
+  eventHub,
+} from "@/common/events";
 import {
-    EVENT_ON_UNRESOLVED_ERROR,
-    EVENT_REQUEST_COPY_SETUP_URI,
-    EVENT_REQUEST_OPEN_SETUP_URI,
-    EVENT_REQUEST_RELOAD_SETTING_TAB,
-    EVENT_REQUEST_SHOW_SETUP_QR,
-    eventHub,
-} from "@/common/events.ts";
+  discoverInstalledPlugins,
+  readVaultPluginSyncState,
+  buildVaultPluginSyncPatch,
+  formatVaultPluginSyncSummary,
+} from "@/features/VaultPluginSync/vaultPluginSync";
 import {
-    // findAttrFromParent,
-    // getLevelStr,
-    setLevelClass,
-    setStyle,
-    visibleOnly,
-    type OnSavedHandler,
-    type OnSavedHandlerFunc,
-    type OnUpdateFunc,
-    type OnUpdateResult,
-    type DeferredPageElement,
-    type PageFunctions,
-    type UpdateFunction,
-} from "./SettingPane.ts";
-import { closeObsidianSettings } from "@/modules/coreObsidian/UI/obsidianSettings.ts";
-import {
-    createAdvancedSettingDefinitionGroups,
-    createExtraMenuSettingDefinitions,
-    createGeneralSettingDefinitionGroups,
-    createSettingsPageCatalogue,
-    getSettingsRootGroupEntry,
-    type SettingsPageEntry,
-    type SettingsRootGroupId,
-} from "./SettingsPageCatalogue.ts";
-import { createAdvancedSettingSpecGroups } from "./AdvancedSettingSpecs.ts";
-import { isValidSettingSpecValue, type SettingSpec } from "./SettingSpec.ts";
-import type {
-    SettingDefinitionAction,
-    SettingDefinitionGroup,
-    SettingDefinitionItem,
-    SettingDefinitionPage,
-    SettingGroupItem,
-} from "obsidian";
-import { createExtraMenuSettingSpecGroup, createGeneralSettingSpecGroups } from "./GeneralSettingSpecs.ts";
-import { SetupManager } from "@/modules/features/SetupManager.ts";
-import { withOwnedRemoteResource } from "@/common/core/replication/ownedRemoteResource.ts";
-import {
-    getSyncGuardSettings,
-    isSyncGuardSettingKey,
-    setSyncGuardSetting,
-} from "@/modules/services/ObsidianSettingService.ts";
+  getSyncGuardSettings,
+  setSyncGuardSetting,
+  type ObsidianSettingService,
+} from "@/modules/services/ObsidianSettingService";
+import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
+import { OPEN_JOINED_DEVICES } from "@/serviceFeatures/joinedDevices/command";
+import { discardSettingsAndLocalDatabase } from "@/serviceFeatures/setupObsidian/settingsReset";
+import { closeObsidianSettings } from "@/modules/coreObsidian/UI/obsidianSettings";
+import { withOwnedRemoteResource } from "@/common/core/replication/ownedRemoteResource";
+import { SetupManager, UserMode } from "@/modules/features/SetupManager";
+import { confirmAction } from "@/modules/features/SetupWizard/modals/InitialisationConfirmModal";
+import { fixServerSettings } from "@/modules/features/SetupWizard/modals/SetupModal";
+import { checkConfig } from "@/modules/features/SetupWizard/connection/couchDBChecks";
+import { updateSingleCouchDBConnection } from "@/modules/features/SetupWizard/manualRemoteSettings";
 
-// Saving can regenerate these values after each keystroke. Keep the snapshot current
-// without replacing the focused control for a value that has no setting of its own.
-const GENERATED_SETTING_KEYS = new Set<AllSettingItemKey>([
-    "encryptedCouchDBConnection",
-    "encryptedPassphrase",
-    "encryptedIdDerivationKey",
-    "localDatabaseIdentity",
-    "tweakModified",
-]);
+const editableKeys = [
+  "couchDB_URI",
+  "couchDB_USER",
+  "couchDB_DBNAME",
+  "useRequestAPI",
+  "couchDB_CustomHeaders",
+  "encrypt",
+  "usePathObfuscation",
+  "periodicReplicationInterval",
+  "syncMaxSizeInMB",
+  "useIgnoreFiles",
+  "ignoreFiles",
+  "showStatusOnStatusbar",
+  "showStatusOnEditor",
+  "keepReplicationActiveInBackground",
+] as const satisfies readonly (keyof ObsidianLiveSyncSettings)[];
+const reconstructionKeys = new Set(["encrypt", "usePathObfuscation", "passphrase"]);
 
 export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
-    plugin: ObsidianLiveSyncPlugin;
-    private _lifetimeComponent?: Component;
-    private activePageRefresh?: () => void;
-    get lifetimeComponent(): Component {
-        if (!this._lifetimeComponent) {
-            throw new Error("The settings page render scope has not been initialised");
-        }
-        return this._lifetimeComponent;
-    }
-    get core() {
-        return this.plugin.core;
-    }
-    get services() {
-        return this.core.services;
-    }
-    selectedScreen = "";
+  constructor(
+    app: App,
+    readonly plugin: ObsidianLiveSyncPlugin,
+  ) {
+    super(app, plugin);
+    const refresh = () => this.update();
+    eventHub.onEvent(EVENT_REQUEST_RELOAD_SETTING_TAB, refresh);
+    plugin.register(() => eventHub.off(EVENT_REQUEST_RELOAD_SETTING_TAB, refresh));
+  }
 
-    private localConfigurationPassphrase = "";
-    private localSettingsReadVersion = 0;
+  get core() {
+    return this.plugin.core;
+  }
+  loadSettings(): Promise<void> {
+    this.update();
+    return Promise.resolve();
+  }
+  get services() {
+    return this.core.services;
+  }
+  private get settings() {
+    return this.core.settings;
+  }
+  private get settingService() {
+    return this.services.setting as ObsidianSettingService<ObsidianServiceContext>;
+  }
+  private get setup() {
+    return this.core.getModule(SetupManager);
+  }
+  private get syncMode(): string {
+    return this.settings.liveSync ? "LIVESYNC" : this.settings.periodicReplication ? "PERIODIC" : "ONEVENTS";
+  }
 
-    _editingSettings?: AllSettings;
-    // Buffered Settings for editing
-    get editingSettings(): AllSettings {
-        if (!this._editingSettings) {
-            this.reloadAllSettings();
-        }
-        return this._editingSettings!;
-    }
-    set editingSettings(v) {
-        if (!this._editingSettings) {
-            this.reloadAllSettings();
-        }
-        this._editingSettings = v;
-    }
+  private run(action: () => void | Promise<unknown>): void {
+    void Promise.resolve()
+      .then(action)
+      .catch((error: unknown) => {
+        new Notice(error instanceof Error ? error.message : "The action could not be completed.");
+      });
+  }
 
-    // Buffered Settings for comparing.
-    initialSettings?: typeof this.editingSettings;
+  private action(name: string, action: () => void | Promise<unknown>, desc?: string): SettingGroupItem {
+    return { name, desc, action: () => this.run(action) };
+  }
 
-    private copySettingValue(target: object | undefined, source: object, key: AllSettingItemKey): void {
-        if (!target) {
-            throw new Error("Initial settings have not been loaded");
-        }
-        const value: unknown = Reflect.get(source, key);
-        Reflect.set(target, key, value);
-    }
+  private toggle(name: string, key: string, visible?: () => boolean): SettingDefinitionControl {
+    return { name, visible, control: { type: "toggle", key } };
+  }
 
-    /**
-     * Apply editing setting to the plug-in.
-     * @param keys setting keys for applying
-     */
-    applySetting(keys: AllSettingItemKey[]) {
-        for (const k of keys) {
-            if (!this.isDirty(k)) continue;
-            if (
-                this.isReconstructionRequiredSetting(k) ||
-                this.isConfigurationEncryptionSetting(k) ||
-                isSyncGuardSettingKey(k) ||
-                k in OnDialogSettingsDefault
-            ) {
-                // //@ts-ignore
-                // this.initialSettings[k] = this.editingSettings[k];
-                continue;
-            }
-            this.copySettingValue(this.core.settings, this.editingSettings, k);
-            this.copySettingValue(this.initialSettings, this.core.settings, k);
-        }
-        keys.forEach((e) => {
-            if (this.isConfigurationEncryptionSetting(e) && this.isDirty(e)) return;
-            this.refreshSetting(e);
+  private text(name: string, key: string, multiline = false): SettingDefinitionControl {
+    return { name, control: { type: multiline ? "textarea" : "text", key } };
+  }
+
+  private number(
+    name: string,
+    key: string,
+    min: number,
+    max?: number,
+    visible?: () => boolean,
+  ): SettingDefinitionControl {
+    return {
+      name,
+      visible,
+      control: {
+        type: "number",
+        key,
+        min,
+        max,
+        validate: (value) =>
+          Number.isFinite(value) && value >= min && (max === undefined || value <= max)
+            ? undefined
+            : `Enter a number from ${min}${max === undefined ? " or greater" : ` to ${max}`}.`,
+      },
+    };
+  }
+
+  private password(name: string, key: "couchDB_PASSWORD" | "passphrase"): SettingGroupItem {
+    // A secret control stores a reference rather than a password. Keep the shared
+    // settings contract plaintext in memory, with SecretStorage owned by the host service.
+    return {
+      name,
+      render: (setting) => {
+        const lifetime = this.plugin.addChild(new Component());
+        setting.addText((text) => {
+          text.inputEl.type = "password";
+          text.inputEl.autocomplete = "current-password";
+          text.setValue(
+            key === "passphrase" ? this.settingService.getE2EEPassphrase() : this.settingService.getCouchDBPassword(),
+          );
+          lifetime.registerDomEvent(text.inputEl, "blur", () => {
+            if (text.getValue() !== this.getControlValue(key))
+              this.run(() => this.setControlValue(key, text.getValue()));
+          });
         });
-    }
-    async applyAllSettings() {
-        const changedKeys = (Object.keys(this.editingSettings ?? {}) as AllSettingItemKey[]).filter(
-            (e) => this.isDirty(e) && !this.isReconstructionRequiredSetting(e)
-        );
-        await this.saveConfigurationEncryptionIfDirty(changedKeys);
-        for (const key of changedKeys.filter(isSyncGuardSettingKey)) {
-            await setSyncGuardSetting(this.services.setting, key, this.editingSettings[key]);
-            this.copySettingValue(this.initialSettings, this.editingSettings, key);
-        }
-        this.applySetting(changedKeys);
-        this.reloadAllSettings();
-    }
-
-    async saveLocalSetting(key: keyof typeof OnDialogSettingsDefault) {
-        if (key == "deviceAndVaultName") {
-            this.services.setting.setDeviceAndVaultName(this.editingSettings?.[key] ?? "");
-            await this.services.setting.saveDeviceAndVaultName();
-        }
-    }
-    /**
-     * Apply and save setting to the plug-in.
-     * @param keys setting keys for applying
-     */
-    async saveSettings(keys: AllSettingItemKey[]) {
-        let hasChanged = false;
-        const appliedKeys = keys.filter((k) => this.isDirty(k) && !this.isReconstructionRequiredSetting(k));
-        await this.saveConfigurationEncryptionIfDirty(appliedKeys);
-        for (const k of appliedKeys) {
-            if (this.isConfigurationEncryptionSetting(k)) continue;
-            if (isSyncGuardSettingKey(k)) {
-                await setSyncGuardSetting(this.services.setting, k, this.editingSettings[k]);
-                this.copySettingValue(this.initialSettings, this.editingSettings, k);
-                continue;
-            }
-            if (k in OnDialogSettingsDefault) {
-                await this.saveLocalSetting(k as keyof OnDialogSettings);
-                this.copySettingValue(this.initialSettings, this.editingSettings, k);
-                continue;
-            }
-            this.copySettingValue(this.core.settings, this.editingSettings, k);
-            this.copySettingValue(this.initialSettings, this.core.settings, k);
-            hasChanged = true;
-        }
-
-        if (hasChanged) {
-            await this.services.setting.saveSettingData();
-        }
-
-        // if (runOnSaved) {
-        const handlers = this.onSavedHandlers
-            .filter((e) => appliedKeys.indexOf(e.key) !== -1)
-            .map((e) => Promise.resolve(e.handler(this.editingSettings[e.key])));
-        await Promise.all(handlers);
-        // }
-        keys.forEach((e) => {
-            if (this.isReconstructionRequiredSetting(e) && this.isDirty(e)) return;
-            if (this.isConfigurationEncryptionSetting(e) && this.isDirty(e)) return;
-            this.refreshSetting(e);
-        });
-    }
-
-    private isReconstructionRequiredSetting(key: AllSettingItemKey): boolean {
-        return key === "pathNormalizationVersion";
-    }
-
-    private isConfigurationEncryptionSetting(key: AllSettingItemKey): boolean {
-        return key === "configPassphraseStore" || key === "configPassphrase";
-    }
-
-    private async saveConfigurationEncryptionIfDirty(keys: AllSettingItemKey[]): Promise<void> {
-        if (!keys.some((key) => this.isConfigurationEncryptionSetting(key) && this.isDirty(key))) {
-            return;
-        }
-
-        const appliedConfigurationEncryption = {
-            configPassphraseStore: this.editingSettings.configPassphraseStore,
-            configPassphrase: this.editingSettings.configPassphrase,
+        return () => {
+          this.plugin.removeChild(lifetime);
         };
-        await this.services.setting.changeConfigurationEncryption(
-            appliedConfigurationEncryption.configPassphraseStore,
-            appliedConfigurationEncryption.configPassphrase
-        );
+      },
+    };
+  }
 
-        if (appliedConfigurationEncryption.configPassphraseStore === "LOCALSTORAGE") {
-            this.localSettingsReadVersion++;
-            this.localConfigurationPassphrase = appliedConfigurationEncryption.configPassphrase;
-        }
-        this.copySettingValue(this.initialSettings, appliedConfigurationEncryption, "configPassphraseStore");
-        this.copySettingValue(this.initialSettings, appliedConfigurationEncryption, "configPassphrase");
+  override getControlValue(key: string): unknown {
+    if (key === "syncMode") return this.syncMode;
+    if (key === "syncOnEvents")
+      return this.settings.syncOnStart && this.settings.syncOnSave && this.settings.syncOnFileOpen;
+    if (key === "conflictResolution")
+      return this.settings.resolveConflictsByNewerFile
+        ? "newer"
+        : this.settings.disableMarkdownAutoMerge
+          ? "ask"
+          : "auto-merge";
+    if (key === "verboseLogging") return this.settings.showVerboseLog;
+    if (key === "syncGuardEnabled" || key === "syncGuardMinimumFiles")
+      return getSyncGuardSettings(this.services.setting)[key];
+    const state = readVaultPluginSyncState(this.settings, this.app.vault.configDir);
+    if (key === "obsidianSettings") return state.syncObsidianSettings;
+    if (key.startsWith("plugin:")) return state.syncedPluginIds.includes(key.slice(7));
+    if (key.startsWith("ignore:")) return this.ignorePatterns()[Number(key.slice(7))];
+    return Reflect.get(this.settings, key);
+  }
+
+  override async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === "syncGuardEnabled" && typeof value === "boolean") {
+      await setSyncGuardSetting(this.services.setting, key, value);
+    } else if (key === "syncGuardMinimumFiles" && typeof value === "number") {
+      await setSyncGuardSetting(this.services.setting, key, value);
+    } else if (key === "obsidianSettings" || key.startsWith("plugin:")) {
+      if (typeof value !== "boolean") throw new TypeError("Expected a toggle value");
+      const state = readVaultPluginSyncState(this.settings, this.app.vault.configDir);
+      if (key === "obsidianSettings") state.syncObsidianSettings = value;
+      else {
+        const id = key.slice(7);
+        if (!discoverInstalledPlugins(this.app).some((plugin) => plugin.id === id))
+          throw new Error("The plug-in is no longer installed.");
+        state.syncedPluginIds = state.syncedPluginIds.filter((existing) => existing !== id);
+        if (value) state.syncedPluginIds.push(id);
+      }
+      await this.savePatch(
+        buildVaultPluginSyncPatch(state, this.app.vault.configDir, this.settings.syncInternalFilesIgnorePatterns),
+      );
+    } else if (key.startsWith("ignore:") && typeof value === "string") {
+      const patterns = this.ignorePatterns();
+      const index = Number(key.slice(7));
+      if (!Number.isInteger(index) || index < 0 || index >= patterns.length)
+        throw new RangeError("Unknown ignored-file pattern");
+      new RegExp(value);
+      patterns[index] = value as CustomRegExpSource;
+      await this.saveIgnorePatterns(patterns);
+    } else {
+      let patch: Partial<ObsidianLiveSyncSettings>;
+      if (key === "syncMode" && (value === "LIVESYNC" || value === "PERIODIC" || value === "ONEVENTS")) {
+        patch = { liveSync: value === "LIVESYNC", periodicReplication: value === "PERIODIC" };
+      } else if (key === "syncOnEvents" && typeof value === "boolean") {
+        patch = { syncOnStart: value, syncOnSave: value, syncOnFileOpen: value };
+      } else if (key === "conflictResolution" && (value === "auto-merge" || value === "newer" || value === "ask")) {
+        patch = { resolveConflictsByNewerFile: value === "newer", disableMarkdownAutoMerge: value === "ask" };
+      } else if (key === "verboseLogging" && typeof value === "boolean") {
+        patch = { showVerboseLog: value, lessInformationInLog: !value };
+      } else if ((key === "couchDB_PASSWORD" || key === "passphrase") && typeof value === "string") {
+        patch = key === "passphrase" ? { passphrase: value } : { couchDB_PASSWORD: value };
+      } else if (
+        editableKeys.some((candidate) => candidate === key) &&
+        typeof value === typeof Reflect.get(this.settings, key)
+      ) {
+        patch = { [key]: value };
+      } else {
+        throw new TypeError(`Invalid setting value: ${key}`);
+      }
+      if (key === "usePathObfuscation" && typeof value === "boolean") patch.encryptInternalMetadata = value;
+      if (
+        key === "periodicReplicationInterval" &&
+        (typeof value !== "number" || !Number.isFinite(value) || value < 5 || value > 5000)
+      )
+        throw new RangeError("The interval must be from 5 to 5000 seconds.");
+      if (key === "syncMaxSizeInMB" && (typeof value !== "number" || !Number.isFinite(value) || value < 0))
+        throw new RangeError("The size must be 0 or greater.");
+      if (key === "encrypt" && value === true && !this.settingService.getE2EEPassphrase()) {
+        throw new Error("Enter an encryption passphrase before enabling encryption.");
+      }
+      if (
+        this.settings.isConfigured &&
+        reconstructionKeys.has(key) &&
+        (key !== "passphrase" || this.settings.encrypt)
+      ) {
+        await this.setup.applySettingsWithInitialisationChoice({ applySettings: () => this.savePatch(patch) });
+      } else await this.savePatch(patch);
+      if (key === "syncMode" || key === "syncOnEvents") await this.services.control.applySettings();
+      if (key === "showStatusOnEditor") eventHub.emitEvent(EVENT_ON_UNRESOLVED_ERROR);
     }
+    this.update();
+  }
 
-    /**
-     * Apply all editing setting to the plug-in.
-     * @param keys setting keys for applying
-     */
-    async saveAllDirtySettings() {
-        const changedKeys = (Object.keys(this.editingSettings ?? {}) as AllSettingItemKey[]).filter(
-            (e) => this.isDirty(e) && !this.isReconstructionRequiredSetting(e)
-        );
-        await this.saveSettings(changedKeys);
-        this.reloadAllSettings();
+  private async savePatch(patch: Partial<ObsidianLiveSyncSettings>): Promise<void> {
+    if (Object.keys(patch).some((key) => key.startsWith("couchDB_") || key === "useRequestAPI")) {
+      const draft = { ...this.settings, ...patch, remoteConfigurations: { ...this.settings.remoteConfigurations } };
+      patch = { ...patch, ...updateSingleCouchDBConnection(draft) };
+      patch.remoteConfigurations = { ...this.settings.remoteConfigurations, ...patch.remoteConfigurations };
     }
+    const previous = Object.fromEntries(Object.keys(patch).map((key) => [key, Reflect.get(this.settings, key)]));
+    Object.assign(this.settings, patch);
+    try {
+      await this.services.setting.saveSettingData();
+    } catch (error) {
+      Object.assign(this.settings, previous);
+      throw error;
+    }
+    if (patch.couchDB_PASSWORD !== undefined) this.settingService.setCouchDBPassword(patch.couchDB_PASSWORD);
+    if (patch.passphrase !== undefined) this.settingService.setE2EEPassphrase(patch.passphrase);
+  }
 
-    /**
-     * Invalidate buffered value and fetch the latest.
-     */
-    requestUpdate() {
-        scheduleTask("update-setting", 10, () => {
-            for (const setting of this.settingComponents) {
-                setting._onUpdate();
+  private ignorePatterns(): CustomRegExpSource[] {
+    return splitCustomRegExpList(this.settings.syncIgnoreRegEx, "|[]|");
+  }
+  private async saveIgnorePatterns(patterns: CustomRegExpSource[]): Promise<void> {
+    await this.savePatch({ syncIgnoreRegEx: constructCustomRegExpList(patterns, "|[]|") });
+    this.update();
+  }
+
+  private vaultPluginPage(): SettingDefinitionPage {
+    return {
+      type: "page",
+      name: "Vault and plugin sync",
+      displayValue: () =>
+        formatVaultPluginSyncSummary(readVaultPluginSyncState(this.settings, this.app.vault.configDir)),
+      items: [
+        {
+          type: "group",
+          heading: "Obsidian configuration",
+          items: [
+            {
+              ...this.toggle("Obsidian settings", "obsidianSettings"),
+              desc: "Sync core settings, hotkeys, appearance, themes, and snippets. Workspace layout and this plug-in's configuration are excluded.",
+            },
+          ],
+        },
+        {
+          type: "group",
+          heading: "Community plugins",
+          items: discoverInstalledPlugins(this.app).map((plugin) => ({
+            ...this.toggle(plugin.name, `plugin:${plugin.id}`),
+            desc: `${plugin.version ?? "Unknown version"} · ${plugin.enabled ? "Enabled" : "Disabled"}`,
+          })),
+        },
+      ],
+    };
+  }
+
+  private ignoredFilesPage(): SettingDefinitionPage {
+    const list: SettingDefinitionList = {
+      type: "list",
+      heading: "Ignored files",
+      emptyState: "No ignored-file patterns.",
+      items: this.ignorePatterns().map((_pattern, index) => ({
+        name: `Pattern ${index + 1}`,
+        control: {
+          type: "text",
+          key: `ignore:${index}`,
+          validate: (value) => {
+            try {
+              new RegExp(value);
+            } catch {
+              return "Enter a valid regular expression.";
             }
-            for (const func of this.controlledElementFunc) {
-                func();
-            }
-            if (requireApiVersion("1.13.0") && typeof this.refreshDomState === "function") {
-                this.refreshDomState();
-            }
-        });
-    }
+          },
+        },
+      })),
+      addItem: {
+        name: "Add pattern",
+        action: () =>
+          this.run(async () => {
+            const pattern = await this.services.UI.confirm.askString("Ignore files", "Regular expression", "");
+            if (pattern === false || !pattern) return;
+            new RegExp(pattern);
+            await this.saveIgnorePatterns([...this.ignorePatterns(), pattern as CustomRegExpSource]);
+          }),
+      },
+      onDelete: (index) =>
+        this.run(async () => {
+          const patterns = this.ignorePatterns();
+          patterns.splice(index, 1);
+          await this.saveIgnorePatterns(patterns);
+        }),
+    };
+    return {
+      type: "page",
+      name: "Ignored files and size limit",
+      items: [
+        list,
+        this.number("Max file size (MB)", "syncMaxSizeInMB", 0),
+        this.toggle("Use ignore files", "useIgnoreFiles"),
+        { ...this.text("Ignore file names", "ignoreFiles", true), visible: () => this.settings.useIgnoreFiles },
+      ],
+    };
+  }
 
-    /** Re-render the active imperative page without assuming which settings renderer owns it. */
-    requestPageRefresh() {
-        if (this.activePageRefresh) {
-            this.activePageRefresh();
-            return;
-        }
-        if (requireApiVersion("1.13.0") && typeof SettingPage === "function" && typeof this.update === "function") {
-            this.update();
-            return;
-        }
-        this.displayImperative();
-    }
-
-    /** Rebuild the native page catalogue and preserve the current imperative page where possible. */
-    requestCatalogueRefresh() {
-        if (requireApiVersion("1.13.0") && typeof SettingPage === "function" && typeof this.update === "function") {
-            const refreshPage = this.activePageRefresh;
-            const owner = this._lifetimeComponent;
-            this.update();
-            if (owner && this._lifetimeComponent === owner) {
-                refreshPage?.();
-            }
-        } else {
-            this.displayImperative();
-        }
-    }
-
-    private async readLocalSettings(): Promise<boolean> {
-        const version = ++this.localSettingsReadVersion;
-        const passphrase = await this.services.setting.deviceValues.getValue("ls-setting-passphrase", "");
-        if (version !== this.localSettingsReadVersion) return false;
-        this.localConfigurationPassphrase = passphrase;
-        return true;
-    }
-
-    async loadSettings(): Promise<void> {
-        if (await this.readLocalSettings()) this.reloadAllSettings(true);
-    }
-
-    reloadAllLocalSettings() {
-        const ret = { ...OnDialogSettingsDefault };
-        ret.configPassphrase = this.localConfigurationPassphrase;
-        ret.preset = "";
-        ret.deviceAndVaultName = this.services.setting.getDeviceAndVaultName();
-        return { ...ret, ...getSyncGuardSettings(this.services.setting) };
-    }
-    computeAllLocalSettings(): Partial<OnDialogSettings> {
-        const syncMode = this.editingSettings?.liveSync
-            ? "LIVESYNC"
-            : this.editingSettings?.periodicReplication
-              ? "PERIODIC"
-              : "ONEVENTS";
-        return {
-            syncMode,
-        };
-    }
-    /**
-     * Reread all settings and request invalidate
-     */
-    reloadAllSettings(skipUpdate: boolean = false) {
-        const previousSettings = this._editingSettings;
-        const previousSnapshot = this.initialSettings;
-        const pendingPathNormalizationVersion =
-            previousSettings && previousSnapshot && this.isDirty("pathNormalizationVersion")
-                ? {
-                      value: previousSettings.pathNormalizationVersion,
-                      appliedValue: previousSnapshot.pathNormalizationVersion,
-                  }
-                : undefined;
-        const pendingConfigurationEncryption =
-            previousSettings && previousSnapshot
-                ? {
-                      configPassphraseStore: isObjectDifferent(
-                          previousSettings.configPassphraseStore,
-                          previousSnapshot.configPassphraseStore
-                      )
-                          ? { value: previousSettings.configPassphraseStore }
-                          : undefined,
-                      configPassphrase: isObjectDifferent(
-                          previousSettings.configPassphrase,
-                          previousSnapshot.configPassphrase
-                      )
-                          ? { value: previousSettings.configPassphrase }
-                          : undefined,
-                  }
-                : undefined;
-        const localSetting = this.reloadAllLocalSettings();
-        this._editingSettings = { ...this.core.settings, ...localSetting };
-        this._editingSettings = { ...this.editingSettings, ...this.computeAllLocalSettings() };
-        this.initialSettings = { ...this.editingSettings };
-        if (pendingConfigurationEncryption?.configPassphraseStore) {
-            this._editingSettings.configPassphraseStore = pendingConfigurationEncryption.configPassphraseStore.value;
-        }
-        if (pendingConfigurationEncryption?.configPassphrase) {
-            this._editingSettings.configPassphrase = pendingConfigurationEncryption.configPassphrase.value;
-        }
-        if (pendingPathNormalizationVersion) {
-            this._editingSettings.pathNormalizationVersion = pendingPathNormalizationVersion.value;
-            this.initialSettings.pathNormalizationVersion = pendingPathNormalizationVersion.appliedValue;
-        }
-        if (!skipUpdate) this.requestUpdate();
-    }
-
-    /**
-     * Reread each setting and request invalidate
-     */
-    refreshSetting(key: AllSettingItemKey) {
-        if (this.isReconstructionRequiredSetting(key) && this.isDirty(key)) {
-            this.requestUpdate();
-            return;
-        }
-        const localSetting = this.reloadAllLocalSettings();
-        if (isSyncGuardSettingKey(key) || key in this.core.settings) {
-            if (key in localSetting) {
-                this.copySettingValue(this.initialSettings, localSetting, key);
-                this.copySettingValue(this.editingSettings, localSetting, key);
-            } else {
-                this.copySettingValue(this.initialSettings, this.core.settings, key);
-                this.copySettingValue(this.editingSettings, this.initialSettings ?? {}, key);
-            }
-        }
-        this.editingSettings = { ...this.editingSettings, ...this.computeAllLocalSettings() };
-        // this.initialSettings = { ...this.initialSettings };
-        this.requestUpdate();
-    }
-
-    isDirty(key: AllSettingItemKey) {
-        return isObjectDifferent(this.editingSettings[key], this.initialSettings?.[key]);
-    }
-    isSomeDirty(keys: AllSettingItemKey[]) {
-        // if (debug) {
-        //     console.dir(keys);
-        //     console.dir(keys.map(e => this.isDirty(e)));
-        // }
-        return keys.some((e) => this.isDirty(e));
-    }
-
-    isConfiguredAs(key: AllStringItemKey, value: string): boolean;
-    isConfiguredAs(key: AllNumericItemKey, value: number): boolean;
-    isConfiguredAs(key: AllBooleanItemKey, value: boolean): boolean;
-    isConfiguredAs(key: AllSettingItemKey, value: AllSettings[typeof key]) {
-        if (!this.editingSettings) {
-            return false;
-        }
-        return this.editingSettings[key] == value;
-    }
-    // UI Element Wrapper -->
-    settingComponents = [] as Setting[];
-    controlledElementFunc = [] as UpdateFunction[];
-    onSavedHandlers = [] as OnSavedHandler<AllSettingItemKey>[];
-
-    constructor(app: App, plugin: ObsidianLiveSyncPlugin) {
-        super(app, plugin);
-        this.plugin = plugin;
-        Setting.env = this;
-        eventHub.onEvent(EVENT_REQUEST_RELOAD_SETTING_TAB, () => {
-            void this.requestReload().catch((error: unknown) => Logger(error, LOG_LEVEL_NOTICE));
-        });
-        this.addOnSaved("displayLanguage", () => this.requestCatalogueRefresh());
-        this.addOnSaved("showStatusOnEditor", () => eventHub.emitEvent(EVENT_ON_UNRESOLVED_ERROR));
-        this.addOnSaved("networkWarningStyle", () => eventHub.emitEvent(EVENT_ON_UNRESOLVED_ERROR));
-        this.addOnSaved("useAdvancedMode", () => this.requestCatalogueRefresh());
-        this.addOnSaved("usePowerUserMode", () => this.requestCatalogueRefresh());
-        this.addOnSaved("useEdgeCaseMode", () => this.requestCatalogueRefresh());
-    }
-
-    async testConnection(settingOverride: Partial<ObsidianLiveSyncSettings> = {}): Promise<void> {
-        const trialSetting = { ...this.editingSettings, ...settingOverride };
-        const probe = await this.services.replicator.createRemoteResource(
-            REMOTE_RESOURCE_KINDS.CONNECTION,
-            trialSetting
-        );
-        if (!probe) {
-            Logger("Connection testing is unavailable for the current settings.", LOG_LEVEL_NOTICE);
-            return;
-        }
-        await withOwnedRemoteResource(probe, async (ownedProbe) => {
-            await ownedProbe.check({ createIfMissing: true, showResult: true });
-            const status = await ownedProbe.getStatus();
-            if (status && status.estimatedSize) {
-                Logger(
-                    $msg("obsidianLiveSyncSettingTab.logEstimatedSize", {
-                        size: sizeToHumanReadable(status.estimatedSize),
-                    }),
-                    LOG_LEVEL_NOTICE
+  private connectionGroup(): SettingDefinitionGroup {
+    if (!this.settings.isConfigured)
+      return {
+        type: "group",
+        heading: "Set up sync",
+        items: [
+          this.action("Set up CouchDB sync", () => this.setup.startOnBoarding()),
+          this.action("Connect with setup URI", () => this.setup.onUseSetupURI(UserMode.ExistingUser)),
+        ],
+      };
+    return {
+      type: "group",
+      heading: "Connection",
+      items: [
+        {
+          type: "page",
+          name: "CouchDB server",
+          displayValue: () => `${this.settings.couchDB_URI} / ${this.settings.couchDB_DBNAME}`,
+          status: () => (!this.settings.isConfigured || this.core.replicator?.remoteLocked ? "warning" : null),
+          items: [
+            this.text("Server URL", "couchDB_URI"),
+            this.text("Username", "couchDB_USER"),
+            this.password("Password", "couchDB_PASSWORD"),
+            this.text("Database name", "couchDB_DBNAME"),
+            this.toggle("Use Obsidian request API", "useRequestAPI"),
+            this.text("Custom headers", "couchDB_CustomHeaders", true),
+            this.action("Test connection", () => this.testConnection()),
+            this.action("Check and fix server settings", async () => {
+              const results = await checkConfig({ ...this.settings });
+              if (await fixServerSettings(this.app, results)) {
+                const checked = await checkConfig({ ...this.settings });
+                new Notice(
+                  checked
+                    .filter((result) => "result" in result && result.result === "error")
+                    .map((result) => result.message)
+                    .join("\n") || "Server settings verified.",
                 );
-            }
-        });
-    }
-
-    closeSetting() {
-        closeObsidianSettings(this.plugin.app);
-    }
-
-    requestOpenSetupURI(): void {
-        this.closeSetting();
-        eventHub.emitEvent(EVENT_REQUEST_OPEN_SETUP_URI);
-    }
-
-    async rerunOnboardingWizard(): Promise<void> {
-        await this.core.getModule(SetupManager).startOnBoarding();
-    }
-
-    async enableLiveSyncFromSettings(): Promise<void> {
-        this.editingSettings.isConfigured = true;
-        await this.saveAllDirtySettings();
-        this.services.appLifecycle.askRestart();
-    }
-
-    requestCopySetupURI(): void {
-        eventHub.emitEvent(EVENT_REQUEST_COPY_SETUP_URI);
-    }
-
-    requestShowSetupQRCode(): void {
-        eventHub.emitEvent(EVENT_REQUEST_SHOW_SETUP_QR);
-    }
-
-    handleElement(element: HTMLElement, func: OnUpdateFunc) {
-        const updateFunc = ((element, func) => {
-            const prev = {} as OnUpdateResult;
-            return () => {
-                const newValue = func();
-                const keys = Object.keys(newValue) as [keyof OnUpdateResult];
-                for (const k of keys) {
-                    if (prev[k] !== newValue[k]) {
-                        if (k == "visibility") {
-                            element.toggleClass("sls-setting-hidden", !(newValue[k] || false));
-                        }
-                        //@ts-ignore
-                        prev[k] = newValue[k];
-                    }
-                }
-            };
-        })(element, func);
-        this.controlledElementFunc.push(updateFunc);
-        updateFunc();
-    }
-
-    createEl<T extends keyof HTMLElementTagNameMap>(
-        el: HTMLElement,
-        tag: T,
-        o?: string | DomElementInfo,
-        callback?: (el: HTMLElementTagNameMap[T]) => void,
-        func?: OnUpdateFunc
-    ) {
-        const element = el.createEl(tag, o, callback);
-        if (func) this.handleElement(element, func);
-        return element;
-    }
-
-    addEl<T extends keyof HTMLElementTagNameMap>(
-        el: HTMLElement,
-        tag: T,
-        o?: string | DomElementInfo,
-        callback?: (el: HTMLElementTagNameMap[T]) => void,
-        func?: OnUpdateFunc
-    ) {
-        const elm = this.createEl(el, tag, o, callback, func);
-        return Promise.resolve(elm);
-    }
-
-    addOnSaved<T extends AllSettingItemKey>(key: T, func: OnSavedHandlerFunc<T>) {
-        const newHandler = { key, handler: func } as OnSavedHandler<AllSettingItemKey>;
-        const existing = this.onSavedHandlers.findIndex((handler) => handler.key === key);
-        if (existing === -1) {
-            this.onSavedHandlers.push(newHandler);
-        } else {
-            this.onSavedHandlers.splice(existing, 1, newHandler);
-        }
-    }
-    resetEditingSettings() {
-        this._editingSettings = undefined;
-        this.initialSettings = undefined;
-    }
-
-    override hide() {
-        this.disposeRenderScope();
-        super.hide();
-        this.isShown = false;
-    }
-    isShown: boolean = false;
-
-    private changesPageCatalogue(key: AllSettingItemKey): boolean {
-        return (
-            key === "displayLanguage" ||
-            key === "useAdvancedMode" ||
-            key === "usePowerUserMode" ||
-            key === "useEdgeCaseMode" ||
-            key === "isConfigured" ||
-            key === "liveSync" ||
-            key === "periodicReplication" ||
-            key === "syncOnSave" ||
-            key === "syncOnEditorSave" ||
-            key === "syncOnStart" ||
-            key === "syncOnFileOpen" ||
-            key === "syncAfterMerge"
-        );
-    }
-
-    async requestReload(): Promise<void> {
-        if (!(await this.readLocalSettings())) return;
-        const nativeTabIsShown =
-            this.supportsDeclarativeSettings() && this.containerEl !== undefined && this.containerEl.isShown();
-        if (this.isShown || nativeTabIsShown) {
-            const newConf = { ...this.core.settings, ...getSyncGuardSettings(this.services.setting) };
-            const keys = Object.keys(newConf) as AllSettingItemKey[];
-            let hasLoaded = false;
-            let catalogueVisibilityChanged = false;
-            for (const k of keys) {
-                if (isObjectDifferent(Reflect.get(newConf, k), this.initialSettings?.[k])) {
-                    // Something has changed
-                    if (this.isDirty(k)) {
-                        // And modified.
-                        this.core.confirm.askInPopup(
-                            `config-reloaded-${k}`,
-                            $msg("obsidianLiveSyncSettingTab.msgSettingModified", {
-                                setting: getConfName(k),
-                            }),
-                            (anchor) => {
-                                anchor.text = $msg("obsidianLiveSyncSettingTab.optionHere");
-                                anchor.addEventListener("click", () => {
-                                    this.refreshSetting(k);
-                                    if (this.changesPageCatalogue(k)) {
-                                        this.requestCatalogueRefresh();
-                                    } else {
-                                        this.requestPageRefresh();
-                                    }
-                                });
-                            }
-                        );
-                    } else {
-                        // not modified
-                        this.refreshSetting(k);
-                        if (k in OnDialogSettingsDefault || GENERATED_SETTING_KEYS.has(k)) {
-                            continue;
-                        }
-                        hasLoaded = true;
-                        if (this.changesPageCatalogue(k)) {
-                            catalogueVisibilityChanged = true;
-                        }
-                    }
-                }
-            }
-            if (hasLoaded) {
-                if (catalogueVisibilityChanged) {
-                    this.requestCatalogueRefresh();
-                } else {
-                    this.requestPageRefresh();
-                }
-            } else {
-                this.requestUpdate();
-            }
-        } else {
-            this.reloadAllSettings(true);
-        }
-    }
-
-    screenElements: { [key: string]: HTMLElement[] } = {};
-    changeDisplay(screen: string) {
-        for (const k in this.screenElements) {
-            if (k == screen) {
-                this.screenElements[k].forEach((element) => element.removeClass("setting-collapsed"));
-            } else {
-                this.screenElements[k].forEach((element) => element.addClass("setting-collapsed"));
-            }
-        }
-        if (this.menuEl) {
-            this.menuEl.querySelectorAll(`.sls-setting-label`).forEach((element) => {
-                if (element.hasClass(`c-${screen}`)) {
-                    element.addClass("selected");
-                    element.querySelector<HTMLInputElement>("input[type=radio]")!.checked = true;
-                } else {
-                    element.removeClass("selected");
-                    element.querySelector<HTMLInputElement>("input[type=radio]")!.checked = false;
-                }
-            });
-        }
-        this.selectedScreen = screen;
-    }
-    menuEl?: HTMLElement;
-
-    addScreenElement(key: string, element: HTMLElement) {
-        if (!(key in this.screenElements)) {
-            this.screenElements[key] = [];
-        }
-        this.screenElements[key].push(element);
-    }
-
-    selectPane(event: Event) {
-        const target = event.target as HTMLElement;
-        if (target.tagName == "INPUT") {
-            const value = target.getAttribute("value");
-            if (value && this.selectedScreen != value) {
-                this.changeDisplay(value);
-            }
-        }
-    }
-
-    // Internal Metadata encryption affects future Metadata writes and is not a rebuild requirement.
-    isNeedRebuildLocal() {
-        return this.isSomeDirty([
-            "useIndexedDBAdapter",
-            "handleFilenameCaseSensitive",
-            "passphrase",
-            "useDynamicIterationCount",
-            "usePathObfuscation",
-            "pathNormalizationVersion",
-            "encrypt",
-            // "remoteType",
-        ]);
-    }
-    isNeedRebuildRemote() {
-        return this.isSomeDirty([
-            "handleFilenameCaseSensitive",
-            "passphrase",
-            "useDynamicIterationCount",
-            "usePathObfuscation",
-            "pathNormalizationVersion",
-            "encrypt",
-        ]);
-    }
-    isLiveSyncConfigured() {
-        return this.isConfiguredAs("isConfigured", true);
-    }
-
-    private supportsDeclarativeSettings(): boolean {
-        return requireApiVersion("1.13.0") && typeof SettingPage === "function";
-    }
-
-    private isPageVisible(level?: ConfigLevel): boolean {
-        if (level === LEVEL_ADVANCED) {
-            return this.isConfiguredAs("useAdvancedMode", true);
-        }
-        if (level === LEVEL_POWER_USER) {
-            return this.isConfiguredAs("usePowerUserMode", true);
-        }
-        if (level === LEVEL_EDGE_CASE) {
-            return this.isConfiguredAs("useEdgeCaseMode", true);
-        }
-        return true;
-    }
-
-    private getDeclarativeSettingSpec(key: string): SettingSpec {
-        const spec = [
-            ...createGeneralSettingSpecGroups({
-                showEditorStatusDetails: () => this.isConfiguredAs("showStatusOnEditor", true),
-                showVerboseLog: () => this.isConfiguredAs("lessInformationInLog", false),
+              } else new Notice(results.map((result) => result.message).join("\n"));
             }),
-            createExtraMenuSettingSpecGroup(),
-            ...createAdvancedSettingSpecGroups({
-                isCouchDB: () => this.isConfiguredAs("remoteType", REMOTE_COUCHDB),
+          ],
+        },
+        {
+          type: "page",
+          name: "End-to-end encryption",
+          displayValue: () => (this.settings.encrypt ? "Enabled" : "Off"),
+          status: () => (this.settings.encrypt ? null : "warning"),
+          items: [
+            this.toggle("Encrypt notes", "encrypt"),
+            this.password("Passphrase", "passphrase"),
+            this.toggle("Encrypt file names and metadata", "usePathObfuscation"),
+            {
+              ...this.action("View ID recovery code", () => {
+                const modal = new Modal(this.app);
+                modal.setTitle("ID recovery code");
+                modal.contentEl.createEl("p", {
+                  text: "Keep this code secret. Store it somewhere safe before replacing every device.",
+                });
+                modal.contentEl.createEl("textarea", {
+                  attr: { readonly: "", "aria-label": "ID recovery code" },
+                  text: formatIdRecoveryCode(this.settings.idDerivationKey),
+                });
+                modal.open();
+              }),
+              visible: () => Boolean(this.settings.idDerivationKey),
+            },
+          ],
+        },
+        {
+          name: "Add another device",
+          render: (setting) => {
+            setting.addButton((button) => {
+              button.setButtonText("Copy setup URI").onClick(() => {
+                eventHub.emitEvent(EVENT_REQUEST_COPY_SETUP_URI);
+              });
+            });
+            setting.addButton((button) => {
+              button.setButtonText("Show QR code").onClick(() => {
+                eventHub.emitEvent(EVENT_REQUEST_SHOW_SETUP_QR);
+              });
+            });
+          },
+        },
+        this.action("Import setup URI", () => this.setup.onUseSetupURI(UserMode.ExistingUser)),
+        this.action("Joined devices", () => this.services.UI.commands.invoke(OPEN_JOINED_DEVICES, undefined)),
+      ],
+    };
+  }
+
+  private confirm(
+    name: string,
+    message: string,
+    action: () => void | Promise<unknown>,
+    destructive = false,
+  ): SettingGroupItem {
+    return this.action(name, async () => {
+      if (await confirmAction(this.app, name, message, name, destructive)) await action();
+    });
+  }
+
+  private maintenancePage(): SettingDefinitionPage {
+    return {
+      type: "page",
+      name: "Maintenance and troubleshooting",
+      items: [
+        {
+          ...this.confirm(
+            "Mark this device as resolved",
+            "Back up this vault and verify that its files and local database match the intended server state before marking it resolved.",
+            () => this.services.replication.markResolved(),
+          ),
+          visible: () => Boolean(this.core.replicator?.remoteLockedAndDeviceNotAccepted),
+        },
+        {
+          ...this.confirm(
+            "Unlock server",
+            "Only unlock after every device has been checked and marked as resolved.",
+            () => this.services.replication.markUnlocked(),
+          ),
+          visible: () => Boolean(this.core.replicator?.remoteLocked),
+        },
+        {
+          type: "group",
+          heading: "Sync recovery",
+          items: [
+            this.confirm(
+              "Download everything from server",
+              "Back up unsynchronised vault files. The local database will be reconstructed from the server after restart.",
+              () => this.core.rebuilder.scheduleFetch(),
+            ),
+            this.confirm(
+              "Overwrite server with this vault",
+              "This vault becomes authoritative. Server data and changes only on other devices can be lost. Back up every device and the server first.",
+              () => this.core.rebuilder.scheduleRebuild(),
+              true,
+            ),
+            this.confirm(
+              "Lock server (SCRAM)",
+              "Stop other devices from synchronising until the server is explicitly unlocked.",
+              () => this.services.replication.markLocked(),
+            ),
+            this.confirm(
+              "Pause all sync and restart",
+              "All sync and file processing will stay suspended after restart.",
+              async () => {
+                if (!(await this.core.storageAccess.writeFileAuto(FlagFilesOriginal.SUSPEND_ALL, "")))
+                  throw new Error("The pause flag could not be saved.");
+                this.services.appLifecycle.performRestart();
+              },
+            ),
+          ],
+        },
+        {
+          type: "group",
+          heading: "Storage",
+          items: [
+            this.action(
+              "Reclaim server space",
+              () => {
+                this.closeSetting();
+                eventHub.emitEvent(EVENT_REQUEST_PERFORM_GC_V3);
+              },
+              "Run Garbage Collection V3. It removes unreachable chunks and compacts the remote database.",
+            ),
+            this.confirm(
+              "Reset local database",
+              "Keep vault files and settings, but delete the local database. Sync may remain paused after restart.",
+              async () => {
+                this.services.appLifecycle.resetIsReady();
+                if (!(await this.services.database.resetDatabase({ cancelPendingUse: true })))
+                  throw new Error("The local database reset did not complete.");
+              },
+              true,
+            ),
+            this.confirm(
+              "Reset settings and local database",
+              "Keep vault files and the remote database, discard this device's settings and local database, and restart Obsidian.",
+              () =>
+                discardSettingsAndLocalDatabase({
+                  services: {
+                    appLifecycle: this.services.appLifecycle,
+                    database: this.services.database,
+                    setting: this.services.setting,
+                    UI: this.services.UI,
+                  },
+                  serviceModules: {},
+                }),
+              true,
+            ),
+          ],
+        },
+        {
+          type: "group",
+          heading: "Diagnostics",
+          items: [
+            this.action("Run sync doctor", () => {
+              eventHub.emitEvent(EVENT_REQUEST_RUN_DOCTOR, "Requested from settings");
             }),
-        ]
-            .flatMap((group) => group.items)
-            .find((candidate) => candidate.key === key);
-        if (!spec) {
-            throw new Error(`Unknown declarative setting key: ${key}`);
-        }
-        return spec;
-    }
-
-    override getControlValue(key: string): unknown {
-        const spec = this.getDeclarativeSettingSpec(key);
-        const value = this.editingSettings[spec.key];
-        return spec.control.type === "numeric-dropdown" ? `${value}` : value;
-    }
-
-    override async setControlValue(key: string, value: unknown): Promise<void> {
-        const spec = this.getDeclarativeSettingSpec(key);
-        const persistedValue =
-            spec.control.type === "numeric-dropdown" && typeof value === "string" ? Number(value) : value;
-        if (!isValidSettingSpecValue(spec, persistedValue)) {
-            throw new TypeError(`Invalid value for declarative setting ${key}`);
-        }
-        Reflect.set(this.editingSettings, spec.key, persistedValue);
-        if (spec.holdValue) {
-            this.requestUpdate();
-        } else {
-            await this.saveSettings([spec.key]);
-        }
-    }
-
-    private createRebuildRequiredAction(): SettingDefinitionAction {
-        return {
-            name: $msg("obsidianLiveSyncSettingTab.optionApply"),
-            desc: $msg("obsidianLiveSyncSettingTab.msgChangesNeedToBeApplied"),
-            visible: () => this.isNeedRebuildLocal() || this.isNeedRebuildRemote(),
-            action: () => fireAndForget(async () => await this.confirmRebuild()),
-        };
-    }
-
-    private renderRebuildRequiredAction(parentEl: HTMLElement): void {
-        this.createEl(
-            parentEl,
-            "div",
-            { cls: "sls-setting-menu-buttons" },
-            (el) => {
-                el.createEl("label", { text: $msg("obsidianLiveSyncSettingTab.msgChangesNeedToBeApplied") });
-                void this.addEl(
-                    el,
-                    "button",
-                    { text: $msg("obsidianLiveSyncSettingTab.optionApply"), cls: "mod-warning" },
-                    (buttonEl) => {
-                        buttonEl.addEventListener("click", () =>
-                            fireAndForget(async () => await this.confirmRebuild())
-                        );
-                    }
-                );
-            },
-            visibleOnly(() => this.isNeedRebuildLocal() || this.isNeedRebuildRemote())
-        );
-    }
-
-    private addPanel(
-        parentEl: HTMLElement,
-        title: string,
-        callback?: (el: HTMLDivElement) => void,
-        func?: OnUpdateFunc,
-        level?: ConfigLevel
-    ): DeferredPageElement {
-        const owner = this.lifetimeComponent;
-        const el = this.createEl(parentEl, "div", { text: "" }, callback, func);
-        setLevelClass(el, level);
-        this.createEl(el, "h4", { text: title, cls: "sls-setting-panel-title" });
-        return this.resolveWithinRenderScope(el, owner);
-    }
-
-    /** Run delayed pane construction only while the requesting page still owns the render scope. */
-    private resolveWithinRenderScope<T extends HTMLElement>(value: T, owner: Component): DeferredPageElement<T> {
-        return {
-            then: (callback) => {
-                queueMicrotask(() => {
-                    if (this._lifetimeComponent === owner) {
-                        callback(value);
-                    }
-                });
-            },
-        };
-    }
-
-    private renderCustomPage(page: SettingPage, entry: SettingsPageEntry): Component {
-        if (requireApiVersion("1.13.0")) {
-            const component = this.beginRenderScope(() => page.display());
-            this.isShown = true;
-            page.title = entry.name();
-            page.containerEl.empty();
-            page.containerEl.addClass("sls-setting");
-            setStyle(page.containerEl, "menu-setting-poweruser", () => this.isConfiguredAs("usePowerUserMode", true));
-            setStyle(page.containerEl, "menu-setting-advanced", () => this.isConfiguredAs("useAdvancedMode", true));
-            setStyle(page.containerEl, "menu-setting-edgecase", () => this.isConfiguredAs("useEdgeCaseMode", true));
-            this.renderRebuildRequiredAction(page.containerEl);
-
-            const addPane: PageFunctions["addPane"] = (parentEl, title, _icon, _order, level) => {
-                const paneEl = this.createEl(parentEl, "div", { text: "" });
-                setLevelClass(paneEl, level);
-                new Setting(paneEl).setName(title).setHeading().setClass("sls-setting-pane-title");
-                return this.resolveWithinRenderScope(paneEl, component);
-            };
-            entry.legacy.call(this, page.containerEl, {
-                addPane,
-                addPanel: this.addPanel.bind(this),
-            });
-            this.requestUpdate();
-            return component;
-        }
-        throw new Error("Custom settings pages require Obsidian 1.13.0 or later");
-    }
-
-    private createCustomSettingPage(entry: SettingsPageEntry): SettingPage {
-        if (requireApiVersion("1.13.0") && typeof SettingPage === "function") {
-            const renderCustomPage = this.renderCustomPage.bind(this);
-            const disposeRenderScope = this.disposeRenderScope.bind(this);
-            return new (class extends SettingPage {
-                private scope?: Component;
-                override title = entry.name();
-
-                override display(): void {
-                    this.scope = renderCustomPage(this, entry);
-                }
-
-                override hide(): void {
-                    disposeRenderScope(this.scope);
-                    this.scope = undefined;
-                    super.hide();
-                }
-            })();
-        }
-        throw new Error("Custom settings pages require Obsidian 1.13.0 or later");
-    }
-
-    private createDeclarativePage(entry: SettingsPageEntry): SettingDefinitionPage {
-        const page: SettingDefinitionPage = {
-            type: "page",
-            name: `${entry.icon} ${entry.name()}`,
-            visible: () => this.isPageVisible(entry.level),
-        };
-        if (entry.content === "native") {
-            page.items = [
-                this.createRebuildRequiredAction(),
-                ...createAdvancedSettingDefinitionGroups({
-                    isCouchDB: () => this.isConfiguredAs("remoteType", REMOTE_COUCHDB),
-                }),
-            ];
-        } else {
-            page.page = () => this.createCustomSettingPage(entry);
-        }
-        return page;
-    }
-
-    private createGeneralSettingsGroup(): SettingDefinitionGroup {
-        const groups = createGeneralSettingDefinitionGroups({
-            showEditorStatusDetails: () => this.isConfiguredAs("showStatusOnEditor", true),
-            showVerboseLog: () => this.isConfiguredAs("lessInformationInLog", false),
-        });
-        const [appearance, logging, fileIdentity] = groups;
-        if (!appearance || !logging || !fileIdentity) {
-            throw new Error("General settings must define Appearance, Logging, and File identity groups");
-        }
-        return this.createRootGroup("general-settings", [
-            {
-                type: "page",
-                name: `🎨 ${appearance.heading}`,
-                items: appearance.items,
-            },
-            {
-                type: "page",
-                name: `📝 ${logging.heading}`,
-                items: logging.items,
-            },
-            {
-                type: "page",
-                name: `🗂️ ${fileIdentity.heading}`,
-                items: [this.createRebuildRequiredAction(), ...(fileIdentity.items ?? [])],
-            },
-            this.createExtraMenusPage(),
-        ]);
-    }
-
-    private createExtraMenusPage(): SettingDefinitionPage {
-        return {
-            type: "page",
-            name: `🎚️ ${$msg("obsidianLiveSyncSettingTab.titleExtraMenus")}`,
-            items: createExtraMenuSettingDefinitions(),
-        };
-    }
-
-    private createQuickSetupGroup(): SettingDefinitionGroup {
-        return this.createRootGroup("quick-setup", [
-            {
-                name: $msg("obsidianLiveSyncSettingTab.nameConnectSetupURI"),
-                desc: $msg("obsidianLiveSyncSettingTab.descConnectSetupURI"),
-                action: () => this.requestOpenSetupURI(),
-            },
-            {
-                name: $msg("Rerun Onboarding Wizard"),
-                desc: $msg("Rerun the onboarding wizard to set up Self-hosted LiveSync again."),
-                action: () => fireAndForget(async () => await this.rerunOnboardingWizard()),
-            },
-            {
-                name: $msg("obsidianLiveSyncSettingTab.nameEnableLiveSync"),
-                desc: $msg("obsidianLiveSyncSettingTab.descEnableLiveSync"),
-                visible: () => !this.isConfiguredAs("isConfigured", true),
-                action: () => fireAndForget(async () => await this.enableLiveSyncFromSettings()),
-            },
-        ]);
-    }
-
-    private createRootGroup(
-        id: SettingsRootGroupId,
-        items: SettingGroupItem[],
-        visible?: () => boolean
-    ): SettingDefinitionGroup {
-        const { icon, name } = getSettingsRootGroupEntry(id);
-        return {
-            type: "group",
-            heading: `${icon} ${name()}`,
-            items,
-            ...(visible ? { visible } : {}),
-        };
-    }
-
-    private createSetupOtherDevicesGroup(): SettingDefinitionGroup {
-        return this.createRootGroup(
-            "setup-other-devices",
-            [
-                {
-                    name: $msg("obsidianLiveSyncSettingTab.nameCopySetupURI"),
-                    desc: $msg("obsidianLiveSyncSettingTab.descCopySetupURI"),
-                    action: () => this.requestCopySetupURI(),
-                },
-                {
-                    name: $msg("Setup.ShowQRCode"),
-                    desc: $msg("Setup.ShowQRCode.Desc"),
-                    action: () => this.requestShowSetupQRCode(),
-                },
-            ],
-            () => this.isConfiguredAs("isConfigured", true)
-        );
-    }
-
-    override getSettingDefinitions(): SettingDefinitionItem[] {
-        if (!this.supportsDeclarativeSettings()) {
-            return [];
-        }
-        const catalogue = createSettingsPageCatalogue();
-        const getPage = (id: string): SettingDefinitionPage => {
-            const entry = catalogue.find((candidate) => candidate.id === id);
-            if (!entry) {
-                throw new Error(`Unknown settings page: ${id}`);
-            }
-            return this.createDeclarativePage(entry);
-        };
-        const synchronisation = this.createRootGroup("synchronisation", [
-            getPage("remote-configuration"),
-            getPage("synchronisation"),
-        ]);
-        const generalSettings = this.createGeneralSettingsGroup();
-        const quickSetup = this.createQuickSetupGroup();
-        const setupOtherDevices = this.createSetupOtherDevicesGroup();
-        const maintenance = this.createRootGroup("maintenance-and-recovery", [
-            getPage("maintenance"),
-            getPage("hatch"),
-        ]);
-        const extraFeatures = this.createRootGroup(
-            "extra-features",
-            [getPage("selector"), getPage("customisation-sync")],
-            () => this.isPageVisible(LEVEL_ADVANCED)
-        );
-        const advancedSettings = this.createRootGroup(
-            "advanced-settings",
-            [getPage("advanced"), getPage("power-users"), getPage("patches")],
-            () =>
-                this.isPageVisible(LEVEL_ADVANCED) ||
-                this.isPageVisible(LEVEL_POWER_USER) ||
-                this.isPageVisible(LEVEL_EDGE_CASE)
-        );
-        const helpAndInformation = this.createRootGroup("help-and-information", [
-            getPage("help"),
-            getPage("change-log"),
-        ]);
-        const laterGroups = [maintenance, extraFeatures, advancedSettings, helpAndInformation];
-
-        const pendingInitialisation = this.createRebuildRequiredAction();
-        if (this.isLiveSyncConfigured()) {
-            return [
-                pendingInitialisation,
-                synchronisation,
-                generalSettings,
-                setupOtherDevices,
-                quickSetup,
-                ...laterGroups,
-            ];
-        }
-        return [pendingInitialisation, quickSetup, synchronisation, generalSettings, setupOtherDevices, ...laterGroups];
-    }
-
-    private beginRenderScope(refresh: () => void): Component {
-        this.disposeRenderScope();
-        const component = new Component();
-        this._lifetimeComponent = component;
-        this.activePageRefresh = refresh;
-        this.settingComponents.length = 0;
-        this.controlledElementFunc.length = 0;
-        component.load();
-        return component;
-    }
-
-    private disposeRenderScope(owner?: Component): void {
-        if (owner && this._lifetimeComponent !== owner) {
-            return;
-        }
-        this._lifetimeComponent?.unload();
-        this._lifetimeComponent = undefined;
-        this.activePageRefresh = undefined;
-        this.settingComponents.length = 0;
-        this.controlledElementFunc.length = 0;
-    }
-
-    onlyOnCouchDB = () =>
-        ({
-            visibility: this.isConfiguredAs("remoteType", REMOTE_COUCHDB),
-        }) as OnUpdateResult;
-    /**
-     * Checks the edited CouchDB passphrase through an owned synchronisation-
-     * information resource. A missing document may be created by the check.
-     * Incompatibility and operational failure retain their distinct existing
-     * result messages.
-     */
-    checkWorkingPassphrase = async (): Promise<boolean> => {
-
-        const settingForCheck: RemoteDBSettings = {
-            ...this.editingSettings,
-        };
-        const resource = await this.services.replicator.createRemoteResource(
-            REMOTE_RESOURCE_KINDS.SYNCHRONISATION_INFORMATION,
-            settingForCheck
-        );
-        if (!resource) return true;
-        try {
-            if (await resource.check()) {
-                // Logger($msg("obsidianLiveSyncSettingTab.logDatabaseConnected"), LOG_LEVEL_NOTICE);
-                return true;
-            } else {
-                Logger($msg("obsidianLiveSyncSettingTab.logPassphraseNotCompatible"), LOG_LEVEL_NOTICE);
-                return false;
-            }
-        } catch (error) {
-            const reason = error instanceof Error ? error.message : String(error);
-            Logger(
-                $msg("obsidianLiveSyncSettingTab.logCheckPassphraseFailed", {
-                    db: reason,
-                }),
-                LOG_LEVEL_NOTICE
-            );
-            return false;
-        } finally {
-            await resource.dispose();
-        }
+            this.action("Scan for broken files", () => {
+              eventHub.emitEvent(EVENT_REQUEST_RUN_FIX_INCOMPLETE);
+            }),
+            this.action("Inspect database integrity", () => {
+              eventHub.emitEvent(EVENT_INSPECT_DB_INTEGRITY);
+            }),
+            this.action("Copy diagnostic report", () =>
+              this.app.commands.executeCommandById("obsidian-livesync:dump-debug-info"),
+            ),
+            this.toggle("Verbose logging", "verboseLogging"),
+          ],
+        },
+      ],
     };
-    isPassphraseValid = async () => {
-        if (this.editingSettings.encrypt && this.editingSettings.passphrase == "") {
-            Logger($msg("obsidianLiveSyncSettingTab.logEncryptionNoPassphrase"), LOG_LEVEL_NOTICE);
-            return false;
-        }
-        if (this.editingSettings.encrypt && !(await testCrypt())) {
-            Logger($msg("obsidianLiveSyncSettingTab.logEncryptionNoSupport"), LOG_LEVEL_NOTICE);
-            return false;
-        }
-        return true;
-    };
+  }
 
-    rebuildDB = async (method: "localOnly" | "remoteOnly" | "rebuildBothByThisDevice" | "localOnlyWithChunks") => {
-        if (method === "remoteOnly" && this.isDirty("pathNormalizationVersion")) {
-            Logger(
-                "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first.",
-                LOG_LEVEL_NOTICE
-            );
-            return;
-        }
-        if (this.editingSettings.encrypt && this.editingSettings.passphrase == "") {
-            Logger($msg("obsidianLiveSyncSettingTab.logEncryptionNoPassphrase"), LOG_LEVEL_NOTICE);
-            return;
-        }
-        if (this.editingSettings.encrypt && !(await testCrypt())) {
-            Logger($msg("obsidianLiveSyncSettingTab.logEncryptionNoSupport"), LOG_LEVEL_NOTICE);
-            return;
-        }
-        if (!this.editingSettings.encrypt) {
-            this.editingSettings.passphrase = "";
-        }
-        await this.applyAllSettings();
-        await this.services.setting.suspendAllSync();
-        await this.services.setting.suspendExtraSync();
-        this.reloadAllSettings();
-        this.editingSettings.isConfigured = true;
-        Logger($msg("obsidianLiveSyncSettingTab.logRebuildNote"), LOG_LEVEL_NOTICE);
-        await this.saveAllDirtySettings();
-        this.closeSetting();
-        await delay(2000);
-        await this.core.rebuilder.$performRebuildDB(method);
-    };
-    async confirmRebuild() {
-        if (!(await this.isPassphraseValid())) {
-            Logger($msg("obsidianLiveSyncSettingTab.logPassphraseInvalid"), LOG_LEVEL_NOTICE);
-            return;
-        }
-        const keepEditing = $msg("Ui.SetupWizard.ApplySettingsInitialisation.KeepEditing");
-        const setupManager = this.core.getModule(SetupManager);
-        const result = await setupManager.applySettingsWithInitialisationChoice({
-            validateChoice: async (mode) => {
-                if (mode !== "fetch" || (await this.checkWorkingPassphrase())) {
-                    return true;
-                }
-                const continueFetch = $msg("Ui.SetupWizard.ApplySettingsInitialisation.ContinueFetch");
-                return (
-                    (await this.core.confirm.confirmWithMessage(
-                        $msg("Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationTitle"),
-                        $msg("Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationGuidance"),
-                        [continueFetch, keepEditing],
-                        keepEditing
-                    )) === continueFetch
-                );
+  override getSettingDefinitions(): SettingDefinitionItem[] {
+    return [
+      this.connectionGroup(),
+      {
+        type: "group",
+        heading: "Sync",
+        items: [
+          {
+            name: "Sync mode",
+            control: {
+              type: "dropdown",
+              key: "syncMode",
+              options: {
+                LIVESYNC: "Live (real-time)",
+                PERIODIC: "Periodic",
+                ONEVENTS: "Manual / on events",
+              },
             },
-            applySettings: async () => {
-                if (!this.editingSettings.encrypt) {
-                    this.editingSettings.passphrase = "";
-                }
-                await this.saveAllDirtySettings();
-                await this.applyReconstructionRequiredSettings();
+          },
+          this.number(
+            "Periodic interval (seconds)",
+            "periodicReplicationInterval",
+            5,
+            5000,
+            () => this.syncMode === "PERIODIC",
+          ),
+          this.toggle("Sync on startup and save", "syncOnEvents", () => this.syncMode === "ONEVENTS"),
+          this.toggle(
+            "Keep syncing in background",
+            "keepReplicationActiveInBackground",
+            () => !Platform.isMobile && this.syncMode !== "ONEVENTS",
+          ),
+          {
+            name: "Conflict resolution",
+            control: {
+              type: "dropdown",
+              key: "conflictResolution",
+              options: {
+                "auto-merge": "Auto-merge Markdown, ask for others",
+                newer: "Keep newer file automatically",
+                ask: "Always ask before merging",
+              },
             },
-        });
-        if (result.result === "scheduled") {
-            this.closeSetting();
-            return;
-        }
-        if (result.result === "failed") {
-            return;
-        }
-        if (this.isDirty("pathNormalizationVersion")) {
-            return;
-        }
+          },
+        ],
+      },
+      { type: "group", heading: "What to sync", items: [this.vaultPluginPage(), this.ignoredFilesPage()] },
+      {
+        type: "group",
+        heading: "Safety and maintenance",
+        items: [
+          this.toggle("Show sync status in status bar", "showStatusOnStatusbar"),
+          this.toggle("Show sync status in editor", "showStatusOnEditor"),
+          this.toggle("Deletion protection (SyncGuard)", "syncGuardEnabled"),
+          this.number(
+            "Minimum files for deletion protection",
+            "syncGuardMinimumFiles",
+            1,
+            undefined,
+            () => getSyncGuardSettings(this.services.setting).syncGuardEnabled,
+          ),
+          this.maintenancePage(),
+        ],
+      },
+    ];
+  }
 
-        const applyWithoutInitialisation = $msg(
-            "Ui.SetupWizard.ApplySettingsInitialisation.ApplyWithoutInitialisation"
-        );
-        const fallback = await this.core.confirm.confirmWithMessage(
-            $msg("Ui.SetupWizard.ApplySettingsInitialisation.BypassTitle"),
-            $msg("Ui.SetupWizard.ApplySettingsInitialisation.BypassGuidance"),
-            [applyWithoutInitialisation, keepEditing],
-            keepEditing
-        );
-        if (fallback === applyWithoutInitialisation) {
-            if (!this.editingSettings.encrypt) {
-                this.editingSettings.passphrase = "";
-            }
-            await this.saveAllDirtySettings();
-        }
-    }
+  async testConnection(): Promise<void> {
+    const probe = await this.services.replicator.createRemoteResource(REMOTE_RESOURCE_KINDS.CONNECTION, {
+      ...this.settings,
+      remoteType: REMOTE_COUCHDB,
+    });
+    if (!probe) throw new Error("CouchDB connection testing is unavailable.");
+    await withOwnedRemoteResource(probe, async (owned) => {
+      await owned.check({ createIfMissing: false, showResult: true });
+    });
+  }
 
-    private async applyReconstructionRequiredSettings(): Promise<void> {
-        const key = "pathNormalizationVersion";
-        if (!this.isDirty(key)) return;
-
-        const previousValue = this.core.settings.pathNormalizationVersion;
-        this.copySettingValue(this.core.settings, this.editingSettings, key);
-        try {
-            await this.services.setting.saveSettingData();
-        } catch (error) {
-            this.core.settings.pathNormalizationVersion = previousValue;
-            throw error;
-        }
-
-        this.copySettingValue(this.initialSettings, this.core.settings, key);
-        this.refreshSetting(key);
-    }
-
-    // The imperative renderer remains required by the declared Obsidian 1.7.2 minimum version.
-    override display(): void {
-        this.displayImperative();
-    }
-
-    private displayImperative(): void {
-        const changeDisplay = this.changeDisplay.bind(this);
-        // Make sure the page-owned component is loaded for markdown rendering in panes.
-        this.beginRenderScope(() => this.displayImperative());
-        const { containerEl } = this;
-        this.screenElements = {};
-        if (this._editingSettings == undefined || this.initialSettings == undefined) {
-            this.reloadAllSettings();
-        }
-        if (this.editingSettings === undefined || this.initialSettings == undefined) {
-            return;
-        }
-        this.isShown = true;
-
-        containerEl.empty();
-
-        containerEl.addClass("sls-setting");
-
-        setStyle(containerEl, "menu-setting-poweruser", () => this.isConfiguredAs("usePowerUserMode", true));
-        setStyle(containerEl, "menu-setting-advanced", () => this.isConfiguredAs("useAdvancedMode", true));
-        setStyle(containerEl, "menu-setting-edgecase", () => this.isConfiguredAs("useEdgeCaseMode", true));
-
-        // const addScreenElement = (key: string, element: HTMLElement) => addScreenElement.bind(this)(key, element);
-        const menuWrapper = this.createEl(containerEl, "div", { cls: "sls-setting-menu-wrapper" });
-
-        if (this.menuEl) {
-            this.menuEl.remove();
-        }
-        this.menuEl = menuWrapper.createDiv("");
-        this.menuEl.addClass("sls-setting-menu");
-        const menuTabs = this.menuEl.querySelectorAll(".sls-setting-label");
-
-        this.renderRebuildRequiredAction(menuWrapper);
-
-        // let paneNo = 0;
-        const addPane = (parentEl: HTMLElement, title: string, icon: string, order: number, level?: ConfigLevel) => {
-            const owner = this.lifetimeComponent;
-            const el = this.createEl(parentEl, "div", { text: "" });
-
-            setLevelClass(el, level);
-            new Setting(el).setName(title).setHeading().setClass("sls-setting-pane-title");
-            if (this.menuEl) {
-                this.menuEl.createEl("label", { cls: `sls-setting-label c-${order}` }, (el) => {
-                    setLevelClass(el, level);
-                    const inputEl = el.createEl("input", {
-                        type: "radio",
-                        name: "disp",
-                        value: `${order}`,
-                        cls: "sls-setting-tab",
-                    } as DomElementInfo);
-                    el.createDiv({
-                        cls: "sls-setting-menu-btn",
-                        text: icon,
-                        title: title,
-                    });
-                    inputEl.addEventListener("change", (evt) => this.selectPane(evt));
-                    inputEl.addEventListener("click", (evt) => this.selectPane(evt));
-                });
-            }
-            this.addScreenElement(`${order}`, el);
-            return this.resolveWithinRenderScope(el, owner);
-        };
-        // const panelNoMap = {} as { [key: string]: number };
-        const addPanel = this.addPanel.bind(this);
-
-        menuTabs.forEach((element) => {
-            const e = element.querySelector(".sls-setting-tab");
-            if (!e) return;
-            e.addEventListener("change", (event) => {
-                menuTabs.forEach((element) => element.removeClass("selected"));
-                this.changeDisplay((event.currentTarget as HTMLInputElement).value);
-                element.addClass("selected");
-            });
-        });
-
-        // Panes
-
-        const bindPane = (
-            paneFunc: (this: ObsidianLiveSyncSettingTab, paneEl: HTMLElement, funcs: PageFunctions) => void
-        ): ((paneEl: HTMLElement) => void) => {
-            const callback = (paneEl: HTMLElement) => {
-                paneFunc.call(this, paneEl, {
-                    addPane,
-                    addPanel,
-                });
-            };
-            return callback;
-        };
-
-        // Add panes
-
-        for (const entry of createSettingsPageCatalogue()) {
-            void addPane(containerEl, entry.name(), entry.icon, entry.order, entry.level).then(bindPane(entry.legacy));
-        }
-
-        void yieldNextAnimationFrame().then(() => {
-            if (this.selectedScreen == "") {
-                if (this.isLiveSyncConfigured()) {
-                    changeDisplay("20");
-                } else {
-                    changeDisplay("110");
-                }
-            } else {
-                changeDisplay(this.selectedScreen);
-            }
-            this.requestUpdate();
-        });
-    }
+  closeSetting(): void {
+    closeObsidianSettings(this.app);
+  }
 }

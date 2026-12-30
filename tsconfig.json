@@ -1,33 +1,28 @@
 {
-    "extends": "@tsconfig/svelte/tsconfig.json",
-    "inlineSourceMap": true,
-    "compilerOptions": {
-        "module": "ESNext",
-        "target": "ES2018",
-        "allowJs": true,
-        "noImplicitAny": true,
-        "moduleResolution": "bundler",
-        "types": ["svelte", "node", "bun"],
-        // "importsNotUsedAsValues": "error",
-        "importHelpers": false,
-        "alwaysStrict": true,
-        "allowImportingTsExtensions": true,
-        "verbatimModuleSyntax": true,
-        "noImplicitOverride": true,
-        "noEmit": true,
-        "lib": ["es2018", "DOM", "ES5", "ES6", "ES7", "es2019.array", "ES2021.WeakRef", "ES2020.BigInt", "ESNext.Intl"],
-        "strictBindCallApply": true,
-        "strictFunctionTypes": true,
-        "paths": {
-            "@/*": ["./src/*"]
-        }
-    },
-    "include": ["**/*.ts", "test/**/*.test.ts", "**/*.unit.spec.ts", "**/*.svelte"],
-    "exclude": [
-        "node_modules",
-        "utils",
-        "src/**/*.test.ts",
-        "**/_test/**",
-        "test/styles/*.deno.ts"
-    ]
+  "inlineSourceMap": true,
+  "compilerOptions": {
+    "module": "ESNext",
+    "target": "ES2018",
+    "allowJs": true,
+    "noImplicitAny": true,
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": ["node", "bun"],
+    "importHelpers": false,
+    "alwaysStrict": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noImplicitOverride": true,
+    "noEmit": true,
+    "lib": ["es2018", "DOM", "ES5", "ES6", "ES7", "es2019.array", "ES2021.WeakRef", "ES2020.BigInt", "ESNext.Intl"],
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["**/*.ts", "test/**/*.test.ts", "**/*.unit.spec.ts"],
+  "exclude": ["node_modules", "utils", "src/**/*.test.ts", "**/_test/**", "test/styles/*.deno.ts"]
 }
