@@ -1,8 +1,6 @@
 import type { EncryptionSettings, ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
-import {
-  upsertRemoteConfigurationInPlace,
-  type RemoteConfiguration,
-} from "@vrtmrz/livesync-commonlib/remote-configurations";
+import { upsertRemoteConfigurationInPlace } from "@vrtmrz/livesync-commonlib/remote-configurations";
+import type { RemoteConfiguration } from "@vrtmrz/livesync-commonlib/remote-configurations";
 import { pickCouchDBSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { ConnectionStringParser } from "@vrtmrz/livesync-commonlib/compat/common/ConnectionString";
 

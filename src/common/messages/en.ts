@@ -1,27 +1,38 @@
 export const englishMessages = {
-  ", please select the option that best describes the current state of your Vault. The application will then check your files in the most appropriate way based on your selection.": ", please select the option that best describes the current state of your Vault. The application will then check your files in the most appropriate way based on your selection.",
+  ", please select the option that best describes the current state of your Vault. The application will then check your files in the most appropriate way based on your selection.":
+    ", please select the option that best describes the current state of your Vault. The application will then check your files in the most appropriate way based on your selection.",
   "(Active)": "(Active)",
   "(BETA) Always overwrite with a newer file": "(BETA) Always overwrite with a newer file",
   "(Beta) Use ignore files": "(Beta) Use ignore files",
   "(Days passed, 0 to disable automatic-deletion)": "(Days passed, 0 to disable automatic-deletion)",
   "(e.g., after editing many files whilst offline)": "(e.g., after editing many files whilst offline)",
-  "(e.g., immediately after restoring on another computer, or having recovered from a backup)": "(e.g., immediately after restoring on another computer, or having recovered from a backup)",
-  "(e.g., setting up for the first time on a new smartphone, starting from a clean slate)": "(e.g., setting up for the first time on a new smartphone, starting from a clean slate)",
-  "(ex. Read chunks online) If this option is enabled, LiveSync reads chunks online directly instead of replicating them locally. Increasing Custom chunk size is recommended.": "(ex. Read chunks online) If this option is enabled, LiveSync reads chunks online directly instead of replicating them locally. Increasing Custom chunk size is recommended.",
-  "(MB) If this is set, changes to local and remote files that are larger than this will be skipped. If the file becomes smaller again, a newer one will be used.": "(MB) If this is set, changes to local and remote files that are larger than this will be skipped. If the file becomes smaller again, a newer one will be used.",
+  "(e.g., immediately after restoring on another computer, or having recovered from a backup)":
+    "(e.g., immediately after restoring on another computer, or having recovered from a backup)",
+  "(e.g., setting up for the first time on a new smartphone, starting from a clean slate)":
+    "(e.g., setting up for the first time on a new smartphone, starting from a clean slate)",
+  "(ex. Read chunks online) If this option is enabled, LiveSync reads chunks online directly instead of replicating them locally. Increasing Custom chunk size is recommended.":
+    "(ex. Read chunks online) If this option is enabled, LiveSync reads chunks online directly instead of replicating them locally. Increasing Custom chunk size is recommended.",
+  "(MB) If this is set, changes to local and remote files that are larger than this will be skipped. If the file becomes smaller again, a newer one will be used.":
+    "(MB) If this is set, changes to local and remote files that are larger than this will be skipped. If the file becomes smaller again, a newer one will be used.",
   "(Mega chars)": "(Mega chars)",
   "(Missing)": "(Missing)",
-  "(Not recommended) If set, credentials will be stored in the file.": "(Not recommended) If set, credentials will be stored in the file.",
+  "(Not recommended) If set, credentials will be stored in the file.":
+    "(Not recommended) If set, credentials will be stored in the file.",
   "(Obsolete) Use an old adapter for compatibility": "(Obsolete) Use an old adapter for compatibility",
-  "(RegExp) Empty to sync all files. Set filter as a regular expression to limit synchronising files.": "(RegExp) Empty to sync all files. Set filter as a regular expression to limit synchronising files.",
-  "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.": "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.",
-  "(Select this if you already have another synchronising device.) This option adds this device to the same synchronisation.": "(Select this if you already have another synchronising device.) This option adds this device to the same synchronisation.",
-  "(Select this if you are configuring this device as the first synchronisation device.) This option is suitable if you are new to LiveSync and want to set it up from scratch.": "(Select this if you are configuring this device as the first synchronisation device.) This option is suitable if you are new to LiveSync and want to set it up from scratch.",
+  "(RegExp) Empty to sync all files. Set filter as a regular expression to limit synchronising files.":
+    "(RegExp) Empty to sync all files. Set filter as a regular expression to limit synchronising files.",
+  "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.":
+    "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.",
+  "(Select this if you already have another synchronising device.) This option adds this device to the same synchronisation.":
+    "(Select this if you already have another synchronising device.) This option adds this device to the same synchronisation.",
+  "(Select this if you are configuring this device as the first synchronisation device.) This option is suitable if you are new to LiveSync and want to set it up from scratch.":
+    "(Select this if you are configuring this device as the first synchronisation device.) This option is suitable if you are new to LiveSync and want to set it up from scratch.",
   "↑: Overwrite Remote": "↑: Overwrite Remote",
   "↓: Overwrite Local": "↓: Overwrite Local",
   "⇅: Use newer": "⇅: Use newer",
   "+1 week": "+1 week",
-  "> [!INFO]- The connected devices have been detected as follows:\n${devices}": "> [!INFO]- The connected devices have been detected as follows:\n${devices}",
+  "> [!INFO]- The connected devices have been detected as follows:\n${devices}":
+    "> [!INFO]- The connected devices have been detected as follows:\n${devices}",
   "⚠️ Important Notice": "⚠️ Important Notice",
   "⚠️ Please Confirm the Following": "⚠️ Please Confirm the Following",
   "✔ SELECT": "✔ SELECT",
@@ -34,41 +45,52 @@ export const englishMessages = {
   "🗑 Delete": "🗑 Delete",
   "🟢 Connected": "🟢 Connected",
   "${count} issue(s) detected!": "${count} issue(s) detected!",
-  "A Setup URI is a single string of text containing your server address and authentication details. Using a URI, if one was generated by your server installation script, provides a simple and secure configuration.": "A Setup URI is a single string of text containing your server address and authentication details. Using a URI, if one was generated by your server installation script, provides a simple and secure configuration.",
-  "Accept": "Accept",
+  "A Setup URI is a single string of text containing your server address and authentication details. Using a URI, if one was generated by your server installation script, provides a simple and secure configuration.":
+    "A Setup URI is a single string of text containing your server address and authentication details. Using a URI, if one was generated by your server installation script, provides a simple and secure configuration.",
+  Accept: "Accept",
   "Accept in session": "Accept in session",
-  "ACCEPTED": "ACCEPTED",
+  ACCEPTED: "ACCEPTED",
   "ACCEPTED (in session)": "ACCEPTED (in session)",
   "Access Key": "Access Key",
   "Access Key ID": "Access Key ID",
-  "Action": "Action",
-  "Activate": "Activate",
+  Action: "Action",
+  Activate: "Activate",
   "Active Remote Configuration": "Active Remote Configuration",
   "Active Remote Type": "Active Remote Type",
   "Add default patterns": "Add default patterns",
   "Add new connection": "Add new connection",
   "Add trailing slash and continue": "Add trailing slash and continue",
-  "AddOn Module (ConfigSync) has not been loaded. This is very unexpected situation. Please report this issue.": "AddOn Module (ConfigSync) has not been loaded. This is very unexpected situation. Please report this issue.",
-  "AddOn Module (HiddenFileSync) has not been loaded. This is very unexpected situation. Please report this issue.": "AddOn Module (HiddenFileSync) has not been loaded. This is very unexpected situation. Please report this issue.",
-  "Advanced": "Advanced",
+  "AddOn Module (ConfigSync) has not been loaded. This is very unexpected situation. Please report this issue.":
+    "AddOn Module (ConfigSync) has not been loaded. This is very unexpected situation. Please report this issue.",
+  "AddOn Module (HiddenFileSync) has not been loaded. This is very unexpected situation. Please report this issue.":
+    "AddOn Module (HiddenFileSync) has not been loaded. This is very unexpected situation. Please report this issue.",
+  Advanced: "Advanced",
   "Advanced Settings": "Advanced Settings",
-  "After restarting, the data on this device will be uploaded to the server as the 'master copy'. Please be aware that any unintended data currently on the server will be completely overwritten.": "After restarting, the data on this device will be uploaded to the server as the 'master copy'. Please be aware that any unintended data currently on the server will be completely overwritten.",
-  "After restarting, the database on this device will be rebuilt using data from the server. If there are any unsynchronised files in this vault, conflicts may occur with the server data.": "After restarting, the database on this device will be rebuilt using data from the server. If there are any unsynchronised files in this vault, conflicts may occur with the server data.",
-  "After that, synchronise to a brand new vault on each other device with the new remote one by one.": "After that, synchronise to a brand new vault on each other device with the new remote one by one.",
+  "After restarting, the data on this device will be uploaded to the server as the 'master copy'. Please be aware that any unintended data currently on the server will be completely overwritten.":
+    "After restarting, the data on this device will be uploaded to the server as the 'master copy'. Please be aware that any unintended data currently on the server will be completely overwritten.",
+  "After restarting, the database on this device will be rebuilt using data from the server. If there are any unsynchronised files in this vault, conflicts may occur with the server data.":
+    "After restarting, the database on this device will be rebuilt using data from the server. If there are any unsynchronised files in this vault, conflicts may occur with the server data.",
+  "After that, synchronise to a brand new vault on each other device with the new remote one by one.":
+    "After that, synchronise to a brand new vault on each other device with the new remote one by one.",
   "All checks passed successfully!": "All checks passed successfully!",
-  "All devices have the same progress value (${progress}). Your devices seem to be synchronised. And be able to proceed with Garbage Collection.": "All devices have the same progress value (${progress}). Your devices seem to be synchronised. And be able to proceed with Garbage Collection.",
+  "All devices have the same progress value (${progress}). Your devices seem to be synchronised. And be able to proceed with Garbage Collection.":
+    "All devices have the same progress value (${progress}). Your devices seem to be synchronised. And be able to proceed with Garbage Collection.",
   "All the same or non-existent": "All the same or non-existent",
   "Allow in session": "Allow in session",
   "Allow permanently": "Allow permanently",
   "Allow sleep during synchronisation": "Allow sleep during synchronisation",
   "Allow sleep during synchronisation on the desktop": "Allow sleep during synchronisation on the desktop",
-  "Allow the operating system to sleep while finite synchronisation operations are in progress.": "Allow the operating system to sleep while finite synchronisation operations are in progress.",
-  "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.": "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.",
+  "Allow the operating system to sleep while finite synchronisation operations are in progress.":
+    "Allow the operating system to sleep while finite synchronisation operations are in progress.",
+  "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.":
+    "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.",
   "Always prompt merge conflicts": "Always prompt merge conflicts",
-  "Analyse": "Analyse",
+  Analyse: "Analyse",
   "Analyse database usage": "Analyse database usage",
-  "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.": "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.",
-  "Another Journal operation is already in progress. Try again when it finishes.": "Another Journal operation is already in progress. Try again when it finishes.",
+  "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.":
+    "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.",
+  "Another Journal operation is already in progress. Try again when it finishes.":
+    "Another Journal operation is already in progress. Try again when it finishes.",
   "Application ID": "Application ID",
   "Apply All Selected": "Apply All Selected",
   "Apply Latest Change if Conflicting": "Apply Latest Change if Conflicting",
@@ -78,50 +100,58 @@ export const englishMessages = {
   "Auto Connect": "Auto Connect",
   "Auto Start P2P Connection": "Auto Start P2P Connection",
   "Auto-accept compatible tweak mismatches": "Auto-accept compatible tweak mismatches",
-  "Automatic": "Automatic",
-  "Automatically accepts mismatches that are compatible but potentially lossy by comparing tweak modification times.": "Automatically accepts mismatches that are compatible but potentially lossy by comparing tweak modification times.",
+  Automatic: "Automatic",
+  "Automatically accepts mismatches that are compatible but potentially lossy by comparing tweak modification times.":
+    "Automatically accepts mismatches that are compatible but potentially lossy by comparing tweak modification times.",
   "Automatically broadcast changes to connected peers": "Automatically broadcast changes to connected peers",
   "Automatically start P2P connection on launch": "Automatically start P2P connection on launch",
   "Automatically Sync all files when opening Obsidian.": "Automatically Sync all files when opening Obsidian.",
   "Available Peers": "Available Peers",
-  "Back": "Back",
+  Back: "Back",
   "Back to non-configured": "Back to non-configured",
   "Batch database update": "Batch database update",
   "Batch limit": "Batch limit",
   "Batch size": "Batch size",
   "Batch size of on-demand fetching": "Batch size of on-demand fetching",
-  "Before v0.17.16, we used an old adapter for the local database. Now the new adapter is preferred. However, it needs local database rebuilding. Please disable this toggle when you have enough time. If leave it enabled, also while fetching from the remote database, you will be asked to disable this.": "Before v0.17.16, we used an old adapter for the local database. Now the new adapter is preferred. However, it needs local database rebuilding. Please disable this toggle when you have enough time. If leave it enabled, also while fetching from the remote database, you will be asked to disable this.",
+  "Before v0.17.16, we used an old adapter for the local database. Now the new adapter is preferred. However, it needs local database rebuilding. Please disable this toggle when you have enough time. If leave it enabled, also while fetching from the remote database, you will be asked to disable this.":
+    "Before v0.17.16, we used an old adapter for the local database. Now the new adapter is preferred. However, it needs local database rebuilding. Please disable this toggle when you have enough time. If leave it enabled, also while fetching from the remote database, you will be asked to disable this.",
   "Broadcasting?": "Broadcasting?",
   "Bucket Name": "Bucket Name",
-  "by resetting the remote, you will be informed on other devices.": "by resetting the remote, you will be informed on other devices.",
-  "Cancel": "Cancel",
+  "by resetting the remote, you will be informed on other devices.":
+    "by resetting the remote, you will be informed on other devices.",
+  Cancel: "Cancel",
   "Cancel all and reboot": "Cancel all and reboot",
   "Cancel Garbage Collection": "Cancel Garbage Collection",
-  "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.": "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.",
-  "Changing this setting requires migrating existing data (a bit time may be taken) and restarting Obsidian. Please make sure to back up your data before proceeding.": "Changing this setting requires migrating existing data (a bit time may be taken) and restarting Obsidian. Please make sure to back up your data before proceeding.",
-  "Check": "Check",
+  "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.":
+    "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.",
+  "Changing this setting requires migrating existing data (a bit time may be taken) and restarting Obsidian. Please make sure to back up your data before proceeding.":
+    "Changing this setting requires migrating existing data (a bit time may be taken) and restarting Obsidian. Please make sure to back up your data before proceeding.",
+  Check: "Check",
   "Check and convert non-path-obfuscated files": "Check and convert non-path-obfuscated files",
-  "Check for documents that have not been converted to path-obfuscated IDs and convert them if necessary.": "Check for documents that have not been converted to path-obfuscated IDs and convert them if necessary.",
+  "Check for documents that have not been converted to path-obfuscated IDs and convert them if necessary.":
+    "Check for documents that have not been converted to path-obfuscated IDs and convert them if necessary.",
   "Check Object Storage folder prefix": "Check Object Storage folder prefix",
   "Check server requirements": "Check server requirements",
   "Checking connection... Please wait.": "Checking connection... Please wait.",
-  "Chunk revisions are always derived from their content. This stored key is retained only for compatibility.": "Chunk revisions are always derived from their content. This stored key is retained only for compatibility.",
+  "Chunk revisions are always derived from their content. This stored key is retained only for compatibility.":
+    "Chunk revisions are always derived from their content. This stored key is retained only for compatibility.",
   "Chunk Splitter": "Chunk Splitter",
-  "Chunks": "Chunks",
-  "Close": "Close",
+  Chunks: "Chunks",
+  Close: "Close",
   "Close & Disconnect": "Close & Disconnect",
   "Close this dialog": "Close this dialog",
   "Closed:": "Closed:",
   "cmdConfigSync.showCustomizationSync": "Show Customization sync",
   "Comma separated `.gitignore, .dockerignore`": "Comma separated `.gitignore, .dockerignore`",
-  "Command": "Command",
-  "Communicating": "Communicating",
+  Command: "Command",
+  Communicating: "Communicating",
   "Compaction in progress on remote database...": "Compaction in progress on remote database...",
   "Compaction on remote database completed successfully.": "Compaction on remote database completed successfully.",
   "Compaction on remote database failed.": "Compaction on remote database failed.",
   "Compaction on remote database timed out.": "Compaction on remote database timed out.",
   "Compare file": "Compare file",
-  "Compare the content of files between on local database and storage. If not matched, you will be asked which one you want to keep.": "Compare the content of files between on local database and storage. If not matched, you will be asked which one you want to keep.",
+  "Compare the content of files between on local database and storage. If not matched, you will be asked which one you want to keep.":
+    "Compare the content of files between on local database and storage. If not matched, you will be asked which one you want to keep.",
   "Compare time and take newer": "Compare time and take newer",
   "Compatibility (Conflict Behaviour)": "Compatibility (Conflict Behaviour)",
   "Compatibility (Database structure)": "Compatibility (Database structure)",
@@ -130,16 +160,17 @@ export const englishMessages = {
   "Compatibility (Remote Database)": "Compatibility (Remote Database)",
   "Compatibility (Trouble addressed)": "Compatibility (Trouble addressed)",
   "Compute revisions for chunks": "Compute revisions for chunks",
-  "Configuration": "Configuration",
+  Configuration: "Configuration",
   "Configuration Encryption": "Configuration Encryption",
-  "Configure": "Configure",
+  Configure: "Configure",
   "Configure And Change Remote": "Configure And Change Remote",
   "Configure E2EE": "Configure E2EE",
   "Configure Remote": "Configure Remote",
-  "Configure the same server information as your other devices again, manually, very advanced users only.": "Configure the same server information as your other devices again, manually, very advanced users only.",
+  "Configure the same server information as your other devices again, manually, very advanced users only.":
+    "Configure the same server information as your other devices again, manually, very advanced users only.",
   "Conflict & Deletion Options": "Conflict & Deletion Options",
   "Conflict version": "Conflict version",
-  "Connect": "Connect",
+  Connect: "Connect",
   "Connect to existing database and continue": "Connect to existing database and continue",
   "Connected to Signaling Server (as Peer ID: ${peerId})": "Connected to Signaling Server (as Peer ID: ${peerId})",
   "Connected:": "Connected:",
@@ -151,21 +182,26 @@ export const englishMessages = {
   "Continue to CouchDB setup": "Continue to CouchDB setup",
   "Continue to Peer-to-Peer only setup": "Continue to Peer-to-Peer only setup",
   "Continue to S3/MinIO/R2 setup": "Continue to S3/MinIO/R2 setup",
-  "Copy": "Copy",
+  Copy: "Copy",
   "Copy Report to clipboard": "Copy Report to clipboard",
   "CouchDB Configuration": "CouchDB Configuration",
   "CouchDB Connection Tweak": "CouchDB Connection Tweak",
-  "CouchDB only. Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild both databases from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first. P2P and Object Storage do not support version 1.": "CouchDB only. Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild both databases from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first. P2P and Object Storage do not support version 1.",
-  "CouchDB validates the database name when you connect. The name must not be empty.": "CouchDB validates the database name when you connect. The name must not be empty.",
-  "Could not clear the local Journal history. Check the log and try again.": "Could not clear the local Journal history. Check the log and try again.",
+  "CouchDB only. Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild both databases from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first. P2P and Object Storage do not support version 1.":
+    "CouchDB only. Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild both databases from a complete authoritative Vault and Fetch on the other devices. Resolve colliding file names first. P2P and Object Storage do not support version 1.",
+  "CouchDB validates the database name when you connect. The name must not be empty.":
+    "CouchDB validates the database name when you connect. The name must not be empty.",
+  "Could not clear the local Journal history. Check the log and try again.":
+    "Could not clear the local Journal history. Check the log and try again.",
   "Create or connect to database and continue": "Create or connect to database and continue",
   "Create P2P remote": "Create P2P remote",
   "Cross-platform": "Cross-platform",
   "Current adapter: {adapter}": "Current adapter: {adapter}",
   "Current version": "Current version",
   "Custom Headers": "Custom Headers",
-  "Custom headers for requesting the bucket. e.g. `x-custom-header1: value1\n x-custom-header2: value2`": "Custom headers for requesting the bucket. e.g. `x-custom-header1: value1\n x-custom-header2: value2`",
-  "Custom headers for requesting the CouchDB. e.g. `x-custom-header1: value1\n x-custom-header2: value2`": "Custom headers for requesting the CouchDB. e.g. `x-custom-header1: value1\n x-custom-header2: value2`",
+  "Custom headers for requesting the bucket. e.g. `x-custom-header1: value1\n x-custom-header2: value2`":
+    "Custom headers for requesting the bucket. e.g. `x-custom-header1: value1\n x-custom-header2: value2`",
+  "Custom headers for requesting the CouchDB. e.g. `x-custom-header1: value1\n x-custom-header2: value2`":
+    "Custom headers for requesting the CouchDB. e.g. `x-custom-header1: value1\n x-custom-header2: value2`",
   "Customization Sync": "Customization Sync",
   "Customization Sync (Beta3)": "Customization Sync (Beta3)",
   "Data Compression": "Data Compression",
@@ -175,49 +211,54 @@ export const englishMessages = {
   "Database Adapter": "Database Adapter",
   "Database Name": "Database Name",
   "Database suffix": "Database suffix",
-  "Date": "Date",
-  "Default": "Default",
+  Date: "Date",
+  Default: "Default",
   "Delay conflict resolution of inactive files": "Delay conflict resolution of inactive files",
   "Delay merge conflict prompt for inactive files.": "Delay merge conflict prompt for inactive files.",
-  "Delete": "Delete",
+  Delete: "Delete",
   "Delete all customization sync data": "Delete all customization sync data",
   "Delete all data on the remote server.": "Delete all data on the remote server.",
   "Delete All of": "Delete All of",
-  "Delete local database to reset or uninstall Self-hosted LiveSync": "Delete local database to reset or uninstall Self-hosted LiveSync",
+  "Delete local database to reset or uninstall Self-hosted LiveSync":
+    "Delete local database to reset or uninstall Self-hosted LiveSync",
   "Delete local files if deleted on remote": "Delete local files if deleted on remote",
   "Delete local files if not on remote": "Delete local files if not on remote",
   "Delete old metadata of deleted files on start-up": "Delete old metadata of deleted files on start-up",
   "Delete Remote Configuration": "Delete Remote Configuration",
   "Delete remote configuration '{name}'?": "Delete remote configuration '{name}'?",
   "Delete remote configuration '${name}'?": "Delete remote configuration '${name}'?",
-  "DENIED": "DENIED",
+  DENIED: "DENIED",
   "DENIED (in session)": "DENIED (in session)",
-  "Deny": "Deny",
+  Deny: "Deny",
   "Deny in session": "Deny in session",
   "Deny permanently": "Deny permanently",
   "Deselect all": "Deselect all",
-  "desktop": "desktop",
+  desktop: "desktop",
   "Desktop only; uses more battery and network.": "Desktop only; uses more battery and network.",
-  "Desktop only. Allow sleep on this device even when the general option is disabled.": "Desktop only. Allow sleep on this device even when the general option is disabled.",
+  "Desktop only. Allow sleep on this device even when the general option is disabled.":
+    "Desktop only. Allow sleep on this device even when the general option is disabled.",
   "Detected Peers": "Detected Peers",
-  "Developer": "Developer",
-  "Device": "Device",
+  Developer: "Developer",
+  Device: "Device",
   "device name": "device name",
   "Device name": "Device name",
-  "Device name to identify the device. Please use shorter one for the stable peer detection, i.e., \"iphone-16\" or \"macbook-2021\".": "Device name to identify the device. Please use shorter one for the stable peer detection, i.e., \"iphone-16\" or \"macbook-2021\".",
+  'Device name to identify the device. Please use shorter one for the stable peer detection, i.e., "iphone-16" or "macbook-2021".':
+    'Device name to identify the device. Please use shorter one for the stable peer detection, i.e., "iphone-16" or "macbook-2021".',
   "Device Peer ID": "Device Peer ID",
   "Device Setup Method": "Device Setup Method",
   "Devices:": "Devices:",
   "Diagnostic RTCPeerConnection is enabled": "Diagnostic RTCPeerConnection is enabled",
-  "dialog.yourLanguageAvailable": "Self-hosted LiveSync had translations for your language, so the Display Language setting was enabled.\n\nNote: Not all messages are translated. We are waiting for your contributions!\nNote 2: If you create an Issue, **please revert to Default** and then take screenshots, messages and logs. This can be done in the setting dialogue.\nMay you find it easy to use!",
+  "dialog.yourLanguageAvailable":
+    "Self-hosted LiveSync had translations for your language, so the Display Language setting was enabled.\n\nNote: Not all messages are translated. We are waiting for your contributions!\nNote 2: If you create an Issue, **please revert to Default** and then take screenshots, messages and logs. This can be done in the setting dialogue.\nMay you find it easy to use!",
   "dialog.yourLanguageAvailable.btnRevertToDefault": "Keep Default",
   "dialog.yourLanguageAvailable.Title": " Translation is available!",
-  "Diff": "Diff",
-  "Different": "Different",
+  Diff: "Diff",
+  Different: "Different",
   "Disables all synchronization and restart.": "Disables all synchronization and restart.",
-  "Disables logging, only shows notifications. Please disable if you report an issue.": "Disables logging, only shows notifications. Please disable if you report an issue.",
-  "Disconnect": "Disconnect",
-  "Dismiss": "Dismiss",
+  "Disables logging, only shows notifications. Please disable if you report an issue.":
+    "Disables logging, only shows notifications. Please disable if you report an issue.",
+  Disconnect: "Disconnect",
+  Dismiss: "Dismiss",
   "Display Language": "Display Language",
   "Display name": "Display name",
   "Do not check configuration mismatch before replication": "Do not check configuration mismatch before replication",
@@ -230,8 +271,10 @@ export const englishMessages = {
   "Doctor.Button.No": "No",
   "Doctor.Button.Skip": "Leave it as is",
   "Doctor.Button.Yes": "Yes",
-  "Doctor.Dialogue.Main": "Hi! Config Doctor has been activated because of ${activateReason}!\nAnd, unfortunately some configurations were detected as potential problems.\nPlease be assured. Let's solve them one by one.\n\nTo let you know ahead of time, we will ask you about the following items.\n\n${issues}\n\nShall we get started?",
-  "Doctor.Dialogue.MainFix": "\n## ${name}\n\n| Current | Ideal |\n|:---:|:---:|\n| ${current} | ${ideal} |\n\n**Recommendation Level:** ${level}\n\n### Why this has been detected?\n\n${reason}\n\n${note}\n\nFix this to the ideal value?",
+  "Doctor.Dialogue.Main":
+    "Hi! Config Doctor has been activated because of ${activateReason}!\nAnd, unfortunately some configurations were detected as potential problems.\nPlease be assured. Let's solve them one by one.\n\nTo let you know ahead of time, we will ask you about the following items.\n\n${issues}\n\nShall we get started?",
+  "Doctor.Dialogue.MainFix":
+    "\n## ${name}\n\n| Current | Ideal |\n|:---:|:---:|\n| ${current} | ${ideal} |\n\n**Recommendation Level:** ${level}\n\n### Why this has been detected?\n\n${reason}\n\n${note}\n\nFix this to the ideal value?",
   "Doctor.Dialogue.Title": "Self-hosted LiveSync Config Doctor",
   "Doctor.Dialogue.TitleAlmostDone": "Almost done!",
   "Doctor.Dialogue.TitleFix": "Fix issue ${current}/${total}",
@@ -243,15 +286,17 @@ export const englishMessages = {
   "Doctor.Message.RebuildLocalRequired": "Attention! A local database rebuild is required to apply this!",
   "Doctor.Message.RebuildRequired": "Attention! A rebuild is required to apply this!",
   "Doctor.Message.SomeSkipped": "We left some issues as is. Shall I ask you again on next startup?",
-  "Doctor.RULES.E2EE_V02500.REASON": "The End-to-End Encryption has got now more robust and faster. Also because, the previous E2EE was found to be compromised in a re-conducted code review. It should be applied as soon as possible. Really apologises for your inconvenience. And, this setting is not forward compatible. All synchronised devices must be updated to v0.25.0 or higher. Rebuilds are not required and will be converted from the new transfer to the new format, However, it is recommended to rebuild whenever possible.",
+  "Doctor.RULES.E2EE_V02500.REASON":
+    "The End-to-End Encryption has got now more robust and faster. Also because, the previous E2EE was found to be compromised in a re-conducted code review. It should be applied as soon as possible. Really apologises for your inconvenience. And, this setting is not forward compatible. All synchronised devices must be updated to v0.25.0 or higher. Rebuilds are not required and will be converted from the new transfer to the new format, However, it is recommended to rebuild whenever possible.",
   "Document History": "Document History",
-  "Duplicate": "Duplicate",
+  Duplicate: "Duplicate",
   "Duplicate remote": "Duplicate remote",
   "E2EE Configuration": "E2EE Configuration",
   "Edge case addressing (Behaviour)": "Edge case addressing (Behaviour)",
   "Edge case addressing (Database)": "Edge case addressing (Database)",
   "Edge case addressing (Processing)": "Edge case addressing (Processing)",
-  "Effectively a directory. Should end with `/`. e.g., `vault-name/`.": "Effectively a directory. Should end with `/`. e.g., `vault-name/`.",
+  "Effectively a directory. Should end with `/`. e.g., `vault-name/`.":
+    "Effectively a directory. Should end with `/`. e.g., `vault-name/`.",
   "Emergency restart": "Emergency restart",
   "Enable advanced features": "Enable advanced features",
   "Enable advanced mode": "Enable advanced mode",
@@ -266,16 +311,22 @@ export const englishMessages = {
   "Enable power user mode": "Enable power user mode",
   "Enable poweruser features": "Enable poweruser features",
   "Enable this if your Object Storage doesn't support CORS": "Enable this if your Object Storage doesn't support CORS",
-  "Enable this option to automatically apply the most recent change to documents even when it conflicts": "Enable this option to automatically apply the most recent change to documents even when it conflicts",
-  "Enabled": "Enabled",
-  "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.": "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.",
-  "Encrypt contents on the remote database. If you use the plugin's synchronization feature, enabling this is recommended.": "Encrypt contents on the remote database. If you use the plugin's synchronization feature, enabling this is recommended.",
-  "Encrypt file properties (paths, times, sizes, and Chunk references) used by Hidden File Sync and Customisation Sync. This affects future writes; manually rebuild the remote database to protect existing properties. Requires E2EE V2, Property Encryption, and compatible clients on every device.": "Encrypt file properties (paths, times, sizes, and Chunk references) used by Hidden File Sync and Customisation Sync. This affects future writes; manually rebuild the remote database to protect existing properties. Requires E2EE V2, Property Encryption, and compatible clients on every device.",
+  "Enable this option to automatically apply the most recent change to documents even when it conflicts":
+    "Enable this option to automatically apply the most recent change to documents even when it conflicts",
+  Enabled: "Enabled",
+  "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.":
+    "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.",
+  "Encrypt contents on the remote database. If you use the plugin's synchronization feature, enabling this is recommended.":
+    "Encrypt contents on the remote database. If you use the plugin's synchronization feature, enabling this is recommended.",
+  "Encrypt file properties (paths, times, sizes, and Chunk references) used by Hidden File Sync and Customisation Sync. This affects future writes; manually rebuild the remote database to protect existing properties. Requires E2EE V2, Property Encryption, and compatible clients on every device.":
+    "Encrypt file properties (paths, times, sizes, and Chunk references) used by Hidden File Sync and Customisation Sync. This affects future writes; manually rebuild the remote database to protect existing properties. Requires E2EE V2, Property Encryption, and compatible clients on every device.",
   "Encrypt internal file Properties": "Encrypt internal file Properties",
   "Encrypting sensitive configuration items": "Encrypting sensitive configuration items",
   "Encryption Algorithm": "Encryption Algorithm",
-  "Encryption passphrase. If changed, you should overwrite the server's database with the new (encrypted) files.": "Encryption passphrase. If changed, you should overwrite the server's database with the new (encrypted) files.",
-  "Encryption phassphrase. If changed, you should overwrite the server's database with the new (encrypted) files.": "Encryption phassphrase. If changed, you should overwrite the server's database with the new (encrypted) files.",
+  "Encryption passphrase. If changed, you should overwrite the server's database with the new (encrypted) files.":
+    "Encryption passphrase. If changed, you should overwrite the server's database with the new (encrypted) files.",
+  "Encryption phassphrase. If changed, you should overwrite the server's database with the new (encrypted) files.":
+    "Encryption phassphrase. If changed, you should overwrite the server's database with the new (encrypted) files.",
   "End-to-End Encryption": "End-to-End Encryption",
   "End-to-End Encryption Algorithm": "End-to-End Encryption Algorithm",
   "Endpoint URL": "Endpoint URL",
@@ -301,133 +352,191 @@ export const englishMessages = {
   "Error during connection test: ${reason}": "Error during connection test: ${reason}",
   "Error during testAndFixSettings: ${reason}": "Error during testAndFixSettings: ${reason}",
   "Experimental Settings": "Experimental Settings",
-  "Export": "Export",
+  Export: "Export",
   "Failed to connect to remote for compaction.": "Failed to connect to remote for compaction.",
   "Failed to connect to remote for compaction. ${reason}": "Failed to connect to remote for compaction. ${reason}",
   "Failed to connect to the server: ${reason}": "Failed to connect to the server: ${reason}",
-  "Failed to connect to the server. Please check your settings.": "Failed to connect to the server. Please check your settings.",
+  "Failed to connect to the server. Please check your settings.":
+    "Failed to connect to the server. Please check your settings.",
   "Failed to connect to the signalling relay: ${reason}": "Failed to connect to the signalling relay: ${reason}",
   "Failed to create replicator instance.": "Failed to create replicator instance.",
   "Failed to parse Setup-URI.": "Failed to parse Setup-URI.",
-  "Failed to start one-shot replication before Garbage Collection. Garbage Collection Cancelled.": "Failed to start one-shot replication before Garbage Collection. Garbage Collection Cancelled.",
+  "Failed to start one-shot replication before Garbage Collection. Garbage Collection Cancelled.":
+    "Failed to start one-shot replication before Garbage Collection. Garbage Collection Cancelled.",
   "Failed to start replication after Garbage Collection.": "Failed to start replication after Garbage Collection.",
   "Failed:": "Failed:",
-  "Fetch": "Fetch",
+  Fetch: "Fetch",
   "Fetch chunks on demand": "Fetch chunks on demand",
   "Fetch database with previous behaviour": "Fetch database with previous behaviour",
   "Fetch remote settings": "Fetch remote settings",
-  "FETCHING": "FETCHING",
+  FETCHING: "FETCHING",
   "Fetching status...": "Fetching status...",
   "File integrity": "File integrity",
   "File prefix on the bucket": "File prefix on the bucket",
   "File to resolve conflict": "File to resolve conflict",
   "File to view History": "File to view History",
-  "Filename": "Filename",
-  "Files with modification times greater than this value (in seconds since the Unix epoch) will not have their events reflected. Set to 0 to disable this limit.": "Files with modification times greater than this value (in seconds since the Unix epoch) will not have their events reflected. Set to 0 to disable this limit.",
-  "Final Confirmation: Overwrite Server Data with This Device's Files": "Final Confirmation: Overwrite Server Data with This Device's Files",
+  Filename: "Filename",
+  "Files with modification times greater than this value (in seconds since the Unix epoch) will not have their events reflected. Set to 0 to disable this limit.":
+    "Files with modification times greater than this value (in seconds since the Unix epoch) will not have their events reflected. Set to 0 to disable this limit.",
+  "Final Confirmation: Overwrite Server Data with This Device's Files":
+    "Final Confirmation: Overwrite Server Data with This Device's Files",
   "Finalise the process and resume normal operation": "Finalise the process and resume normal operation",
-  "First, please select the option that best describes your current situation.": "First, please select the option that best describes your current situation.",
-  "Fix": "Fix",
+  "First, please select the option that best describes your current situation.":
+    "First, please select the option that best describes your current situation.",
+  Fix: "Fix",
   "Flag and restart": "Flag and restart",
   "Flagged Selective": "Flagged Selective",
   "Folder Prefix": "Folder Prefix",
-  "For HS256/HS512 algorithms, provide the shared secret key. For ES256/ES512 algorithms, provide the pkcs8 PEM-formatted private key.": "For HS256/HS512 algorithms, provide the shared secret key. For ES256/ES512 algorithms, provide the pkcs8 PEM-formatted private key.",
+  "For HS256/HS512 algorithms, provide the shared secret key. For ES256/ES512 algorithms, provide the pkcs8 PEM-formatted private key.":
+    "For HS256/HS512 algorithms, provide the shared secret key. For ES256/ES512 algorithms, provide the pkcs8 PEM-formatted private key.",
   "Forces the file to be synced when opened.": "Forces the file to be synced when opened.",
   "Fresh Start Wipe": "Fresh Start Wipe",
-  "Furthermore, if conflicts are already present in the server data, they will be synchronised to this device as they are, and you will need to resolve them locally.": "Furthermore, if conflicts are already present in the server data, they will be synchronised to this device as they are, and you will need to resolve them locally.",
+  "Furthermore, if conflicts are already present in the server data, they will be synchronised to this device as they are, and you will need to resolve them locally.":
+    "Furthermore, if conflicts are already present in the server data, they will be synchronised to this device as they are, and you will need to resolve them locally.",
   "Garbage Collection cancelled by user.": "Garbage Collection cancelled by user.",
-  "Garbage Collection completed. Deleted chunks: ${deletedChunks} / ${totalChunks}. Time taken: ${seconds} seconds.": "Garbage Collection completed. Deleted chunks: ${deletedChunks} / ${totalChunks}. Time taken: ${seconds} seconds.",
+  "Garbage Collection completed. Deleted chunks: ${deletedChunks} / ${totalChunks}. Time taken: ${seconds} seconds.":
+    "Garbage Collection completed. Deleted chunks: ${deletedChunks} / ${totalChunks}. Time taken: ${seconds} seconds.",
   "Garbage Collection Confirmation": "Garbage Collection Confirmation",
   "Garbage Collection V3 (Beta)": "Garbage Collection V3 (Beta)",
-  "Garbage Collection: Found ${unusedChunks} unused chunks to delete.": "Garbage Collection: Found ${unusedChunks} unused chunks to delete.",
+  "Garbage Collection: Found ${unusedChunks} unused chunks to delete.":
+    "Garbage Collection: Found ${unusedChunks} unused chunks to delete.",
   "Garbage Collection: Scanned ${scanned} / ~${docCount}": "Garbage Collection: Scanned ${scanned} / ~${docCount}",
-  "Garbage Collection: Scanning completed. Total chunks: ${totalChunks}, Used chunks: ${usedChunks}": "Garbage Collection: Scanning completed. Total chunks: ${totalChunks}, Used chunks: ${usedChunks}",
+  "Garbage Collection: Scanning completed. Total chunks: ${totalChunks}, Used chunks: ${usedChunks}":
+    "Garbage Collection: Scanning completed. Total chunks: ${totalChunks}, Used chunks: ${usedChunks}",
   "Gathering information...": "Gathering information...",
   "Generate Random ID": "Generate Random ID",
   "Group ID": "Group ID",
   "Handle files as Case-Sensitive": "Handle files as Case-Sensitive",
   "Have you created a backup before proceeding?": "Have you created a backup before proceeding?",
-  "Hidden file synchronization have been temporarily disabled. Please enable them after the fetching, if you need them.": "Hidden file synchronization have been temporarily disabled. Please enable them after the fetching, if you need them.",
+  "Hidden file synchronization have been temporarily disabled. Please enable them after the fetching, if you need them.":
+    "Hidden file synchronization have been temporarily disabled. Please enable them after the fetching, if you need them.",
   "Hidden Files": "Hidden Files",
   "Hide completely": "Hide completely",
   "Hide not applicable items": "Hide not applicable items",
   "Hide password": "Hide password",
   "Higher (${local} > ${remote})": "Higher (${local} > ${remote})",
   "Highlight diff": "Highlight diff",
-  "History action failed. Reopen History to check the current revisions.": "History action failed. Reopen History to check the current revisions.",
+  "History action failed. Reopen History to check the current revisions.":
+    "History action failed. Reopen History to check the current revisions.",
   "History branch": "History branch",
   "History.CopyFailed": "Could not save the copy with this filename. Try another name.",
-  "History.CopyFailedWithClipboard": "Could not save the copy with this filename. Choose ‘Copy to clipboard’, then paste the text into a new note.",
+  "History.CopyFailedWithClipboard":
+    "Could not save the copy with this filename. Choose ‘Copy to clipboard’, then paste the text into a new note.",
   "History.FilenameWithoutExtension": "Filename (${EXTENSION} will be added)",
   "History.TargetIsFolder": "Cannot apply this revision because ${FILE} is a folder.",
-  "How should files that were deleted on other devices be handled?\n\n- **${NEWER_CLEANUP}**: Delete local files if they were deleted on remote.\n  This is useful if you want to keep your vault clean and consistent across devices, but please make sure you have a backup if there is already any important data in your vault.\n- **${NEWER_SYNC_ALL}**: Recreate remote files even if they were deleted on remote.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.": "How should files that were deleted on other devices be handled?\n\n- **${NEWER_CLEANUP}**: Delete local files if they were deleted on remote.\n  This is useful if you want to keep your vault clean and consistent across devices, but please make sure you have a backup if there is already any important data in your vault.\n- **${NEWER_SYNC_ALL}**: Recreate remote files even if they were deleted on remote.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.",
-  "How to display network errors when the sync server is unreachable.": "How to display network errors when the sync server is unreachable.",
+  "How should files that were deleted on other devices be handled?\n\n- **${NEWER_CLEANUP}**: Delete local files if they were deleted on remote.\n  This is useful if you want to keep your vault clean and consistent across devices, but please make sure you have a backup if there is already any important data in your vault.\n- **${NEWER_SYNC_ALL}**: Recreate remote files even if they were deleted on remote.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.":
+    "How should files that were deleted on other devices be handled?\n\n- **${NEWER_CLEANUP}**: Delete local files if they were deleted on remote.\n  This is useful if you want to keep your vault clean and consistent across devices, but please make sure you have a backup if there is already any important data in your vault.\n- **${NEWER_SYNC_ALL}**: Recreate remote files even if they were deleted on remote.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.",
+  "How to display network errors when the sync server is unreachable.":
+    "How to display network errors when the sync server is unreachable.",
   "How to handle extra existing local files?": "How to handle extra existing local files?",
-  "How would you like to configure the connection to your server?": "How would you like to configure the connection to your server?",
-  "However, This should not be enabled if you want to increase your secrecy more.": "However, This should not be enabled if you want to increase your secrecy more.",
-  "I am adding a device to an existing synchronisation setup": "I am adding a device to an existing synchronisation setup",
+  "How would you like to configure the connection to your server?":
+    "How would you like to configure the connection to your server?",
+  "However, This should not be enabled if you want to increase your secrecy more.":
+    "However, This should not be enabled if you want to increase your secrecy more.",
+  "I am adding a device to an existing synchronisation setup":
+    "I am adding a device to an existing synchronisation setup",
   "I am ready, unlock the database": "I am ready, unlock the database",
   "I am setting this up for the first time": "I am setting this up for the first time",
-  "I am setting up a new server for the first time / I want to reset my existing server.": "I am setting up a new server for the first time / I want to reset my existing server.",
+  "I am setting up a new server for the first time / I want to reset my existing server.":
+    "I am setting up a new server for the first time / I want to reset my existing server.",
   "I am unable to create a backup of my Vault.": "I am unable to create a backup of my Vault.",
   "I am unable to create a backup of my Vaults.": "I am unable to create a backup of my Vaults.",
   "I have created a backup of my Vault.": "I have created a backup of my Vault.",
   "I have made a backup, mark this device as resolved": "I have made a backup, mark this device as resolved",
   "I know my server details, let me enter them": "I know my server details, let me enter them",
-  "I understand that all changes made on other smartphones or computers possibly could be lost.": "I understand that all changes made on other smartphones or computers possibly could be lost.",
-  "I understand that other devices will no longer be able to synchronise, and will need to be reset the synchronisation information.": "I understand that other devices will no longer be able to synchronise, and will need to be reset the synchronisation information.",
-  "I understand that this action is irreversible once performed.": "I understand that this action is irreversible once performed.",
-  "I understand the risks and will proceed without a backup.": "I understand the risks and will proceed without a backup.",
+  "I understand that all changes made on other smartphones or computers possibly could be lost.":
+    "I understand that all changes made on other smartphones or computers possibly could be lost.",
+  "I understand that other devices will no longer be able to synchronise, and will need to be reset the synchronisation information.":
+    "I understand that other devices will no longer be able to synchronise, and will need to be reset the synchronisation information.",
+  "I understand that this action is irreversible once performed.":
+    "I understand that this action is irreversible once performed.",
+  "I understand the risks and will proceed without a backup.":
+    "I understand the risks and will proceed without a backup.",
   "I Understand, Overwrite Server": "I Understand, Overwrite Server",
-  "If \"Auto Start P2P Connection\" is enabled, the P2P connection will be started automatically when the plug-in launches.": "If \"Auto Start P2P Connection\" is enabled, the P2P connection will be started automatically when the plug-in launches.",
-  "If disabled(toggled), chunks will be split on the UI thread (Previous behaviour).": "When enabled, chunks are split on the UI thread (the previous behaviour).",
-  "If enabled per-filed efficient customization sync will be used. We need a small migration when enabling this. And all devices should be updated to v0.23.18. Once we enabled this, we lost a compatibility with old versions.": "If enabled per-filed efficient customization sync will be used. We need a small migration when enabling this. And all devices should be updated to v0.23.18. Once we enabled this, we lost a compatibility with old versions.",
-  "If enabled, changes will be automatically broadcasted to all connected peers. Notified peers will start fetching the changes.": "If enabled, changes will be automatically broadcasted to all connected peers. Notified peers will start fetching the changes.",
-  "If enabled, chunks will be split into no more than 100 items. However, dedupe is slightly weaker.": "If enabled, chunks will be split into no more than 100 items. However, dedupe is slightly weaker.",
-  "If enabled, efficient per-file customization sync will be used. A minor migration is required when enabling this feature, and all devices must be updated to v0.23.18. Enabling this feature will result in losing compatibility with older versions.": "If enabled, efficient per-file customization sync will be used. A minor migration is required when enabling this feature, and all devices must be updated to v0.23.18. Enabling this feature will result in losing compatibility with older versions.",
-  "If enabled, newly created chunks are temporarily kept within the document, and graduated to become independent chunks once stabilised.": "If enabled, newly created chunks are temporarily kept within the document, and graduated to become independent chunks once stabilised.",
-  "If enabled, the ⛔ icon will be shown inside the status instead of the file warnings banner. No details will be shown.": "If enabled, the ⛔ icon will be shown inside the status instead of the file warnings banner. No details will be shown.",
-  "If enabled, the file properties will be encrypted in the remote database. This is useful for protecting sensitive information in file paths, sizes, and IDs of its chunks. If you are using V1 E2EE, this only obfuscates the file path.": "If enabled, the file properties will be encrypted in the remote database. This is useful for protecting sensitive information in file paths, sizes, and IDs of its chunks. If you are using V1 E2EE, this only obfuscates the file path.",
-  "If enabled, the file under 1kb will be processed in the UI thread.": "If enabled, the file under 1kb will be processed in the UI thread.",
-  "If enabled, the forcePathStyle option will be used for bucket operations.": "If enabled, the forcePathStyle option will be used for bucket operations.",
-  "If enabled, the notification of hidden files change will be suppressed.": "If enabled, the notification of hidden files change will be suppressed.",
-  "If enabled, the P2P connection will be automatically started when the application launches.": "If enabled, the P2P connection will be automatically started when the application launches.",
-  "If enabled, the plugin will not attempt to connect to the remote database even if the chunk was not found locally.": "If enabled, the plugin will not attempt to connect to the remote database even if the chunk was not found locally.",
-  "If enabled, the request API will be used to avoid `inevitable` CORS problems. This is a workaround and may not work in all cases. PLEASE READ THE DOCUMENTATION BEFORE USING THIS OPTION. This is a less-secure option.": "If enabled, the request API will be used to avoid `inevitable` CORS problems. This is a workaround and may not work in all cases. PLEASE READ THE DOCUMENTATION BEFORE USING THIS OPTION. This is a less-secure option.",
-  "If this enabled, all chunks will be stored with the revision made from its content. (Previous behaviour)": "If this enabled, all chunks will be stored with the revision made from its content. (Previous behaviour)",
-  "If this enabled, All files are handled as case-Sensitive (Previous behaviour).": "If this enabled, All files are handled as case-Sensitive (Previous behaviour).",
-  "If this enabled, chunks will be split into semantically meaningful segments. Not all platforms support this feature.": "If this enabled, chunks will be split into semantically meaningful segments. Not all platforms support this feature.",
+  'If "Auto Start P2P Connection" is enabled, the P2P connection will be started automatically when the plug-in launches.':
+    'If "Auto Start P2P Connection" is enabled, the P2P connection will be started automatically when the plug-in launches.',
+  "If disabled(toggled), chunks will be split on the UI thread (Previous behaviour).":
+    "When enabled, chunks are split on the UI thread (the previous behaviour).",
+  "If enabled per-filed efficient customization sync will be used. We need a small migration when enabling this. And all devices should be updated to v0.23.18. Once we enabled this, we lost a compatibility with old versions.":
+    "If enabled per-filed efficient customization sync will be used. We need a small migration when enabling this. And all devices should be updated to v0.23.18. Once we enabled this, we lost a compatibility with old versions.",
+  "If enabled, changes will be automatically broadcasted to all connected peers. Notified peers will start fetching the changes.":
+    "If enabled, changes will be automatically broadcasted to all connected peers. Notified peers will start fetching the changes.",
+  "If enabled, chunks will be split into no more than 100 items. However, dedupe is slightly weaker.":
+    "If enabled, chunks will be split into no more than 100 items. However, dedupe is slightly weaker.",
+  "If enabled, efficient per-file customization sync will be used. A minor migration is required when enabling this feature, and all devices must be updated to v0.23.18. Enabling this feature will result in losing compatibility with older versions.":
+    "If enabled, efficient per-file customization sync will be used. A minor migration is required when enabling this feature, and all devices must be updated to v0.23.18. Enabling this feature will result in losing compatibility with older versions.",
+  "If enabled, newly created chunks are temporarily kept within the document, and graduated to become independent chunks once stabilised.":
+    "If enabled, newly created chunks are temporarily kept within the document, and graduated to become independent chunks once stabilised.",
+  "If enabled, the ⛔ icon will be shown inside the status instead of the file warnings banner. No details will be shown.":
+    "If enabled, the ⛔ icon will be shown inside the status instead of the file warnings banner. No details will be shown.",
+  "If enabled, the file properties will be encrypted in the remote database. This is useful for protecting sensitive information in file paths, sizes, and IDs of its chunks. If you are using V1 E2EE, this only obfuscates the file path.":
+    "If enabled, the file properties will be encrypted in the remote database. This is useful for protecting sensitive information in file paths, sizes, and IDs of its chunks. If you are using V1 E2EE, this only obfuscates the file path.",
+  "If enabled, the file under 1kb will be processed in the UI thread.":
+    "If enabled, the file under 1kb will be processed in the UI thread.",
+  "If enabled, the forcePathStyle option will be used for bucket operations.":
+    "If enabled, the forcePathStyle option will be used for bucket operations.",
+  "If enabled, the notification of hidden files change will be suppressed.":
+    "If enabled, the notification of hidden files change will be suppressed.",
+  "If enabled, the P2P connection will be automatically started when the application launches.":
+    "If enabled, the P2P connection will be automatically started when the application launches.",
+  "If enabled, the plugin will not attempt to connect to the remote database even if the chunk was not found locally.":
+    "If enabled, the plugin will not attempt to connect to the remote database even if the chunk was not found locally.",
+  "If enabled, the request API will be used to avoid `inevitable` CORS problems. This is a workaround and may not work in all cases. PLEASE READ THE DOCUMENTATION BEFORE USING THIS OPTION. This is a less-secure option.":
+    "If enabled, the request API will be used to avoid `inevitable` CORS problems. This is a workaround and may not work in all cases. PLEASE READ THE DOCUMENTATION BEFORE USING THIS OPTION. This is a less-secure option.",
+  "If this enabled, all chunks will be stored with the revision made from its content. (Previous behaviour)":
+    "If this enabled, all chunks will be stored with the revision made from its content. (Previous behaviour)",
+  "If this enabled, All files are handled as case-Sensitive (Previous behaviour).":
+    "If this enabled, All files are handled as case-Sensitive (Previous behaviour).",
+  "If this enabled, chunks will be split into semantically meaningful segments. Not all platforms support this feature.":
+    "If this enabled, chunks will be split into semantically meaningful segments. Not all platforms support this feature.",
   "If this enabled, JWT will be used for authentication.": "If this enabled, JWT will be used for authentication.",
-  "If this is set, changes to local files which are matched by the ignore files will be skipped. Remote changes are determined using local ignore files.": "If this is set, changes to local files which are matched by the ignore files will be skipped. Remote changes are determined using local ignore files.",
-  "If this option is enabled, PouchDB will hold the connection open for 60 seconds, and if no change arrives in that time, close and reopen the socket, instead of holding it open indefinitely. Useful when a proxy limits request duration but can increase resource usage.": "If this option is enabled, PouchDB will hold the connection open for 60 seconds, and if no change arrives in that time, close and reopen the socket, instead of holding it open indefinitely. Useful when a proxy limits request duration but can increase resource usage.",
-  "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the CouchDB server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.": "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the CouchDB server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.",
-  "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the S3 server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.": "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the S3 server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.",
-  "If you have unsynchronised changes in your Vault on this device, they will likely diverge from the server's versions after the reset. This may result in a large number of file conflicts.": "If you have unsynchronised changes in your Vault on this device, they will likely diverge from the server's versions after the reset. This may result in a large number of file conflicts.",
-  "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.": "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.",
-  "If you understand the risks and still wish to proceed, select so.": "If you understand the risks and still wish to proceed, select so.",
-  "If you want to store the data in a specific folder within the bucket, you can specify a folder prefix here. Otherwise, leave it blank to store data at the root of the bucket.": "If you want to store the data in a specific folder within the bucket, you can specify a folder prefix here. Otherwise, leave it blank to store data at the root of the bucket.",
-  "If you want to use `LiveSync`, you should broadcast changes. All `watching` peers which detects this will start the replication for fetching.": "If you want to use `LiveSync`, you should broadcast changes. All `watching` peers which detects this will start the replication for fetching.",
-  "Ignore": "Ignore",
+  "If this is set, changes to local files which are matched by the ignore files will be skipped. Remote changes are determined using local ignore files.":
+    "If this is set, changes to local files which are matched by the ignore files will be skipped. Remote changes are determined using local ignore files.",
+  "If this option is enabled, PouchDB will hold the connection open for 60 seconds, and if no change arrives in that time, close and reopen the socket, instead of holding it open indefinitely. Useful when a proxy limits request duration but can increase resource usage.":
+    "If this option is enabled, PouchDB will hold the connection open for 60 seconds, and if no change arrives in that time, close and reopen the socket, instead of holding it open indefinitely. Useful when a proxy limits request duration but can increase resource usage.",
+  "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the CouchDB server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.":
+    "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the CouchDB server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.",
+  "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the S3 server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.":
+    "If you cannot avoid CORS issues, you might want to try this option. It uses Obsidian's internal API to communicate with the S3 server. Not compliant with web standards, but works. Note that this might break in future Obsidian versions.",
+  "If you have unsynchronised changes in your Vault on this device, they will likely diverge from the server's versions after the reset. This may result in a large number of file conflicts.":
+    "If you have unsynchronised changes in your Vault on this device, they will likely diverge from the server's versions after the reset. This may result in a large number of file conflicts.",
+  "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.":
+    "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.",
+  "If you understand the risks and still wish to proceed, select so.":
+    "If you understand the risks and still wish to proceed, select so.",
+  "If you want to store the data in a specific folder within the bucket, you can specify a folder prefix here. Otherwise, leave it blank to store data at the root of the bucket.":
+    "If you want to store the data in a specific folder within the bucket, you can specify a folder prefix here. Otherwise, leave it blank to store data at the root of the bucket.",
+  "If you want to use `LiveSync`, you should broadcast changes. All `watching` peers which detects this will start the replication for fetching.":
+    "If you want to use `LiveSync`, you should broadcast changes. All `watching` peers which detects this will start the replication for fetching.",
+  Ignore: "Ignore",
   "Ignore and Proceed": "Ignore and Proceed",
   "Ignore files": "Ignore files",
   "Ignore patterns": "Ignore patterns",
   "Import connection": "Import connection",
-  "IMPORTANT": "IMPORTANT",
-  "In most cases, you should stick with the default algorithm (${algorithm}), This setting is only required if you have an existing Vault encrypted in a different format.": "In most cases, you should stick with the default algorithm (${algorithm}), This setting is only required if you have an existing Vault encrypted in a different format.",
-  "In this scenario, Self-hosted LiveSync will recreate metadata for every file and deliberately generate conflicts. Where the file content is identical, these conflicts will be resolved automatically.": "In this scenario, Self-hosted LiveSync will recreate metadata for every file and deliberately generate conflicts. Where the file content is identical, these conflicts will be resolved automatically.",
+  IMPORTANT: "IMPORTANT",
+  "In most cases, you should stick with the default algorithm (${algorithm}), This setting is only required if you have an existing Vault encrypted in a different format.":
+    "In most cases, you should stick with the default algorithm (${algorithm}), This setting is only required if you have an existing Vault encrypted in a different format.",
+  "In this scenario, Self-hosted LiveSync will recreate metadata for every file and deliberately generate conflicts. Where the file content is identical, these conflicts will be resolved automatically.":
+    "In this scenario, Self-hosted LiveSync will recreate metadata for every file and deliberately generate conflicts. Where the file content is identical, these conflicts will be resolved automatically.",
   "Incoming:": "Incoming:",
   "Incubate Chunks in Document": "Incubate Chunks in Document",
   "Initial Action": "Initial Action",
-  "Initialise all journal history, On the next sync, every item will be received and sent.": "Initialise all journal history, On the next sync, every item will be received and sent.",
-  "Initialise journal received history. On the next sync, every item except this device sent will be downloaded again.": "Initialise journal received history. On the next sync, every item except this device sent will be downloaded again.",
-  "Initialise journal sent history. On the next sync, every item except this device received will be sent again.": "Initialise journal sent history. On the next sync, every item except this device received will be sent again.",
-  "Internal timestamp for resolving compatible tweak mismatches.": "Internal timestamp for resolving compatible tweak mismatches.",
+  "Initialise all journal history, On the next sync, every item will be received and sent.":
+    "Initialise all journal history, On the next sync, every item will be received and sent.",
+  "Initialise journal received history. On the next sync, every item except this device sent will be downloaded again.":
+    "Initialise journal received history. On the next sync, every item except this device sent will be downloaded again.",
+  "Initialise journal sent history. On the next sync, every item except this device received will be sent again.":
+    "Initialise journal sent history. On the next sync, every item except this device received will be sent again.",
+  "Internal timestamp for resolving compatible tweak mismatches.":
+    "Internal timestamp for resolving compatible tweak mismatches.",
   "Interval (sec)": "Interval (sec)",
-  "INVERTED": "INVERTED",
+  INVERTED: "INVERTED",
   "Issue detection log:": "Issue detection log:",
-  "It is strongly advised to create a backup before proceeding. Continuing without a backup may lead to data loss.": "It is strongly advised to create a backup before proceeding. Continuing without a backup may lead to data loss.",
+  "It is strongly advised to create a backup before proceeding. Continuing without a backup may lead to data loss.":
+    "It is strongly advised to create a backup before proceeding. Continuing without a backup may lead to data loss.",
   "Just for a minute, please!": "Just for a minute, please!",
-  "JWT (JSON Web Token) authentication allows you to securely authenticate with the CouchDB server using tokens. Ensure that your CouchDB server is configured to accept JWTs and that the provided key and settings match the server's configuration. Incidentally, I have not verified it very thoroughly.": "JWT (JSON Web Token) authentication allows you to securely authenticate with the CouchDB server using tokens. Ensure that your CouchDB server is configured to accept JWTs and that the provided key and settings match the server's configuration. Incidentally, I have not verified it very thoroughly.",
+  "JWT (JSON Web Token) authentication allows you to securely authenticate with the CouchDB server using tokens. Ensure that your CouchDB server is configured to accept JWTs and that the provided key and settings match the server's configuration. Incidentally, I have not verified it very thoroughly.":
+    "JWT (JSON Web Token) authentication allows you to securely authenticate with the CouchDB server using tokens. Ensure that your CouchDB server is configured to accept JWTs and that the provided key and settings match the server's configuration. Incidentally, I have not verified it very thoroughly.",
   "JWT Algorithm": "JWT Algorithm",
   "JWT Expiration Duration (minutes)": "JWT Expiration Duration (minutes)",
   "JWT Key": "JWT Key",
@@ -447,7 +556,7 @@ export const englishMessages = {
   "Keep replication active in the background": "Keep replication active in the background",
   "Key ID": "Key ID",
   "Keypair or pre-shared key": "Keypair or pre-shared key",
-  "lang_def": "Default",
+  lang_def: "Default",
   "lang-de": "Deutsche",
   "lang-def": "Default",
   "lang-es": "Español",
@@ -459,22 +568,24 @@ export const englishMessages = {
   "lang-zh": "简体中文",
   "lang-zh-tw": "繁體中文",
   "Last tweak modified timestamp": "Last tweak modified timestamp",
-  "Later": "Later",
+  Later: "Later",
   "Legacy path identity": "Legacy path identity",
   "LegacyInline.Convert": "Convert old file format",
   "LegacyInline.Converted": "Converted ${FILE} to the current database format.",
   "LegacyInline.Failed": "Could not convert ${FILE}. Review the original revision in the Inspector.",
   "LegacyInline.InspectAgain": "To check the result, select ‘${ACTION}’ again.",
   "LegacyInline.ListFailed": "Could not list old-format files in the local database.",
-  "LegacyInline.Mismatch": "The stored ID of ${FILE} does not match its current path. Review its identity in the Inspector.",
+  "LegacyInline.Mismatch":
+    "The stored ID of ${FILE} does not match its current path. Review its identity in the Inspector.",
   "LegacyInline.None": "No old-format file revisions were found.",
   "LegacyInline.Pick": "Select an old-format file to convert",
   "LegacyInline.Requested": "Conversion requested",
   "LegacyInline.Skipped": "Synchronisation skipped ${FILE} because it uses the old inline file format.",
   "LegacyInline.Stale": "The selected revision of ${FILE} has already changed. Run the old file format search again.",
   "Limit: {datetime} ({timestamp})": "Limit: {datetime} ({timestamp})",
-  "live": "live",
-  "LiveSync could not handle multiple vaults which have same name without different prefix, This should be automatically configured.": "LiveSync could not handle multiple vaults which have same name without different prefix, This should be automatically configured.",
+  live: "live",
+  "LiveSync could not handle multiple vaults which have same name without different prefix, This should be automatically configured.":
+    "LiveSync could not handle multiple vaults which have same name without different prefix, This should be automatically configured.",
   "liveSyncReplicator.beforeLiveSync": "Before LiveSync, start OneShot once...",
   "liveSyncReplicator.cantReplicateLowerValue": "We can't replicate more lower value.",
   "liveSyncReplicator.checkingLastSyncPoint": "Looking for the point last synchronized point.",
@@ -486,9 +597,11 @@ export const englishMessages = {
   "liveSyncReplicator.liveSyncBegin": "LiveSync begin...",
   "liveSyncReplicator.lockRemoteDb": "Lock remote database to prevent data corruption",
   "liveSyncReplicator.markDeviceResolved": "Mark this device as 'resolved'.",
-  "liveSyncReplicator.mismatchedTweakDetected": "Some mismatches have been detected in the configuration between devices. Running a manual replication will attempt to resolve this issue.",
+  "liveSyncReplicator.mismatchedTweakDetected":
+    "Some mismatches have been detected in the configuration between devices. Running a manual replication will attempt to resolve this issue.",
   "liveSyncReplicator.oneShotSyncBegin": "OneShot Sync begin... (${syncMode})",
-  "liveSyncReplicator.remoteDbCorrupted": "Remote database is newer or corrupted, make sure to latest version of self-hosted-livesync installed",
+  "liveSyncReplicator.remoteDbCorrupted":
+    "Remote database is newer or corrupted, make sure to latest version of self-hosted-livesync installed",
   "liveSyncReplicator.remoteDbCreatedOrConnected": "Remote Database Created or Connected",
   "liveSyncReplicator.remoteDbDestroyed": "Remote Database Destroyed",
   "liveSyncReplicator.remoteDbDestroyError": "Something happened on Remote Database Destroy:",
@@ -503,20 +616,23 @@ export const englishMessages = {
   "liveSyncSettings.btnApply": "Apply",
   "Local Database Tweak": "Local Database Tweak",
   "Local only": "Local only",
-  "Lock": "Lock",
+  Lock: "Lock",
   "Lock Server": "Lock Server",
-  "Lock the remote server to prevent synchronization with other devices.": "Lock the remote server to prevent synchronization with other devices.",
+  "Lock the remote server to prevent synchronization with other devices.":
+    "Lock the remote server to prevent synchronization with other devices.",
   "logPane.autoScroll": "Auto scroll",
   "logPane.logWindowOpened": "Log window opened",
   "logPane.pause": "Pause",
   "logPane.title": "Self-hosted LiveSync Log",
   "logPane.wrap": "Wrap",
-  "Longest chunk line threshold value (Not Configurable from the UI Now).": "Longest chunk line threshold value (Not Configurable from the UI Now).",
+  "Longest chunk line threshold value (Not Configurable from the UI Now).":
+    "Longest chunk line threshold value (Not Configurable from the UI Now).",
   "Lower (${local} < ${remote})": "Lower (${local} < ${remote})",
   "Maintenance Commands": "Maintenance Commands",
   "Maintenance mode": "Maintenance mode",
   "Maximum delay for batch database updating": "Maximum delay for batch database updating",
-  "Maximum file modification time for reflected file events": "Maximum file modification time for reflected file events",
+  "Maximum file modification time for reflected file events":
+    "Maximum file modification time for reflected file events",
   "Maximum file size": "Maximum file size",
   "Maximum Incubating Chunk Size": "Maximum Incubating Chunk Size",
   "Maximum Incubating Chunks": "Maximum Incubating Chunks",
@@ -527,19 +643,23 @@ export const englishMessages = {
   "Memory cache": "Memory cache",
   "Memory cache size (by total characters)": "Memory cache size (by total characters)",
   "Memory cache size (by total items)": "Memory cache size (by total items)",
-  "Merge": "Merge",
+  Merge: "Merge",
   "Minimum Chunk Size (Not Configurable from the UI Now).": "Minimum Chunk Size (Not Configurable from the UI Now).",
   "Minimum delay for batch database updating": "Minimum delay for batch database updating",
   "Minimum interval for syncing": "Minimum interval for syncing",
-  "Mixed": "Mixed",
+  Mixed: "Mixed",
   "moduleCheckRemoteSize.logCheckingStorageSizes": "Checking storage sizes",
   "moduleCheckRemoteSize.logCurrentStorageSize": "Remote storage size: ${measuredSize}",
   "moduleCheckRemoteSize.logExceededWarning": "Remote storage size: ${measuredSize} exceeded ${notifySize}",
   "moduleCheckRemoteSize.logThresholdEnlarged": "Threshold has been enlarged to ${size}MB",
-  "moduleCheckRemoteSize.msgConfirmRebuild": "This may take a bit of a long time. Do you really want to rebuild everything now?",
-  "moduleCheckRemoteSize.msgDatabaseGrowing": "**Your database is getting larger!** But do not worry, we can address it now. The time before running out of space on the remote storage.\n\n| Measured size | Configured size |\n| --- | --- |\n| ${estimatedSize} | ${maxSize} |\n\n> [!MORE]-\n> If you have been using it for many years, there may be unreferenced chunks - that is, garbage - accumulating in the database. Therefore, we recommend rebuilding everything. It will probably become much smaller.\n>\n> If the volume of your vault is simply increasing, it is better to rebuild everything after organizing the files. Self-hosted LiveSync does not delete the actual data even if you delete it to speed up the process. It is roughly [documented](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/tech_info.md).\n>\n> If you don't mind the increase, you can increase the notification limit by 100MB. This is the case if you are running it on your own server. However, it is better to rebuild everything from time to time.\n>\n\n> [!WARNING]\n> If you perform rebuild everything, make sure all devices are synchronised. The plug-in will merge as much as possible, though.\n",
-  "moduleCheckRemoteSize.msgSetDBCapacity": "We can set a maximum database capacity warning, **to take action before running out of space on the remote storage**.\nDo you want to enable this?\n\n> [!MORE]-\n> - 0: Do not warn about storage size.\n>   This is recommended if you have enough space on the remote storage especially you have self-hosted. And you can check the storage size and rebuild manually.\n> - 800: Warn if the remote storage size exceeds 800MB.\n>   This is recommended if you are using fly.io with 1GB limit or IBM Cloudant.\n> - 2000: Warn if the remote storage size exceeds 2GB.\n\nIf we have reached the limit, we will be asked to enlarge the limit step by step.\n",
-  "moduleCheckRemoteSize.noticeExceeded": "Remote storage size is ${measuredSize}, above the configured ${notifySize} notification threshold. {HERE}",
+  "moduleCheckRemoteSize.msgConfirmRebuild":
+    "This may take a bit of a long time. Do you really want to rebuild everything now?",
+  "moduleCheckRemoteSize.msgDatabaseGrowing":
+    "**Your database is getting larger!** But do not worry, we can address it now. The time before running out of space on the remote storage.\n\n| Measured size | Configured size |\n| --- | --- |\n| ${estimatedSize} | ${maxSize} |\n\n> [!MORE]-\n> If you have been using it for many years, there may be unreferenced chunks - that is, garbage - accumulating in the database. Therefore, we recommend rebuilding everything. It will probably become much smaller.\n>\n> If the volume of your vault is simply increasing, it is better to rebuild everything after organizing the files. Self-hosted LiveSync does not delete the actual data even if you delete it to speed up the process. It is roughly [documented](https://github.com/vrtmrz/obsidian-livesync/blob/main/docs/tech_info.md).\n>\n> If you don't mind the increase, you can increase the notification limit by 100MB. This is the case if you are running it on your own server. However, it is better to rebuild everything from time to time.\n>\n\n> [!WARNING]\n> If you perform rebuild everything, make sure all devices are synchronised. The plug-in will merge as much as possible, though.\n",
+  "moduleCheckRemoteSize.msgSetDBCapacity":
+    "We can set a maximum database capacity warning, **to take action before running out of space on the remote storage**.\nDo you want to enable this?\n\n> [!MORE]-\n> - 0: Do not warn about storage size.\n>   This is recommended if you have enough space on the remote storage especially you have self-hosted. And you can check the storage size and rebuild manually.\n> - 800: Warn if the remote storage size exceeds 800MB.\n>   This is recommended if you are using fly.io with 1GB limit or IBM Cloudant.\n> - 2000: Warn if the remote storage size exceeds 2GB.\n\nIf we have reached the limit, we will be asked to enlarge the limit step by step.\n",
+  "moduleCheckRemoteSize.noticeExceeded":
+    "Remote storage size is ${measuredSize}, above the configured ${notifySize} notification threshold. {HERE}",
   "moduleCheckRemoteSize.noticeNotConfigured": "Remote storage size notifications are not configured. {HERE}",
   "moduleCheckRemoteSize.option2GB": "2GB (Standard)",
   "moduleCheckRemoteSize.option800MB": "800MB (Cloudant, fly.io)",
@@ -563,13 +683,16 @@ export const englishMessages = {
   "moduleLiveSyncMain.logSafetyScanCompleted": "Additional safety scan completed",
   "moduleLiveSyncMain.logSafetyScanFailed": "Additional safety scan has failed on a module",
   "moduleLiveSyncMain.logUnloadingPlugin": "Unloading plugin...",
-  "moduleLiveSyncMain.logVersionUpdate": "LiveSync has been updated, In case of breaking updates, all automatic synchronization has been temporarily disabled. Ensure that all devices are up to date before enabling.",
-  "moduleLiveSyncMain.msgScramEnabled": "Self-hosted LiveSync has been configured to ignore some events. Is this correct?\n\n| Type | Status | Note |\n|:---:|:---:|---|\n| Storage Events | ${fileWatchingStatus} | Every modification will be ignored |\n| Database Events | ${parseReplicationStatus} | Every synchronised change will be postponed |\n\nDo you want to resume them and restart Obsidian?\n\n> [!DETAILS]-\n> These flags are set by the plug-in while rebuilding, or fetching. If the process ends abnormally, it may be kept unintended.\n> If you are not sure, you can try to rerun these processes. Make sure to back your vault up.\n",
+  "moduleLiveSyncMain.logVersionUpdate":
+    "LiveSync has been updated, In case of breaking updates, all automatic synchronization has been temporarily disabled. Ensure that all devices are up to date before enabling.",
+  "moduleLiveSyncMain.msgScramEnabled":
+    "Self-hosted LiveSync has been configured to ignore some events. Is this correct?\n\n| Type | Status | Note |\n|:---:|:---:|---|\n| Storage Events | ${fileWatchingStatus} | Every modification will be ignored |\n| Database Events | ${parseReplicationStatus} | Every synchronised change will be postponed |\n\nDo you want to resume them and restart Obsidian?\n\n> [!DETAILS]-\n> These flags are set by the plug-in while rebuilding, or fetching. If the process ends abnormally, it may be kept unintended.\n> If you are not sure, you can try to rerun these processes. Make sure to back your vault up.\n",
   "moduleLiveSyncMain.optionKeepLiveSyncDisabled": "Keep LiveSync disabled",
   "moduleLiveSyncMain.optionResumeAndRestart": "Resume and restart Obsidian",
   "moduleLiveSyncMain.titleScramEnabled": "Scram Enabled",
   "moduleLocalDatabase.logWaitingForReady": "Waiting for ready...",
-  "moduleLog.pathComponentTooLong": "This path contains a file or folder name longer than ${maxBytes} UTF-8 bytes. It may not work on some Android and Linux file systems.",
+  "moduleLog.pathComponentTooLong":
+    "This path contains a file or folder name longer than ${maxBytes} UTF-8 bytes. It may not work on some Android and Linux file systems.",
   "moduleLog.showLog": "Show Log",
   "moduleLog.syncMode.configured": "Configured automatic synchronisation: ${modes}.",
   "moduleLog.syncMode.manual": "Manual synchronisation only. Automatic synchronisation is disabled.",
@@ -577,16 +700,20 @@ export const englishMessages = {
   "moduleMigration.fix0256.buttons.checkItLater": "Check it later",
   "moduleMigration.fix0256.buttons.DismissForever": "I have fixed it, and do not ask again",
   "moduleMigration.fix0256.buttons.fix": "Fix",
-  "moduleMigration.fix0256.message": "Due to a recent bug (in v0.25.6), some files may not have been saved correctly in the sync database.\nWe have scanned our files and found some that need to be fixed.\n\n**Files ready to be fixed:**\n\n${files}\n\nThese files have size-matched original file on the storage, and are likely to be recoverable.\nWe can use them to fix the database, please click the \"Fix\" button below to fix them.\n\n${messageUnrecoverable}\n\nIf you want to run it again, you can do so from Hatch.\n",
-  "moduleMigration.fix0256.messageUnrecoverable": "**Files cannot be fixed on this device:**\n\n${filesNotRecoverable}\n\nThese files have inconsistent metadata, and cannot be fixed on this device (mostly we cannot determine which is correct).\nTo restore them, please check your other devices (also by this feature) or restore them manually from a backup.\n",
+  "moduleMigration.fix0256.message":
+    'Due to a recent bug (in v0.25.6), some files may not have been saved correctly in the sync database.\nWe have scanned our files and found some that need to be fixed.\n\n**Files ready to be fixed:**\n\n${files}\n\nThese files have size-matched original file on the storage, and are likely to be recoverable.\nWe can use them to fix the database, please click the "Fix" button below to fix them.\n\n${messageUnrecoverable}\n\nIf you want to run it again, you can do so from Hatch.\n',
+  "moduleMigration.fix0256.messageUnrecoverable":
+    "**Files cannot be fixed on this device:**\n\n${filesNotRecoverable}\n\nThese files have inconsistent metadata, and cannot be fixed on this device (mostly we cannot determine which is correct).\nTo restore them, please check your other devices (also by this feature) or restore them manually from a backup.\n",
   "moduleMigration.fix0256.title": "Broken files has been detected",
   "moduleMigration.insecureChunkExist.buttons.fetch": "I already rebuilt the remote. Fetch from the remote",
   "moduleMigration.insecureChunkExist.buttons.later": "I will do it later",
   "moduleMigration.insecureChunkExist.buttons.rebuild": "Rebuild Everything",
   "moduleMigration.insecureChunkExist.laterMessage": "We strongly recommend to treat this as soon as possible!",
-  "moduleMigration.insecureChunkExist.message": "Some chunks are not securely stored and are not encrypted in databases.\n**Please rebuild the database to fix this issue**.\n\nIf your Remote Database is not configured with SSL, or using less-secure credentials, **you are at risk of exposing sensitive data**.\n\nNote: Please upgrade your Self-hosted LiveSync v0.25.6 or higher on all your devices, and back your vault up surely.\nNote2: Rebuild Everything and Fetch consumes a bit of time and traffic, please do it in off-peak hours and ensure a stable network connection.\n",
+  "moduleMigration.insecureChunkExist.message":
+    "Some chunks are not securely stored and are not encrypted in databases.\n**Please rebuild the database to fix this issue**.\n\nIf your Remote Database is not configured with SSL, or using less-secure credentials, **you are at risk of exposing sensitive data**.\n\nNote: Please upgrade your Self-hosted LiveSync v0.25.6 or higher on all your devices, and back your vault up surely.\nNote2: Rebuild Everything and Fetch consumes a bit of time and traffic, please do it in off-peak hours and ensure a stable network connection.\n",
   "moduleMigration.insecureChunkExist.title": "Insecure chunks found!",
-  "moduleMigration.logBulkSendCorrupted": "Send chunks in bulk has been enabled, however, this feature had been corrupted. Sorry for your inconvenience. Automatically disabled.",
+  "moduleMigration.logBulkSendCorrupted":
+    "Send chunks in bulk has been enabled, however, this feature had been corrupted. Sorry for your inconvenience. Automatically disabled.",
   "moduleMigration.logFetchRemoteTweakFailed": "Failed to fetch remote tweak values",
   "moduleMigration.logLocalDatabaseNotReady": "Something went wrong! The local database is not ready",
   "moduleMigration.logMigratedSameBehaviour": "Migrated to db:${current} with the same behaviour as before",
@@ -594,8 +721,10 @@ export const englishMessages = {
   "moduleMigration.logRedflag2CreationFail": "Failed to create redflag2",
   "moduleMigration.logRemoteTweakUnavailable": "Could not get remote tweak values",
   "moduleMigration.logSetupCancelled": "The setup has been cancelled, Self-hosted LiveSync waiting for your setup!",
-  "moduleMigration.msgFetchRemoteAgain": "As you may already know, the self-hosted LiveSync has changed its default behaviour and database structure.\n\nAnd thankfully, with your time and efforts, the remote database appears to have already been migrated. Congratulations!\n\nHowever, we need a bit more. The configuration of this device is not compatible with the remote database. We will need to fetch the remote database again. Should we fetch from the remote again now?\n\n___Note: We cannot synchronise until the configuration has been changed and the database has been fetched again.___\n___Note2: The chunks are completely immutable, we can fetch only the metadata and difference.___",
-  "moduleMigration.msgSinceV02321": "Since v0.23.21, the self-hosted LiveSync has changed the default behaviour and database structure. The following changes have been made:\n\n1. **Case sensitivity of filenames**\n   The handling of filenames is now case-insensitive. This is a beneficial change for most platforms, other than Linux and iOS, which do not manage filename case sensitivity effectively.\n   (On These, a warning will be displayed for files with the same name but different cases).\n\n2. **Revision handling of the chunks**\n   Chunks are immutable, which allows their revisions to be fixed. This change will enhance the performance of file saving.\n\n___However, to enable either of these changes, both remote and local databases need to be rebuilt. This process takes a few minutes, and we recommend doing it when you have ample time.___\n\n- If you wish to maintain the previous behaviour, you can skip this process by using `${KEEP}`.\n- If you do not have enough time, please choose `${DISMISS}`. You will be prompted again later.\n- If you have rebuilt the database on another device, please select `${DISMISS}` and try synchronizing again. Since a difference has been detected, you will be prompted again.",
+  "moduleMigration.msgFetchRemoteAgain":
+    "As you may already know, the self-hosted LiveSync has changed its default behaviour and database structure.\n\nAnd thankfully, with your time and efforts, the remote database appears to have already been migrated. Congratulations!\n\nHowever, we need a bit more. The configuration of this device is not compatible with the remote database. We will need to fetch the remote database again. Should we fetch from the remote again now?\n\n___Note: We cannot synchronise until the configuration has been changed and the database has been fetched again.___\n___Note2: The chunks are completely immutable, we can fetch only the metadata and difference.___",
+  "moduleMigration.msgSinceV02321":
+    "Since v0.23.21, the self-hosted LiveSync has changed the default behaviour and database structure. The following changes have been made:\n\n1. **Case sensitivity of filenames**\n   The handling of filenames is now case-insensitive. This is a beneficial change for most platforms, other than Linux and iOS, which do not manage filename case sensitivity effectively.\n   (On These, a warning will be displayed for files with the same name but different cases).\n\n2. **Revision handling of the chunks**\n   Chunks are immutable, which allows their revisions to be fixed. This change will enhance the performance of file saving.\n\n___However, to enable either of these changes, both remote and local databases need to be rebuilt. This process takes a few minutes, and we recommend doing it when you have ample time.___\n\n- If you wish to maintain the previous behaviour, you can skip this process by using `${KEEP}`.\n- If you do not have enough time, please choose `${DISMISS}`. You will be prompted again later.\n- If you have rebuilt the database on another device, please select `${DISMISS}` and try synchronizing again. Since a difference has been detected, you will be prompted again.",
   "moduleMigration.optionAdjustRemote": "Adjust to remote",
   "moduleMigration.optionDecideLater": "Decide it later",
   "moduleMigration.optionEnableBoth": "Enable both",
@@ -608,19 +737,25 @@ export const englishMessages = {
   "moduleObsidianMenu.replicate": "Replicate",
   "More actions": "More actions",
   "Mostly Complete: Decision Required": "Mostly Complete: Decision Required",
-  "Move remotely deleted files to the trash, instead of deleting.": "Move remotely deleted files to the trash, instead of deleting.",
-  "Move remotely deleted files to the trash, instead of deleting. (This setting is ineffective from Obsidian v1.7.2 onwards, as deletion always respects your Obsidian preferences.)": "Move remotely deleted files to the trash, instead of deleting. (This setting is ineffective from Obsidian v1.7.2 onwards, as deletion always respects your Obsidian preferences.)",
-  "My remote server is already set up. I want to join this device.": "My remote server is already set up. I want to join this device.",
-  "Name": "Name",
+  "Move remotely deleted files to the trash, instead of deleting.":
+    "Move remotely deleted files to the trash, instead of deleting.",
+  "Move remotely deleted files to the trash, instead of deleting. (This setting is ineffective from Obsidian v1.7.2 onwards, as deletion always respects your Obsidian preferences.)":
+    "Move remotely deleted files to the trash, instead of deleting. (This setting is ineffective from Obsidian v1.7.2 onwards, as deletion always respects your Obsidian preferences.)",
+  "My remote server is already set up. I want to join this device.":
+    "My remote server is already set up. I want to join this device.",
+  Name: "Name",
   "Network warning style": "Network warning style",
-  "NEW": "NEW",
-  "New history data is available. Close and reopen History to view it.": "New history data is available. Close and reopen History to view it.",
+  NEW: "NEW",
+  "New history data is available. Close and reopen History to view it.":
+    "New history data is available. Close and reopen History to view it.",
   "New Remote": "New Remote",
   "Newer (${diff})": "Newer (${diff})",
   "No checks have been performed yet.": "No checks have been performed yet.",
-  "No connected device information found. Cancelling Garbage Collection.": "No connected device information found. Cancelling Garbage Collection.",
+  "No connected device information found. Cancelling Garbage Collection.":
+    "No connected device information found. Cancelling Garbage Collection.",
   "No Connection": "No Connection",
-  "No devices available. Waiting for other devices to connect...": "No devices available. Waiting for other devices to connect...",
+  "No devices available. Waiting for other devices to connect...":
+    "No devices available. Waiting for other devices to connect...",
   "No Items.": "No Items.",
   "No limit configured": "No limit configured",
   "NO PREVIEW": "NO PREVIEW",
@@ -629,23 +764,34 @@ export const englishMessages = {
   "Node Information Missing": "Node Information Missing",
   "Non-Synchronising files": "Non-Synchronising files",
   "Normal Files": "Normal Files",
-  "Not all messages have been translated. And, please revert to \"Default\" when reporting errors.": "Not all messages have been translated. And, please revert to \"Default\" when reporting errors.",
+  'Not all messages have been translated. And, please revert to "Default" when reporting errors.':
+    'Not all messages have been translated. And, please revert to "Default" when reporting errors.',
   "Not configured": "Not configured",
   "Not now": "Not now",
-  "Note that the Group ID is not limited to the generated format; you can use any string as the Group ID.": "Note that the Group ID is not limited to the generated format; you can use any string as the Group ID.",
-  "Note that you can generate a new Setup URI by running the \"Copy settings as a new Setup URI\" command in the command palette.": "Note that you can generate a new Setup URI by running the \"Copy settings as a new Setup URI\" command in the command palette.",
+  "Note that the Group ID is not limited to the generated format; you can use any string as the Group ID.":
+    "Note that the Group ID is not limited to the generated format; you can use any string as the Group ID.",
+  'Note that you can generate a new Setup URI by running the "Copy settings as a new Setup URI" command in the command palette.':
+    'Note that you can generate a new Setup URI by running the "Copy settings as a new Setup URI" command in the command palette.',
   "Notify all setting files": "Notify all setting files",
   "Notify customized": "Notify customized",
   "Notify when other device has newly customized.": "Notify when other device has newly customized.",
-  "Notify when the estimated remote storage size exceeds on start up": "Notify when the estimated remote storage size exceeds on start up",
-  "Now we can choose how to split the chunks; V3 is the most efficient. If you have troubled, please make this Default or Legacy.": "Now we can choose how to split the chunks; V3 is the most efficient. If you have troubled, please make this Default or Legacy.",
-  "Number of batches to process at a time. Defaults to 40. Minimum is 2. This along with batch size controls how many docs are kept in memory at a time.": "Number of batches to process at a time. Defaults to 40. Minimum is 2. This along with batch size controls how many docs are kept in memory at a time.",
-  "Number of changes to sync at a time. Defaults to 50. Minimum is 2.": "Number of changes to sync at a time. Defaults to 50. Minimum is 2.",
+  "Notify when the estimated remote storage size exceeds on start up":
+    "Notify when the estimated remote storage size exceeds on start up",
+  "Now we can choose how to split the chunks; V3 is the most efficient. If you have troubled, please make this Default or Legacy.":
+    "Now we can choose how to split the chunks; V3 is the most efficient. If you have troubled, please make this Default or Legacy.",
+  "Number of batches to process at a time. Defaults to 40. Minimum is 2. This along with batch size controls how many docs are kept in memory at a time.":
+    "Number of batches to process at a time. Defaults to 40. Minimum is 2. This along with batch size controls how many docs are kept in memory at a time.",
+  "Number of changes to sync at a time. Defaults to 50. Minimum is 2.":
+    "Number of changes to sync at a time. Defaults to 50. Minimum is 2.",
   "Obfuscate Properties": "Obfuscate Properties",
-  "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.": "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.",
-  "Object Storage Journal replication is not available. Retry this action when the connection is ready.": "Object Storage Journal replication is not available. Retry this action when the connection is ready.",
-  "Object Storage only. Lists Journals from the beginning and receives only those this device has not processed. The full remote listing may take time. This action does not send local changes, and processed history is retained.": "Object Storage only. Lists Journals from the beginning and receives only those this device has not processed. The full remote listing may take time. This action does not send local changes, and processed history is retained.",
-  "Object Storage only. Runs a normal receive first. If the receive does not complete, the local scan does not start. It then scans local changes from the beginning and sends only unknown changes. The full local scan may take time; Journal history is retained.": "Object Storage only. Runs a normal receive first. If the receive does not complete, the local scan does not start. It then scans local changes from the beginning and sends only unknown changes. The full local scan may take time; Journal history is retained.",
+  "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.":
+    "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.",
+  "Object Storage Journal replication is not available. Retry this action when the connection is ready.":
+    "Object Storage Journal replication is not available. Retry this action when the connection is ready.",
+  "Object Storage only. Lists Journals from the beginning and receives only those this device has not processed. The full remote listing may take time. This action does not send local changes, and processed history is retained.":
+    "Object Storage only. Lists Journals from the beginning and receives only those this device has not processed. The full remote listing may take time. This action does not send local changes, and processed history is retained.",
+  "Object Storage only. Runs a normal receive first. If the receive does not complete, the local scan does not start. It then scans local changes from the beginning and sends only unknown changes. The full local scan may take time; Journal history is retained.":
+    "Object Storage only. Runs a normal receive first. If the receive does not complete, the local scan does not start. It then scans local changes from the beginning and sends only unknown changes. The full local scan may take time; Journal history is retained.",
   "Obsidian version": "Obsidian version",
   "obsidianLiveSyncSettingTab.btnApply": "Apply",
   "obsidianLiveSyncSettingTab.btnCheck": "Check",
@@ -660,13 +806,18 @@ export const englishMessages = {
   "obsidianLiveSyncSettingTab.btnUse": "Use",
   "obsidianLiveSyncSettingTab.buttonFetch": "Fetch",
   "obsidianLiveSyncSettingTab.defaultLanguage": "Default",
-  "obsidianLiveSyncSettingTab.descConnectSetupURI": "This is the recommended method to set up Self-hosted LiveSync with a Setup URI.",
+  "obsidianLiveSyncSettingTab.descConnectSetupURI":
+    "This is the recommended method to set up Self-hosted LiveSync with a Setup URI.",
   "obsidianLiveSyncSettingTab.descCopySetupURI": "Perfect for setting up a new device!",
-  "obsidianLiveSyncSettingTab.descEnableLiveSync": "Only enable this after configuring either of the above two options or completing all configuration manually.",
-  "obsidianLiveSyncSettingTab.descFetchConfigFromRemote": "Fetch necessary settings from already configured remote server.",
+  "obsidianLiveSyncSettingTab.descEnableLiveSync":
+    "Only enable this after configuring either of the above two options or completing all configuration manually.",
+  "obsidianLiveSyncSettingTab.descFetchConfigFromRemote":
+    "Fetch necessary settings from already configured remote server.",
   "obsidianLiveSyncSettingTab.descManualSetup": "Not recommended, but useful if you don't have a Setup URI",
-  "obsidianLiveSyncSettingTab.descTestDatabaseConnection": "Open database connection. If the remote database is not found and you have permission to create a database, the database will be created.",
-  "obsidianLiveSyncSettingTab.descValidateDatabaseConfig": "Checks and fixes any potential issues with the database config.",
+  "obsidianLiveSyncSettingTab.descTestDatabaseConnection":
+    "Open database connection. If the remote database is not found and you have permission to create a database, the database will be created.",
+  "obsidianLiveSyncSettingTab.descValidateDatabaseConfig":
+    "Checks and fixes any potential issues with the database config.",
   "obsidianLiveSyncSettingTab.errAccessForbidden": "❗ Access forbidden.",
   "obsidianLiveSyncSettingTab.errCannotContinueTest": "We could not continue the test.",
   "obsidianLiveSyncSettingTab.errCorsCredentials": "❗ cors.credentials is wrong",
@@ -692,7 +843,8 @@ export const englishMessages = {
   "obsidianLiveSyncSettingTab.logCheckingConfigDone": "Checking configuration done",
   "obsidianLiveSyncSettingTab.logCheckingConfigFailed": "Checking configuration failed",
   "obsidianLiveSyncSettingTab.logCheckingDbConfig": "Checking database configuration",
-  "obsidianLiveSyncSettingTab.logCheckPassphraseFailed": "ERROR: Failed to check passphrase with the remote server:\n${db}.",
+  "obsidianLiveSyncSettingTab.logCheckPassphraseFailed":
+    "ERROR: Failed to check passphrase with the remote server:\n${db}.",
   "obsidianLiveSyncSettingTab.logConfiguredDisabled": "Configured synchronization mode: DISABLED",
   "obsidianLiveSyncSettingTab.logConfiguredLiveSync": "Configured synchronization mode: LiveSync",
   "obsidianLiveSyncSettingTab.logConfiguredPeriodic": "Configured synchronization mode: Periodic",
@@ -705,40 +857,54 @@ export const englishMessages = {
   "obsidianLiveSyncSettingTab.logErrorOccurred": "An error occurred!!",
   "obsidianLiveSyncSettingTab.logEstimatedSize": "Estimated size: ${size}",
   "obsidianLiveSyncSettingTab.logPassphraseInvalid": "Passphrase is not valid, please fix it.",
-  "obsidianLiveSyncSettingTab.logPassphraseNotCompatible": "ERROR: Passphrase is not compatible with the remote server! Please check it again!",
+  "obsidianLiveSyncSettingTab.logPassphraseNotCompatible":
+    "ERROR: Passphrase is not compatible with the remote server! Please check it again!",
   "obsidianLiveSyncSettingTab.logRebuildNote": "Syncing has been disabled, fetch and re-enabled if desired.",
   "obsidianLiveSyncSettingTab.logSelectAnyPreset": "Select any preset.",
   "obsidianLiveSyncSettingTab.logServerConfigurationCheck": "obsidianLiveSyncSettingTab.logServerConfigurationCheck",
   "obsidianLiveSyncSettingTab.msgAreYouSureProceed": "Are you sure to proceed?",
   "obsidianLiveSyncSettingTab.msgChangesNeedToBeApplied": "Changes need to be applied!",
   "obsidianLiveSyncSettingTab.msgConfigCheck": "--Config check--",
-  "obsidianLiveSyncSettingTab.msgConfigCheckFailed": "The configuration check has failed. Do you want to continue anyway?",
+  "obsidianLiveSyncSettingTab.msgConfigCheckFailed":
+    "The configuration check has failed. Do you want to continue anyway?",
   "obsidianLiveSyncSettingTab.msgConnectionCheck": "--Connection check--",
-  "obsidianLiveSyncSettingTab.msgConnectionProxyNote": "If you're having trouble with the Connection-check (even after checking config), please check your reverse proxy configuration.",
+  "obsidianLiveSyncSettingTab.msgConnectionProxyNote":
+    "If you're having trouble with the Connection-check (even after checking config), please check your reverse proxy configuration.",
   "obsidianLiveSyncSettingTab.msgCurrentOrigin": "Current origin: ${origin}",
-  "obsidianLiveSyncSettingTab.msgDiscardConfirmation": "Discard the plug-in settings and the local database for this Vault?",
+  "obsidianLiveSyncSettingTab.msgDiscardConfirmation":
+    "Discard the plug-in settings and the local database for this Vault?",
   "obsidianLiveSyncSettingTab.msgDone": "--Done--",
   "obsidianLiveSyncSettingTab.msgEnableCors": "Set httpd.enable_cors",
   "obsidianLiveSyncSettingTab.msgEnableCorsChttpd": "Set chttpd.enable_cors",
-  "obsidianLiveSyncSettingTab.msgEnableEncryptionRecommendation": "We recommend enabling End-To-End Encryption, and Path Obfuscation. Are you sure you want to continue without encryption?",
+  "obsidianLiveSyncSettingTab.msgEnableEncryptionRecommendation":
+    "We recommend enabling End-To-End Encryption, and Path Obfuscation. Are you sure you want to continue without encryption?",
   "obsidianLiveSyncSettingTab.msgFetchConfigFromRemote": "Do you want to fetch the config from the remote server?",
-  "obsidianLiveSyncSettingTab.msgIfConfigNotPersistent": "If the server configuration is not persistent (e.g., running on docker), the values here may change. Once you are able to connect, please update the settings in the server's local.ini.",
-  "obsidianLiveSyncSettingTab.msgInvalidPassphrase": "Your encryption passphrase might be invalid. Are you sure you want to continue?",
-  "obsidianLiveSyncSettingTab.msgNewVersionNote": "Here due to an upgrade notification? Please review the version history. If you're satisfied, click the button. A new update will prompt this again.",
-  "obsidianLiveSyncSettingTab.msgNonHTTPSInfo": "Configured as non-HTTPS URI. Be warned that this may not work on mobile devices.",
-  "obsidianLiveSyncSettingTab.msgNonHTTPSWarning": "Cannot connect to non-HTTPS URI. Please update your config and try again.",
+  "obsidianLiveSyncSettingTab.msgIfConfigNotPersistent":
+    "If the server configuration is not persistent (e.g., running on docker), the values here may change. Once you are able to connect, please update the settings in the server's local.ini.",
+  "obsidianLiveSyncSettingTab.msgInvalidPassphrase":
+    "Your encryption passphrase might be invalid. Are you sure you want to continue?",
+  "obsidianLiveSyncSettingTab.msgNewVersionNote":
+    "Here due to an upgrade notification? Please review the version history. If you're satisfied, click the button. A new update will prompt this again.",
+  "obsidianLiveSyncSettingTab.msgNonHTTPSInfo":
+    "Configured as non-HTTPS URI. Be warned that this may not work on mobile devices.",
+  "obsidianLiveSyncSettingTab.msgNonHTTPSWarning":
+    "Cannot connect to non-HTTPS URI. Please update your config and try again.",
   "obsidianLiveSyncSettingTab.msgNotice": "---Notice---",
-  "obsidianLiveSyncSettingTab.msgObjectStorageWarning": "WARNING: This feature is a Work In Progress, so please keep in mind the following:\n- Append only architecture. A rebuild is required to shrink the storage.\n- A bit fragile.\n- When first syncing, all history will be transferred from the remote. Be mindful of data caps and slow speeds.\n- Only differences are synced live.\n\nIf you run into any issues, or have ideas about this feature, please create a issue on GitHub.\nI appreciate you for your great dedication.",
+  "obsidianLiveSyncSettingTab.msgObjectStorageWarning":
+    "WARNING: This feature is a Work In Progress, so please keep in mind the following:\n- Append only architecture. A rebuild is required to shrink the storage.\n- A bit fragile.\n- When first syncing, all history will be transferred from the remote. Be mindful of data caps and slow speeds.\n- Only differences are synced live.\n\nIf you run into any issues, or have ideas about this feature, please create a issue on GitHub.\nI appreciate you for your great dedication.",
   "obsidianLiveSyncSettingTab.msgOriginCheck": "Origin check: ${org}",
-  "obsidianLiveSyncSettingTab.msgRebuildRequired": "Rebuilding Databases are required to apply the changes.. Please select the method to apply the changes.\n\n<details>\n<summary>Legends</summary>\n\n| Symbol | Meaning |\n|: ------ :| ------- |\n| ⇔ | Up to Date |\n| ⇄ | Synchronise to balance |\n| ⇐,⇒ | Transfer to overwrite |\n| ⇠,⇢ | Transfer to overwrite from other side |\n\n</details>\n\n## ${OPTION_REBUILD_BOTH}\nAt a glance:  📄 ⇒¹ 💻 ⇒² 🛰️ ⇢ⁿ 💻 ⇄ⁿ⁺¹ 📄\nReconstruct both the local and remote databases using existing files from this device.\nThis causes a lockout other devices, and they need to perform fetching.\n## ${OPTION_FETCH}\nAt a glance: 📄 ⇄² 💻 ⇐¹ 🛰️ ⇔ 💻 ⇔ 📄\nInitialise the local database and reconstruct it using data fetched from the remote database.\nThis case includes the case which you have rebuilt the remote database.\n## ${OPTION_ONLY_SETTING}\nStore only the settings. **Caution: This may lead to data corruption**; database reconstruction is generally necessary.",
+  "obsidianLiveSyncSettingTab.msgRebuildRequired":
+    "Rebuilding Databases are required to apply the changes.. Please select the method to apply the changes.\n\n<details>\n<summary>Legends</summary>\n\n| Symbol | Meaning |\n|: ------ :| ------- |\n| ⇔ | Up to Date |\n| ⇄ | Synchronise to balance |\n| ⇐,⇒ | Transfer to overwrite |\n| ⇠,⇢ | Transfer to overwrite from other side |\n\n</details>\n\n## ${OPTION_REBUILD_BOTH}\nAt a glance:  📄 ⇒¹ 💻 ⇒² 🛰️ ⇢ⁿ 💻 ⇄ⁿ⁺¹ 📄\nReconstruct both the local and remote databases using existing files from this device.\nThis causes a lockout other devices, and they need to perform fetching.\n## ${OPTION_FETCH}\nAt a glance: 📄 ⇄² 💻 ⇐¹ 🛰️ ⇔ 💻 ⇔ 📄\nInitialise the local database and reconstruct it using data fetched from the remote database.\nThis case includes the case which you have rebuilt the remote database.\n## ${OPTION_ONLY_SETTING}\nStore only the settings. **Caution: This may lead to data corruption**; database reconstruction is generally necessary.",
   "obsidianLiveSyncSettingTab.msgSetCorsCredentials": "Set cors.credentials",
   "obsidianLiveSyncSettingTab.msgSetCorsOrigins": "Set cors.origins",
   "obsidianLiveSyncSettingTab.msgSetMaxDocSize": "Set couchdb.max_document_size",
   "obsidianLiveSyncSettingTab.msgSetMaxRequestSize": "Set chttpd.max_http_request_size",
   "obsidianLiveSyncSettingTab.msgSetRequireValidUser": "Set chttpd.require_valid_user = true",
   "obsidianLiveSyncSettingTab.msgSetRequireValidUserAuth": "Set chttpd_auth.require_valid_user = true",
-  "obsidianLiveSyncSettingTab.msgSettingModified": "The setting \"${setting}\" was modified from another device. Click {HERE} to reload settings. Click elsewhere to ignore changes.",
-  "obsidianLiveSyncSettingTab.msgSettingsUnchangeableDuringSync": "These settings are unable to be changed during synchronization. Please disable all syncing in the \"Sync Settings\" to unlock.",
+  "obsidianLiveSyncSettingTab.msgSettingModified":
+    'The setting "${setting}" was modified from another device. Click {HERE} to reload settings. Click elsewhere to ignore changes.',
+  "obsidianLiveSyncSettingTab.msgSettingsUnchangeableDuringSync":
+    'These settings are unable to be changed during synchronization. Please disable all syncing in the "Sync Settings" to unlock.',
   "obsidianLiveSyncSettingTab.msgSetWwwAuth": "Set httpd.WWW-Authenticate",
   "obsidianLiveSyncSettingTab.nameApplySettings": "Apply Settings",
   "obsidianLiveSyncSettingTab.nameConnectSetupURI": "Connect with Setup URI",
@@ -821,32 +987,37 @@ export const englishMessages = {
   "obsidianLiveSyncSettingTab.warnCorsOriginUnmatched": "⚠ CORS Origin is unmatched ${from}->${to}",
   "obsidianLiveSyncSettingTab.warnNoAdmin": "⚠ You do not have administrator privileges.",
   "Of course, we can back up the data before proceeding.": "Of course, we can back up the data before proceeding.",
-  "Off": "Off",
-  "offlineDeletionReview.msgConfirmationScope": "Your confirmation applies to all ${count} missing files, including those not shown.",
+  Off: "Off",
+  "offlineDeletionReview.msgConfirmationScope":
+    "Your confirmation applies to all ${count} missing files, including those not shown.",
   "offlineDeletionReview.msgMore": "…and ${count} more",
-  "offlineDeletionReview.msgStopped": "${count} files are in the local database but missing from this Vault. That is more than the ${limit} deletions which Self-hosted LiveSync records without confirmation, so it has stopped before starting synchronisation. Recording them as deleted would delete them on every device.\n\n${paths}\n\nIf the Vault folder is incomplete, for example because a restore or a cloud folder has not finished, keep Self-hosted LiveSync stopped, wait until the files are back, and restart Obsidian. If you deleted, moved, or renamed these files on purpose, you can record the deletions this once. Self-hosted LiveSync then checks the Vault again. If more than ${limit} files are missing and any of them is not one of these files, it asks again and records nothing.\n\nThis choice is offered when Obsidian starts. Restart Obsidian to see it again.",
+  "offlineDeletionReview.msgStopped":
+    "${count} files are in the local database but missing from this Vault. That is more than the ${limit} deletions which Self-hosted LiveSync records without confirmation, so it has stopped before starting synchronisation. Recording them as deleted would delete them on every device.\n\n${paths}\n\nIf the Vault folder is incomplete, for example because a restore or a cloud folder has not finished, keep Self-hosted LiveSync stopped, wait until the files are back, and restart Obsidian. If you deleted, moved, or renamed these files on purpose, you can record the deletions this once. Self-hosted LiveSync then checks the Vault again. If more than ${limit} files are missing and any of them is not one of these files, it asks again and records nothing.\n\nThis choice is offered when Obsidian starts. Restart Obsidian to see it again.",
   "offlineDeletionReview.optionKeepStopped": "Keep Self-hosted LiveSync stopped",
   "offlineDeletionReview.optionRecordOnce": "Record the deletions this once",
   "offlineDeletionReview.titleAllPaths": "All ${count} paths",
   "offlineDeletionReview.titleFirstPaths": "First ${shown} of ${count} paths",
   "offlineDeletionReview.titleStopped": "Many files are missing from this Vault",
   "offlineScanner.msgMoreOfflineDeletions": "…and ${count} more",
-  "offlineScanner.msgOfflineDeletionLimitExceeded": "The scan stopped before reconciling any file. ${count} files are in the local database but missing from storage, and recording them as deleted would delete them on every device. A scan records up to ${limit} such deletions without confirmation.\n\n${paths}\n\nEvery path is logged at the information level. Before scanning again, check that the vault folder is complete: a restore from a backup has finished, a network or cloud folder is fully available, and no other tool is still rewriting the folder. If the files were deleted, moved, or renamed on purpose, allow the deletions for one scan.",
-  "Ok": "Ok",
+  "offlineScanner.msgOfflineDeletionLimitExceeded":
+    "The scan stopped before reconciling any file. ${count} files are in the local database but missing from storage, and recording them as deleted would delete them on every device. A scan records up to ${limit} such deletions without confirmation.\n\n${paths}\n\nEvery path is logged at the information level. Before scanning again, check that the vault folder is complete: a restore from a backup has finished, a network or cloud folder is fully available, and no other tool is still rewriting the folder. If the files were deleted, moved, or renamed on purpose, allow the deletions for one scan.",
+  Ok: "Ok",
   "Old Algorithm": "Old Algorithm",
   "Older (${diff})": "Older (${diff})",
   "Older fallback (Slow, W/O WebAssembly)": "Older fallback (Slow, W/O WebAssembly)",
-  "On": "On",
-  "On the source device, from the command palette, run the 'Show settings as a QR code' command.": "On the source device, from the command palette, run the 'Show settings as a QR code' command.",
+  On: "On",
+  "On the source device, from the command palette, run the 'Show settings as a QR code' command.":
+    "On the source device, from the command palette, run the 'Show settings as a QR code' command.",
   "On the source device, open Obsidian.": "On the source device, open Obsidian.",
   "On this device, please keep this Vault open.": "On this device, please keep this Vault open.",
-  "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.": "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.",
-  "Open": "Open",
+  "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.":
+    "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.",
+  Open: "Open",
   "Open connection": "Open connection",
   "Open P2P Setup...": "Open P2P Setup...",
   "Open the dialog": "Open the dialog",
   "Other files": "Other files",
-  "Overwrite": "Overwrite",
+  Overwrite: "Overwrite",
   "Overwrite all with remote files": "Overwrite all with remote files",
   "Overwrite patterns": "Overwrite patterns",
   "Overwrite remote": "Overwrite remote",
@@ -854,15 +1025,19 @@ export const englishMessages = {
   "Overwrite Server Data with This Device's Files": "Overwrite Server Data with This Device's Files",
   "P2P Configuration": "P2P Configuration",
   "P2P Status": "P2P Status",
-  "P2P.AskPassphraseForDecrypt": "The remote peer shared the configuration. Please input the passphrase to decrypt the configuration.",
-  "P2P.AskPassphraseForShare": "The remote peer requested this device configuration. Please input the passphrase to share the configuration. You can ignore the request by cancelling this dialogue.",
+  "P2P.AskPassphraseForDecrypt":
+    "The remote peer shared the configuration. Please input the passphrase to decrypt the configuration.",
+  "P2P.AskPassphraseForShare":
+    "The remote peer requested this device configuration. Please input the passphrase to share the configuration. You can ignore the request by cancelling this dialogue.",
   "P2P.DisabledButNeed": "Peer-to-Peer Sync is disabled. Do you really want to enable it?",
   "P2P.FailedToOpen": "Failed to open P2P connection to the signalling server.",
   "P2P.NoAutoSyncPeers": "No auto-sync peers found. Please set peers on the Peer-to-Peer Sync pane.",
   "P2P.NoKnownPeers": "No peers has been detected, waiting incoming other peers...",
-  "P2P.Note.description": " This replicator allows us to synchronise our vault with other devices\nusing a peer-to-peer connection. We can use this to synchronise our vault with our other devices without using a cloud service.\nThis replicator is based on Trystero. It also uses a signalling server to establish a connection between devices. The signalling server is used to exchange connection information between devices. It does (or,should) not know or store any of our data.\n\nThe signalling server can be hosted by anyone. This is just a Nostr relay. For the sake of simplicity and checking the behaviour of the replicator, an instance of the signalling server is hosted by vrtmrz. You can use the experimental server provided by vrtmrz, or you can use any other server.\n\nBy the way, even if the signalling server does not store our data, it can see the connection information of some of our devices. Please be aware of this. Also, be cautious when using the server provided by someone else.",
+  "P2P.Note.description":
+    " This replicator allows us to synchronise our vault with other devices\nusing a peer-to-peer connection. We can use this to synchronise our vault with our other devices without using a cloud service.\nThis replicator is based on Trystero. It also uses a signalling server to establish a connection between devices. The signalling server is used to exchange connection information between devices. It does (or,should) not know or store any of our data.\n\nThe signalling server can be hosted by anyone. This is just a Nostr relay. For the sake of simplicity and checking the behaviour of the replicator, an instance of the signalling server is hosted by vrtmrz. You can use the experimental server provided by vrtmrz, or you can use any other server.\n\nBy the way, even if the signalling server does not store our data, it can see the connection information of some of our devices. Please be aware of this. Also, be cautious when using the server provided by someone else.",
   "P2P.Note.important_note": "Peer-to-Peer Replicator.",
-  "P2P.Note.important_note_sub": "This feature is still on the bleeding edge. Please be aware that ensure your data is backed up before using this feature. And, we would be so happy if you could contribute to the development of this feature.",
+  "P2P.Note.important_note_sub":
+    "This feature is still on the bleeding edge. Please be aware that ensure your data is backed up before using this feature. And, we would be so happy if you could contribute to the development of this feature.",
   "P2P.Note.Summary": "What is this feature? (and some important notes, please read once)",
   "P2P.NotEnabled": "Peer-to-Peer Sync is not enabled. We cannot open a new connection.",
   "P2P.P2PReplication": "Peer-to-Peer Replication",
@@ -876,68 +1051,87 @@ export const englishMessages = {
   "paneMaintenance.remoteLockedAndDeviceNotAccepted": "paneMaintenance.remoteLockedAndDeviceNotAccepted",
   "paneMaintenance.remoteLockedResolvedDevice": "paneMaintenance.remoteLockedResolvedDevice",
   "paneMaintenance.unlockDatabaseReady": "paneMaintenance.unlockDatabaseReady",
-  "Passphrase": "Passphrase",
+  Passphrase: "Passphrase",
   "Passphrase is required.": "Passphrase is required.",
   "Passphrase of sensitive configuration items": "Passphrase of sensitive configuration items",
-  "password": "password",
-  "Password": "Password",
+  password: "password",
+  Password: "Password",
   "Paste a connection string": "Paste a connection string",
-  "Paste the Setup URI generated from one of your active devices.": "Paste the Setup URI generated from one of your active devices.",
-  "Path": "Path",
+  "Paste the Setup URI generated from one of your active devices.":
+    "Paste the Setup URI generated from one of your active devices.",
+  Path: "Path",
   "Path identity mode": "Path identity mode",
   "Path Obfuscation": "Path Obfuscation",
-  "Patterns to match files for overwriting instead of merging": "Patterns to match files for overwriting instead of merging",
+  "Patterns to match files for overwriting instead of merging":
+    "Patterns to match files for overwriting instead of merging",
   "Patterns to match files for syncing": "Patterns to match files for syncing",
   "Peer ID:": "Peer ID:",
   "Peer to Peer Replicator": "Peer to Peer Replicator",
   "Peer-to-Peer only": "Peer-to-Peer only",
   "Peer-to-Peer Synchronisation": "Peer-to-Peer Synchronisation",
-  "Peers": "Peers",
+  Peers: "Peers",
   "Per-file-saved customization sync": "Per-file-saved customization sync",
-  "Perform": "Perform",
+  Perform: "Perform",
   "Perform cleanup": "Perform cleanup",
   "Perform Garbage Collection": "Perform Garbage Collection",
-  "Perform Garbage Collection to remove unused chunks and reduce database size.": "Perform Garbage Collection to remove unused chunks and reduce database size.",
+  "Perform Garbage Collection to remove unused chunks and reduce database size.":
+    "Perform Garbage Collection to remove unused chunks and reduce database size.",
   "Periodic Sync interval": "Periodic Sync interval",
-  "PERMANENT": "PERMANENT",
+  PERMANENT: "PERMANENT",
   "Pick a file to resolve conflict": "Pick a file to resolve conflict",
   "Pick a file to show history": "Pick a file to show history",
-  "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.": "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.",
+  "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.":
+    "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.",
   "Please configure your end-to-end encryption settings.": "Please configure your end-to-end encryption settings.",
-  "Please disable 'Read chunks online' in settings to use Garbage Collection.": "Please disable 'Read chunks online' in settings to use Garbage Collection.",
-  "Please enable 'Compute revisions for chunks' in settings to use Garbage Collection.": "Please enable 'Compute revisions for chunks' in settings to use Garbage Collection.",
+  "Please disable 'Read chunks online' in settings to use Garbage Collection.":
+    "Please disable 'Read chunks online' in settings to use Garbage Collection.",
+  "Please enable 'Compute revisions for chunks' in settings to use Garbage Collection.":
+    "Please enable 'Compute revisions for chunks' in settings to use Garbage Collection.",
   "Please enter the CouchDB server information below.": "Please enter the CouchDB server information below.",
-  "Please enter the details required to connect to your S3/MinIO/R2 compatible object storage service.": "Please enter the details required to connect to your S3/MinIO/R2 compatible object storage service.",
-  "Please enter the Peer-to-Peer Synchronisation information below.": "Please enter the Peer-to-Peer Synchronisation information below.",
-  "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.": "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.",
-  "Please follow the steps below to import settings from your existing device.": "Please follow the steps below to import settings from your existing device.",
+  "Please enter the details required to connect to your S3/MinIO/R2 compatible object storage service.":
+    "Please enter the details required to connect to your S3/MinIO/R2 compatible object storage service.",
+  "Please enter the Peer-to-Peer Synchronisation information below.":
+    "Please enter the Peer-to-Peer Synchronisation information below.",
+  "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.":
+    "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.",
+  "Please follow the steps below to import settings from your existing device.":
+    "Please follow the steps below to import settings from your existing device.",
   "PLEASE NOTE": "PLEASE NOTE",
-  "Please select 'Cancel' explicitly to cancel this operation.": "Please select 'Cancel' explicitly to cancel this operation.",
-  "Please select a method to import the settings from another device.": "Please select a method to import the settings from another device.",
-  "Please select an active P2P remote configuration to change P2P sync targets.": "Please select an active P2P remote configuration to change P2P sync targets.",
+  "Please select 'Cancel' explicitly to cancel this operation.":
+    "Please select 'Cancel' explicitly to cancel this operation.",
+  "Please select a method to import the settings from another device.":
+    "Please select a method to import the settings from another device.",
+  "Please select an active P2P remote configuration to change P2P sync targets.":
+    "Please select an active P2P remote configuration to change P2P sync targets.",
   "Please select an option to proceed": "Please select an option to proceed",
-  "Please select the button below to restart and proceed to the data fetching confirmation.": "Please select the button below to restart and proceed to the data fetching confirmation.",
-  "Please select the button below to restart and proceed to the final confirmation.": "Please select the button below to restart and proceed to the final confirmation.",
-  "Please select the type of server to which you are connecting.": "Please select the type of server to which you are connecting.",
+  "Please select the button below to restart and proceed to the data fetching confirmation.":
+    "Please select the button below to restart and proceed to the data fetching confirmation.",
+  "Please select the button below to restart and proceed to the final confirmation.":
+    "Please select the button below to restart and proceed to the final confirmation.",
+  "Please select the type of server to which you are connecting.":
+    "Please select the type of server to which you are connecting.",
   "Please select your situation.": "Please select your situation.",
-  "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.": "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.",
+  "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.":
+    "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.",
   "Please set this device name": "Please set this device name",
   "Please understand that this is intended behaviour.": "Please understand that this is intended behaviour.",
-  "Please use V2, V1 is deprecated and will be removed in the future, It was not a very appropriate algorithm. Only for compatibility V1 is kept.": "Please use V2, V1 is deprecated and will be removed in the future, It was not a very appropriate algorithm. Only for compatibility V1 is kept.",
+  "Please use V2, V1 is deprecated and will be removed in the future, It was not a very appropriate algorithm. Only for compatibility V1 is kept.":
+    "Please use V2, V1 is deprecated and will be removed in the future, It was not a very appropriate algorithm. Only for compatibility V1 is kept.",
   "Plug-in version": "Plug-in version",
-  "Plugins": "Plugins",
+  Plugins: "Plugins",
   "Prepare the 'report' to create an issue": "Prepare the 'report' to create an issue",
-  "Presets": "Presets",
+  Presets: "Presets",
   "Prevent fetching configuration from server": "Prevent fetching configuration from server",
-  "Proceed": "Proceed",
+  Proceed: "Proceed",
   "Proceed Garbage Collection": "Proceed Garbage Collection",
   "Proceed to the next step.": "Proceed to the next step.",
   "Proceed with Setup URI": "Proceed with Setup URI",
-  "Proceeding with Garbage Collection, ignoring missing nodes.": "Proceeding with Garbage Collection, ignoring missing nodes.",
+  "Proceeding with Garbage Collection, ignoring missing nodes.":
+    "Proceeding with Garbage Collection, ignoring missing nodes.",
   "Proceeding with Garbage Collection.": "Proceeding with Garbage Collection.",
   "Process files even if seems to be corrupted": "Process files even if seems to be corrupted",
   "Process small files in the foreground": "Process small files in the foreground",
-  "Progress": "Progress",
+  Progress: "Progress",
   "Property Encryption": "Property Encryption",
   "PureJS fallback  (Fast, W/O WebAssembly)": "PureJS fallback  (Fast, W/O WebAssembly)",
   "Purge all download/upload cache.": "Purge all download/upload cache.",
@@ -949,22 +1143,26 @@ export const englishMessages = {
   "Recovery and Repair": "Recovery and Repair",
   "Recreate all": "Recreate all",
   "Recreate missing chunks for all files": "Recreate missing chunks for all files",
-  "RedFlag.Fetch.Method.Desc": "How do you want to fetch?\n- Create a local database once before fetching.\n  **Low Traffic**, **High CPU**, **Low Risk**\n  Recommended if ...\n  - Files possibly inconsistent\n  - Files were not so much\n- Create local file chunks before fetching.\n  **Low Traffic**, **Moderate CPU**, **Low to Moderate Risk**\n  Recommended if ...\n  - Files probably consistent\n  - You have a lot of files.\n- Fetch everything from the remote.\n  **High Traffic**, **Low CPU**, **Low to Moderate Risk**\n\n>[!INFO]- Details\n> ## Create a local database once before fetching.\n> **Low Traffic**, **High CPU**, **Low Risk**\n> This option first creates a local database using existing local files before fetching data from the remote source.\n> If matching files exist both locally and remotely, only the differences between them will be transferred.\n> However, files present in both locations will initially be handled as conflicted files. They will be resolved automatically if they are not actually conflicted, but this process may take time.\n> This is generally the safest method, minimizing data loss risk.\n> ## Create local file chunks before fetching.\n> **Low Traffic**, **Moderate CPU**, **Low to Moderate Risk** (depending operation)\n> This option first creates chunks from local files for the database, then fetches data. Consequently, only chunks missing locally are transferred. However, all metadata is taken from the remote source.\n> Local files are then compared against this metadata at launch. The content considered newer will overwrite the older one (by modified time). This outcome is then synchronised back to the remote database.\n> This is generally safe if local files are genuinely the latest timestamp. However, it can cause problems if a file has a newer timestamp but older content (like the initial `welcome.md`).\n> This uses less CPU and faster than \"Create a local database once before fetching\", but it may lead to data loss if not used carefully.\n> ## Fetch everything from the remote.\n> **High Traffic**, **Low CPU**, **Low to Moderate Risk** (depending operation)\n> All things will be fetched from the remote.\n> Similar to the Create local file chunks before fetching, but all chunks are fetched from the remote source.\n> This is the most traditional way to fetch, typically consuming the most network traffic and time. It also carries a similar risk of overwriting remote files to the 'Create local file chunks before fetching' option.\n> However, it is often considered the most stable method because it is the longest-established and most straightforward approach.",
+  "RedFlag.Fetch.Method.Desc":
+    "How do you want to fetch?\n- Create a local database once before fetching.\n  **Low Traffic**, **High CPU**, **Low Risk**\n  Recommended if ...\n  - Files possibly inconsistent\n  - Files were not so much\n- Create local file chunks before fetching.\n  **Low Traffic**, **Moderate CPU**, **Low to Moderate Risk**\n  Recommended if ...\n  - Files probably consistent\n  - You have a lot of files.\n- Fetch everything from the remote.\n  **High Traffic**, **Low CPU**, **Low to Moderate Risk**\n\n>[!INFO]- Details\n> ## Create a local database once before fetching.\n> **Low Traffic**, **High CPU**, **Low Risk**\n> This option first creates a local database using existing local files before fetching data from the remote source.\n> If matching files exist both locally and remotely, only the differences between them will be transferred.\n> However, files present in both locations will initially be handled as conflicted files. They will be resolved automatically if they are not actually conflicted, but this process may take time.\n> This is generally the safest method, minimizing data loss risk.\n> ## Create local file chunks before fetching.\n> **Low Traffic**, **Moderate CPU**, **Low to Moderate Risk** (depending operation)\n> This option first creates chunks from local files for the database, then fetches data. Consequently, only chunks missing locally are transferred. However, all metadata is taken from the remote source.\n> Local files are then compared against this metadata at launch. The content considered newer will overwrite the older one (by modified time). This outcome is then synchronised back to the remote database.\n> This is generally safe if local files are genuinely the latest timestamp. However, it can cause problems if a file has a newer timestamp but older content (like the initial `welcome.md`).\n> This uses less CPU and faster than \"Create a local database once before fetching\", but it may lead to data loss if not used carefully.\n> ## Fetch everything from the remote.\n> **High Traffic**, **Low CPU**, **Low to Moderate Risk** (depending operation)\n> All things will be fetched from the remote.\n> Similar to the Create local file chunks before fetching, but all chunks are fetched from the remote source.\n> This is the most traditional way to fetch, typically consuming the most network traffic and time. It also carries a similar risk of overwriting remote files to the 'Create local file chunks before fetching' option.\n> However, it is often considered the most stable method because it is the longest-established and most straightforward approach.",
   "RedFlag.Fetch.Method.FetchSafer": "Create a local database once before fetching",
   "RedFlag.Fetch.Method.FetchSmoother": "Create local file chunks before fetching",
   "RedFlag.Fetch.Method.FetchTraditional": "Fetch everything from the remote",
   "RedFlag.Fetch.Method.Title": "How do you want to fetch?",
   "RedFlag.FetchRemoteConfig.Buttons.Cancel": "No, use local settings",
   "RedFlag.FetchRemoteConfig.Buttons.Fetch": "Yes, fetch and apply remote settings",
-  "RedFlag.FetchRemoteConfig.Message": "Do you want to fetch and apply remotely stored preference settings to the device?",
+  "RedFlag.FetchRemoteConfig.Message":
+    "Do you want to fetch and apply remotely stored preference settings to the device?",
   "RedFlag.FetchRemoteConfig.Title": "Fetch Remote Configuration",
-  "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.": "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.",
-  "Reducing the frequency with which on-disk changes are reflected into the DB": "Reducing the frequency with which on-disk changes are reflected into the DB",
-  "Refresh": "Refresh",
-  "Region": "Region",
+  "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.":
+    "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.",
+  "Reducing the frequency with which on-disk changes are reflected into the DB":
+    "Reducing the frequency with which on-disk changes are reflected into the DB",
+  Refresh: "Refresh",
+  Region: "Region",
   "Relay settings": "Relay settings",
-  "Reload": "Reload",
-  "Remediation": "Remediation",
+  Reload: "Reload",
+  Remediation: "Remediation",
   "Remediation Setting Changed": "Remediation Setting Changed",
   "Remote Database Tweak (In sunset)": "Remote Database Tweak (In sunset)",
   "Remote Databases": "Remote Databases",
@@ -972,14 +1170,15 @@ export const englishMessages = {
   "Remote only": "Remote only",
   "Remote server type": "Remote server type",
   "Remote Type": "Remote Type",
-  "Rename": "Rename",
+  Rename: "Rename",
   "Replicate now": "Replicate now",
-  "Replicating": "Replicating",
+  Replicating: "Replicating",
   "Replicating...": "Replicating...",
   "Replicator.Dialogue.Locked.Action.Dismiss": "Cancel for reconfirmation",
   "Replicator.Dialogue.Locked.Action.Fetch": "Reset Synchronisation on This Device",
   "Replicator.Dialogue.Locked.Action.Unlock": "Unlock the remote database",
-  "Replicator.Dialogue.Locked.Message": "Remote database is locked. This is due to a rebuild on one of the terminals.\nThe device is therefore asked to withhold the connection to avoid database corruption.\n\nThere are three options that we can do:\n\n- Reset Synchronisation on This Device\n  The most preferred and reliable way. This will dispose the local database once, and reset all synchronisation information from the remote database again, In most case, we can perform this safely. However, it takes some time and should be done in stable network.\n- Unlock the remote database\n  This method can only be used if we are already reliably synchronised by other replication methods. This does not simply mean that we have the same files. If you are not sure, you should avoid it.\n- Cancel for reconfirmation\n    This will cancel the operation. And we will asked again on next request.\n",
+  "Replicator.Dialogue.Locked.Message":
+    "Remote database is locked. This is due to a rebuild on one of the terminals.\nThe device is therefore asked to withhold the connection to avoid database corruption.\n\nThere are three options that we can do:\n\n- Reset Synchronisation on This Device\n  The most preferred and reliable way. This will dispose the local database once, and reset all synchronisation information from the remote database again, In most case, we can perform this safely. However, it takes some time and should be done in stable network.\n- Unlock the remote database\n  This method can only be used if we are already reliably synchronised by other replication methods. This does not simply mean that we have the same files. If you are not sure, you should avoid it.\n- Cancel for reconfirmation\n    This will cancel the operation. And we will asked again on next request.\n",
   "Replicator.Dialogue.Locked.Message.Fetch": "Fetch all has been scheduled. Plug-in will be restarted to perform it.",
   "Replicator.Dialogue.Locked.Message.Unlocked": "The remote database has been unlocked. Please retry the operation.",
   "Replicator.Dialogue.Locked.Title": "Locked",
@@ -987,58 +1186,67 @@ export const englishMessages = {
   "Replicator.Message.InitialiseFatalError": "No replicator is available, this is the fatal error.",
   "Replicator.Message.Pending": "Some file events are pending. Replication has been cancelled.",
   "Replicator.Message.SomeModuleFailed": "Replication has been cancelled by some module failure",
-  "Replicator.Message.VersionUpFlash": "Remote synchronisation is paused for compatibility review. Run the 'Review why synchronisation is paused' command for details and available actions.",
+  "Replicator.Message.VersionUpFlash":
+    "Remote synchronisation is paused for compatibility review. Run the 'Review why synchronisation is paused' command for details and available actions.",
   "Requires restart of Obsidian": "Requires restart of Obsidian",
   "Requires restart of Obsidian.": "Requires restart of Obsidian.",
   "Rerun Onboarding Wizard": "Rerun Onboarding Wizard",
-  "Rerun the onboarding wizard to set up Self-hosted LiveSync again.": "Rerun the onboarding wizard to set up Self-hosted LiveSync again.",
+  "Rerun the onboarding wizard to set up Self-hosted LiveSync again.":
+    "Rerun the onboarding wizard to set up Self-hosted LiveSync again.",
   "Rerun Wizard": "Rerun Wizard",
   "Rescan and send": "Rescan and send",
   "Rescan local changes and send": "Rescan local changes and send",
   "Rescan remote Journals and receive": "Rescan remote Journals and receive",
-  "Resend": "Resend",
+  Resend: "Resend",
   "Resend all chunks to the remote.": "Resend all chunks to the remote.",
-  "Reset": "Reset",
+  Reset: "Reset",
   "Reset all": "Reset all",
   "Reset all journal counter": "Reset all journal counter",
   "Reset and Resume Synchronisation": "Reset and Resume Synchronisation",
   "Reset journal received history": "Reset journal received history",
   "Reset journal sent history": "Reset journal sent history",
-  "Reset notification threshold and check the remote database usage": "Reset notification threshold and check the remote database usage",
+  "Reset notification threshold and check the remote database usage":
+    "Reset notification threshold and check the remote database usage",
   "Reset received": "Reset received",
   "Reset sent history": "Reset sent history",
   "Reset Synchronisation information": "Reset Synchronisation information",
   "Reset Synchronisation on This Device": "Reset Synchronisation on This Device",
-  "Reset the remote storage size threshold and check the remote storage size again.": "Reset the remote storage size threshold and check the remote storage size again.",
+  "Reset the remote storage size threshold and check the remote storage size again.":
+    "Reset the remote storage size threshold and check the remote storage size again.",
   "Resolve All": "Resolve All",
   "Resolve all conflicted files": "Resolve all conflicted files",
   "Resolve All conflicted files by the newer one": "Resolve All conflicted files by the newer one",
-  "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.": "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.",
+  "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.":
+    "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.",
   "Restart and Fetch Data": "Restart and Fetch Data",
   "Restart and Initialise Server": "Restart and Initialise Server",
   "Restart Now": "Restart Now",
-  "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and display may be inconsistent. Are you sure to restart now?": "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and display may be inconsistent. Are you sure to restart now?",
+  "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and display may be inconsistent. Are you sure to restart now?":
+    "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and display may be inconsistent. Are you sure to restart now?",
   "Restore or reconstruct local database from remote.": "Restore or reconstruct local database from remote.",
   "Restore retained content": "Restore retained content",
   "Restore this content": "Restore this content",
-  "Rev": "Rev",
+  Rev: "Rev",
   "Revert changes": "Revert changes",
-  "Revoke": "Revoke",
+  Revoke: "Revoke",
   "Room ID": "Room ID",
   "Room ID suffix:": "Room ID suffix:",
   "Rotation Duration": "Rotation Duration",
   "Run Doctor": "Run Doctor",
   "S3/MinIO/R2 Configuration": "S3/MinIO/R2 Configuration",
   "S3/MinIO/R2 Object Storage": "S3/MinIO/R2 Object Storage",
-  "Same": "Same",
+  Same: "Same",
   "Same or local only": "Same or local only",
   "Save and Apply": "Save and Apply",
   "Save revision copy": "Save revision copy",
-  "Save settings to a markdown file. You will be notified when new settings arrive. You can set different files by the platform.": "Save settings to a markdown file. You will be notified when new settings arrive. You can set different files by the platform.",
+  "Save settings to a markdown file. You will be notified when new settings arrive. You can set different files by the platform.":
+    "Save settings to a markdown file. You will be notified when new settings arrive. You can set different files by the platform.",
   "Save without connecting": "Save without connecting",
   "Saved revision to ${FILE}": "Saved revision to ${FILE}",
-  "Saving will be performed forcefully after this number of seconds.": "Saving will be performed forcefully after this number of seconds.",
-  "Saving without a successful connection test keeps this profile, but automatic synchronisation may fail until the connection is corrected.": "Saving without a successful connection test keeps this profile, but automatic synchronisation may fail until the connection is corrected.",
+  "Saving will be performed forcefully after this number of seconds.":
+    "Saving will be performed forcefully after this number of seconds.",
+  "Saving without a successful connection test keeps this profile, but automatic synchronisation may fail until the connection is corrected.":
+    "Saving without a successful connection test keeps this profile, but automatic synchronisation may fail until the connection is corrected.",
   "Scan a QR Code (Recommended for mobile)": "Scan a QR Code (Recommended for mobile)",
   "Scan changes": "Scan changes",
   "Scan changes on customization sync": "Scan changes on customization sync",
@@ -1050,12 +1258,14 @@ export const englishMessages = {
   "Scan for hidden files before replication": "Scan for hidden files before replication",
   "Scan hidden files periodically": "Scan hidden files periodically",
   "Scan QR Code": "Scan QR Code",
-  "Scan the QR code displayed on an active device using this device's camera.": "Scan the QR code displayed on an active device using this device's camera.",
+  "Scan the QR code displayed on an active device using this device's camera.":
+    "Scan the QR code displayed on an active device using this device's camera.",
   "Schedule and Restart": "Schedule and Restart",
   "Scram Switches": "Scram Switches",
   "Scram!": "Scram!",
   "Seconds, 0 to disable": "Seconds, 0 to disable",
-  "Seconds. Saving to the local database will be delayed until this value after we stop typing or saving.": "Seconds. Saving to the local database will be delayed until this value after we stop typing or saving.",
+  "Seconds. Saving to the local database will be delayed until this value after we stop typing or saving.":
+    "Seconds. Saving to the local database will be delayed until this value after we stop typing or saving.",
   "Secret Access Key": "Secret Access Key",
   "Secret Key": "Secret Key",
   "Select active P2P remote": "Select active P2P remote",
@@ -1063,27 +1273,36 @@ export const englishMessages = {
   "Select Flagged Shiny": "Select Flagged Shiny",
   "Select P2P remote...": "Select P2P remote...",
   "Select the database adapter to use.": "Select the database adapter to use.",
-  "Selecting this option will result in the current data on this device being used to initialise the server. Any existing data on the server will be completely overwritten.": "Selecting this option will result in the current data on this device being used to initialise the server. Any existing data on the server will be completely overwritten.",
-  "Selecting this option will result in this device joining the existing server. You need to fetching the existing synchronisation data from the server to this device.": "Selecting this option will result in this device joining the existing server. You need to fetching the existing synchronisation data from the server to this device.",
-  "Selective": "Selective",
-  "Send": "Send",
+  "Selecting this option will result in the current data on this device being used to initialise the server. Any existing data on the server will be completely overwritten.":
+    "Selecting this option will result in the current data on this device being used to initialise the server. Any existing data on the server will be completely overwritten.",
+  "Selecting this option will result in this device joining the existing server. You need to fetching the existing synchronisation data from the server to this device.":
+    "Selecting this option will result in this device joining the existing server. You need to fetching the existing synchronisation data from the server to this device.",
+  Selective: "Selective",
+  Send: "Send",
   "Send chunks": "Send chunks",
-  "SENDING": "SENDING",
+  SENDING: "SENDING",
   "Server URI": "Server URI",
-  "SESSION": "SESSION",
-  "Setting.GenerateKeyPair.Desc": "We have generated a key pair!\n\nNote: This key pair will never be shown again. Please save it in a safe place. If you have lost it, you need to generate a new key pair.\nNote 2: The public key is in spki format, and the Private key is in pkcs8 format. For the sake of convenience, newlines are converted to `\\n` in public key.\nNote 3: The public key should be configured in the remote database, and the private key should be configured in local devices.\n\n>[!FOR YOUR EYES ONLY]-\n> <div class=\"sls-keypair\">\n>\n> ### Public Key\n> ```\n${public_key}\n> ```\n>\n> ### Private Key\n> ```\n${private_key}\n> ```\n>\n> </div>\n\n>[!Both for copying]-\n>\n> <div class=\"sls-keypair\">\n>\n> ```\n${public_key}\n${private_key}\n> ```\n>\n> </div>\n\n",
+  SESSION: "SESSION",
+  "Setting.GenerateKeyPair.Desc":
+    'We have generated a key pair!\n\nNote: This key pair will never be shown again. Please save it in a safe place. If you have lost it, you need to generate a new key pair.\nNote 2: The public key is in spki format, and the Private key is in pkcs8 format. For the sake of convenience, newlines are converted to `\\n` in public key.\nNote 3: The public key should be configured in the remote database, and the private key should be configured in local devices.\n\n>[!FOR YOUR EYES ONLY]-\n> <div class="sls-keypair">\n>\n> ### Public Key\n> ```\n${public_key}\n> ```\n>\n> ### Private Key\n> ```\n${private_key}\n> ```\n>\n> </div>\n\n>[!Both for copying]-\n>\n> <div class="sls-keypair">\n>\n> ```\n${public_key}\n${private_key}\n> ```\n>\n> </div>\n\n',
   "Setting.GenerateKeyPair.Title": "New key pair has been generated!",
   "Setting.TroubleShooting": "TroubleShooting",
   "Setting.TroubleShooting.Doctor": "Setting Doctor",
   "Setting.TroubleShooting.Doctor.Desc": "Detects non optimal settings. (Same as during migration)",
   "Setting.TroubleShooting.ScanBrokenFiles": "Scan for broken files",
   "Setting.TroubleShooting.ScanBrokenFiles.Desc": "Scans for files that are not stored correctly in the database.",
-  "SettingService.ConfigurationCouldNotBeDecrypted": "Existing configuration could not be decrypted. The configuration key was not changed.",
-  "SettingService.ConfigurationEncryptionSaveFailed": "Configuration encryption could not be saved. Verify the saved settings and device key before retrying.",
-  "SettingService.ConfigurationPassphraseCancelled": "Configuration passphrase entry was cancelled or unavailable. Start-up was stopped; saved settings were retained.",
-  "SettingService.ConfigurationPassphraseDeviceLocalDescription": "This passphrase stays on this device. When another device needs to decrypt protected settings without a saved key, enter the same passphrase at start-up.",
-  "SettingService.ConfigurationPassphraseRetryTitle": "Configuration could not be decrypted. Enter the configuration passphrase again.",
-  "SettingService.ConfigurationPassphraseRollbackFailed": "The configuration passphrase could not be restored after a write failure. Verify the saved settings and device key before retrying.",
+  "SettingService.ConfigurationCouldNotBeDecrypted":
+    "Existing configuration could not be decrypted. The configuration key was not changed.",
+  "SettingService.ConfigurationEncryptionSaveFailed":
+    "Configuration encryption could not be saved. Verify the saved settings and device key before retrying.",
+  "SettingService.ConfigurationPassphraseCancelled":
+    "Configuration passphrase entry was cancelled or unavailable. Start-up was stopped; saved settings were retained.",
+  "SettingService.ConfigurationPassphraseDeviceLocalDescription":
+    "This passphrase stays on this device. When another device needs to decrypt protected settings without a saved key, enter the same passphrase at start-up.",
+  "SettingService.ConfigurationPassphraseRetryTitle":
+    "Configuration could not be decrypted. Enter the configuration passphrase again.",
+  "SettingService.ConfigurationPassphraseRollbackFailed":
+    "The configuration passphrase could not be restored after a write failure. Verify the saved settings and device key before retrying.",
   "SettingService.ConfigurationPassphraseTitle": "Configuration passphrase",
   "SettingTab.Message.AskRebuild": "Your changes require fetching from the remote database. Do you want to proceed?",
   "Setup Complete: Preparing to Fetch Synchronisation Data": "Setup Complete: Preparing to Fetch Synchronisation Data",
@@ -1095,42 +1314,57 @@ export const englishMessages = {
   "Setup.Apply.Buttons.ApplyAndRebuild": "Apply and Rebuild",
   "Setup.Apply.Buttons.Cancel": "Discard and Cancel",
   "Setup.Apply.Buttons.OnlyApply": "Only Apply",
-  "Setup.Apply.Message": "The new configuration is ready. Let us proceed to apply it.\nThere are several ways to apply this:\n\n- Apply and Fetch\n  Configure this device as a new client. After applying, synchronise from the remote server.\n- Apply and Merge\n  Configure on a device that already has the file. It processes the local files and transfers the differences. Conflicts may arise.\n- Apply and Rebuild\n  Rebuild the remote using local files. This is typically done if the server becomes corrupted or we wish to start from scratch.\n  Other devices will be locked and required to re-fetch.\n- Only Apply\n  Apply only. Conflicts may arise if a rebuild is required.",
+  "Setup.Apply.Message":
+    "The new configuration is ready. Let us proceed to apply it.\nThere are several ways to apply this:\n\n- Apply and Fetch\n  Configure this device as a new client. After applying, synchronise from the remote server.\n- Apply and Merge\n  Configure on a device that already has the file. It processes the local files and transfers the differences. Conflicts may arise.\n- Apply and Rebuild\n  Rebuild the remote using local files. This is typically done if the server becomes corrupted or we wish to start from scratch.\n  Other devices will be locked and required to re-fetch.\n- Only Apply\n  Apply only. Conflicts may arise if a rebuild is required.",
   "Setup.Apply.Title": "Apply new configuration from the ${method}",
-  "Setup.Apply.WarningRebuildRecommended": "NOTE: after adjusting the settings, it has been determined that a rebuild is required; Just Import is not recommended.",
+  "Setup.Apply.WarningRebuildRecommended":
+    "NOTE: after adjusting the settings, it has been determined that a rebuild is required; Just Import is not recommended.",
   "Setup.Doctor.Buttons.No": "No, please use the settings in the URI as is",
   "Setup.Doctor.Buttons.Yes": "Yes, please consult the doctor",
-  "Setup.Doctor.Message": "Self-hosted LiveSync has gradually become longer in history and some recommended settings have changed.\n\nNow, setup is a very good time to do this.\n\nDo you want to run Doctor to check if the imported settings are optimal compared to the latest state?",
+  "Setup.Doctor.Message":
+    "Self-hosted LiveSync has gradually become longer in history and some recommended settings have changed.\n\nNow, setup is a very good time to do this.\n\nDo you want to run Doctor to check if the imported settings are optimal compared to the latest state?",
   "Setup.Doctor.Title": "Do you want to consult the doctor?",
   "Setup.FetchRemoteConf.Buttons.Fetch": "Yes, please fetch the configuration",
   "Setup.FetchRemoteConf.Buttons.Skip": "No, please use the settings in the URI",
-  "Setup.FetchRemoteConf.Message": "If we have already synchronised once with another device, the remote database stores the suitable configuration values between the synchronised devices. The plug-in would like to retrieve them for robust configuration.\n\nHowever, we have to make sure the one thing. Are we currently in a situation where we can access the network safely and retrieve the settings?\n\nNote: Mostly, you are safe to do this, that your remote database is hosted with a SSL certificate, and your network is not compromised.",
+  "Setup.FetchRemoteConf.Message":
+    "If we have already synchronised once with another device, the remote database stores the suitable configuration values between the synchronised devices. The plug-in would like to retrieve them for robust configuration.\n\nHowever, we have to make sure the one thing. Are we currently in a situation where we can access the network safely and retrieve the settings?\n\nNote: Mostly, you are safe to do this, that your remote database is hosted with a SSL certificate, and your network is not compromised.",
   "Setup.FetchRemoteConf.Title": "Fetch configuration from remote database?",
-  "Setup.QRCode": "We have generated a QR code to transfer the settings. Scan the QR code with your phone or other device.\n\n> [!warning]\n> **Note: The QR code is not encrypted.** Keep it private while it is displayed on screen.\n\n<div class=\"sls-qr\">${qr_image}</div>",
+  "Setup.QRCode":
+    'We have generated a QR code to transfer the settings. Scan the QR code with your phone or other device.\n\n> [!warning]\n> **Note: The QR code is not encrypted.** Keep it private while it is displayed on screen.\n\n<div class="sls-qr">${qr_image}</div>',
   "Setup.RemoteE2EE.AdvancedTitle": "Advanced",
-  "Setup.RemoteE2EE.AlgorithmWarning": "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.",
+  "Setup.RemoteE2EE.AlgorithmWarning":
+    "Changing the encryption algorithm will prevent access to any data previously encrypted with a different algorithm. Ensure that all your devices are configured to use the same algorithm to maintain access to your data.",
   "Setup.RemoteE2EE.ButtonCancel": "Cancel",
   "Setup.RemoteE2EE.ButtonProceed": "Proceed",
-  "Setup.RemoteE2EE.DefaultAlgorithmDesc": "In most cases, you should stick with the default algorithm (${algorithm}). This setting is only required if you have an existing Vault encrypted in a different format.",
+  "Setup.RemoteE2EE.DefaultAlgorithmDesc":
+    "In most cases, you should stick with the default algorithm (${algorithm}). This setting is only required if you have an existing Vault encrypted in a different format.",
   "Setup.RemoteE2EE.Guidance": "Please configure your end-to-end encryption settings.",
   "Setup.RemoteE2EE.LabelEncrypt": "End-to-End Encryption",
   "Setup.RemoteE2EE.LabelEncryptionAlgorithm": "Encryption Algorithm",
   "Setup.RemoteE2EE.LabelObfuscateProperties": "Obfuscate Properties",
-  "Setup.RemoteE2EE.MultiDestinationWarning": "This setting must be the same even when connecting to multiple synchronisation destinations.",
-  "Setup.RemoteE2EE.ObfuscatePropertiesDesc": "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.",
-  "Setup.RemoteE2EE.PassphraseValidationLine1": "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.",
-  "Setup.RemoteE2EE.PassphraseValidationLine2": "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted. Please understand that this is intended behaviour.",
+  "Setup.RemoteE2EE.MultiDestinationWarning":
+    "This setting must be the same even when connecting to multiple synchronisation destinations.",
+  "Setup.RemoteE2EE.ObfuscatePropertiesDesc":
+    "Obfuscating properties (e.g., path of file, size, creation and modification dates) adds an additional layer of security by making it harder to identify the structure and names of your files and folders on the remote server. This helps protect your privacy and makes it more difficult for unauthorized users to infer information about your data.",
+  "Setup.RemoteE2EE.PassphraseValidationLine1":
+    "Please be aware that the End-to-End Encryption passphrase is not validated until the synchronisation process actually commences. This is a security measure designed to protect your data.",
+  "Setup.RemoteE2EE.PassphraseValidationLine2":
+    "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted. Please understand that this is intended behaviour.",
   "Setup.RemoteE2EE.PlaceholderPassphrase": "Enter your passphrase",
-  "Setup.RemoteE2EE.StronglyRecommendedLine1": "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.",
-  "Setup.RemoteE2EE.StronglyRecommendedLine2": "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.",
+  "Setup.RemoteE2EE.StronglyRecommendedLine1":
+    "Enabling end-to-end encryption ensures that your data is encrypted on your device before being sent to the remote server. This means that even if someone gains access to the server, they won't be able to read your data without the passphrase. Make sure to remember your passphrase, as it will be required to decrypt your data on other devices.",
+  "Setup.RemoteE2EE.StronglyRecommendedLine2":
+    "Also, please note that if you are using Peer-to-Peer synchronization, this configuration will be used when you switch to other methods and connect to a remote server in the future.",
   "Setup.RemoteE2EE.StronglyRecommendedTitle": "Strongly Recommended",
   "Setup.RemoteE2EE.Title": "End-to-End Encryption",
   "Setup.ScanQRCode.ButtonClose": "Close this dialog",
   "Setup.ScanQRCode.Guidance": "Please follow the steps below to import settings from your existing device.",
   "Setup.ScanQRCode.Step1": "On this device, please keep this Vault open.",
   "Setup.ScanQRCode.Step2": "On the source device, open Obsidian.",
-  "Setup.ScanQRCode.Step3": "On the source device, from the command palette, run the 'Show settings as a QR code' command.",
-  "Setup.ScanQRCode.Step4": "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.",
+  "Setup.ScanQRCode.Step3":
+    "On the source device, from the command palette, run the 'Show settings as a QR code' command.",
+  "Setup.ScanQRCode.Step4":
+    "On this device, switch to the camera app or use a QR code scanner to scan the displayed QR code.",
   "Setup.ScanQRCode.Title": "Scan QR Code",
   "Setup.ShowQRCode": "Show QR code",
   "Setup.ShowQRCode.Desc": "Show QR code to transfer the settings.",
@@ -1138,18 +1372,24 @@ export const englishMessages = {
   "Setup.UseSetupURI.ButtonProceed": "Test Settings and Continue",
   "Setup.UseSetupURI.ErrorFailedToParse": "Failed to parse the Setup URI. Please check the URI and passphrase.",
   "Setup.UseSetupURI.ErrorPassphraseRequired": "Please enter the vault passphrase.",
-  "Setup.UseSetupURI.GuidanceLine1": "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.",
-  "Setup.UseSetupURI.GuidanceLine2": "Note that you can generate a new Setup URI by running the \"Copy settings as a new Setup URI\" command in the command palette.",
+  "Setup.UseSetupURI.GuidanceLine1":
+    "Please enter the Setup URI that was generated during server installation or on another device, along with the vault passphrase.",
+  "Setup.UseSetupURI.GuidanceLine2":
+    'Note that you can generate a new Setup URI by running the "Copy settings as a new Setup URI" command in the command palette.',
   "Setup.UseSetupURI.InvalidInfo": "The Setup URI is invalid. Please check it and try again.",
   "Setup.UseSetupURI.LabelPassphrase": "Vault passphrase",
   "Setup.UseSetupURI.LabelSetupURI": "Setup URI",
   "Setup.UseSetupURI.PlaceholderPassphrase": "Enter your vault passphrase",
   "Setup.UseSetupURI.Title": "Enter Setup URI",
   "Setup.UseSetupURI.ValidInfo": "The Setup URI is valid and ready to use.",
-  "Should we keep folders that don't have any files inside?": "Should we keep folders that don't have any files inside?",
-  "Should we only check for conflicts when a file is opened?": "Should we only check for conflicts when a file is opened?",
-  "Should we prompt you about conflicting files when a file is opened?": "Should we prompt you about conflicting files when a file is opened?",
-  "Should we prompt you for every single merge, even if we can safely merge automatcially?": "Should we prompt you for every single merge, even if we can safely merge automatcially?",
+  "Should we keep folders that don't have any files inside?":
+    "Should we keep folders that don't have any files inside?",
+  "Should we only check for conflicts when a file is opened?":
+    "Should we only check for conflicts when a file is opened?",
+  "Should we prompt you about conflicting files when a file is opened?":
+    "Should we prompt you about conflicting files when a file is opened?",
+  "Should we prompt you for every single merge, even if we can safely merge automatcially?":
+    "Should we prompt you for every single merge, even if we can safely merge automatcially?",
   "Show full banner": "Show full banner",
   "Show history": "Show history",
   "Show icon only": "Show icon only",
@@ -1163,17 +1403,20 @@ export const englishMessages = {
   "Signaling Server Connection": "Signaling Server Connection",
   "Signalling Relays": "Signalling Relays",
   "Signalling Status": "Signalling Status",
-  "Since you have chosen to overwrite all local files with remote data, **how would you like to handle local files that are not present in the remote database?**\n\n- **${DELETE_ALL}**: Local-only files and remote-deleted files will be removed.\n  This option will make your local vault exactly the same as the remote database, but please make sure you have a backup if there is any important data in your vault.\n- **${DELETE_NONE}**: All existing local files will be preserved.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.": "Since you have chosen to overwrite all local files with remote data, **how would you like to handle local files that are not present in the remote database?**\n\n- **${DELETE_ALL}**: Local-only files and remote-deleted files will be removed.\n  This option will make your local vault exactly the same as the remote database, but please make sure you have a backup if there is any important data in your vault.\n- **${DELETE_NONE}**: All existing local files will be preserved.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.",
+  "Since you have chosen to overwrite all local files with remote data, **how would you like to handle local files that are not present in the remote database?**\n\n- **${DELETE_ALL}**: Local-only files and remote-deleted files will be removed.\n  This option will make your local vault exactly the same as the remote database, but please make sure you have a backup if there is any important data in your vault.\n- **${DELETE_NONE}**: All existing local files will be preserved.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.":
+    "Since you have chosen to overwrite all local files with remote data, **how would you like to handle local files that are not present in the remote database?**\n\n- **${DELETE_ALL}**: Local-only files and remote-deleted files will be removed.\n  This option will make your local vault exactly the same as the remote database, but please make sure you have a backup if there is any important data in your vault.\n- **${DELETE_NONE}**: All existing local files will be preserved.\n  This option will keep all your local files, but it may cause duplicates if there are files that exist on local but not on remote. You can clean up these duplicates manually after the synchronisation.",
   "Skip and close": "Skip and close",
-  "Snippets": "Snippets",
-  "Some devices have differing progress values (max: ${maxProgress}, min: ${minProgress}).\nThis may indicate that some devices have not completed synchronisation, which could lead to conflicts. Strongly recommend confirming that all devices are synchronised before proceeding.": "Some devices have differing progress values (max: ${maxProgress}, min: ${minProgress}).\nThis may indicate that some devices have not completed synchronisation, which could lead to conflicts. Strongly recommend confirming that all devices are synchronised before proceeding.",
-  "Some files failed to synchronise. What would you like to do?": "Some files failed to synchronise. What would you like to do?",
+  Snippets: "Snippets",
+  "Some devices have differing progress values (max: ${maxProgress}, min: ${minProgress}).\nThis may indicate that some devices have not completed synchronisation, which could lead to conflicts. Strongly recommend confirming that all devices are synchronised before proceeding.":
+    "Some devices have differing progress values (max: ${maxProgress}, min: ${minProgress}).\nThis may indicate that some devices have not completed synchronisation, which could lead to conflicts. Strongly recommend confirming that all devices are synchronised before proceeding.",
+  "Some files failed to synchronise. What would you like to do?":
+    "Some files failed to synchronise. What would you like to do?",
   "Start Broadcasting": "Start Broadcasting",
   "Start change-broadcasting on Connect": "Start change-broadcasting on Connect",
   "Start Sync & Close": "Start Sync & Close",
   "Starts synchronisation when a file is saved.": "Starts synchronisation when a file is saved.",
-  "Stat": "Stat",
-  "Stats": "Stats",
+  Stat: "Stat",
+  Stats: "Stats",
   "Stop ⚡": "Stop ⚡",
   "Stop Broadcasting": "Stop Broadcasting",
   "Stop reflecting database changes to storage files.": "Stop reflecting database changes to storage files.",
@@ -1186,7 +1429,7 @@ export const englishMessages = {
   "Suspend file watching": "Suspend file watching",
   "Switch to IDB": "Switch to IDB",
   "Switch to IndexedDB": "Switch to IndexedDB",
-  "Sync": "Sync",
+  Sync: "Sync",
   "Sync after merging file": "Sync after merging file",
   "Sync automatically after merging files": "Sync automatically after merging files",
   "Sync Mode": "Sync Mode",
@@ -1196,79 +1439,129 @@ export const englishMessages = {
   "Sync on Startup": "Sync on Startup",
   "Sync once": "Sync once",
   "Synchronisation Issues Detected": "Synchronisation Issues Detected",
-  "Synchronisation utilising journal files. You must have set up an S3/MinIO/R2 compatible object storage.": "Synchronisation utilising journal files. You must have set up an S3/MinIO/R2 compatible object storage.",
+  "Synchronisation utilising journal files. You must have set up an S3/MinIO/R2 compatible object storage.":
+    "Synchronisation utilising journal files. You must have set up an S3/MinIO/R2 compatible object storage.",
   "Synchronising files": "Synchronising files",
-  "Syncing": "Syncing",
+  Syncing: "Syncing",
   "Syncing...": "Syncing...",
   "Target patterns": "Target patterns",
   "Test connection and save": "Test connection and save",
   "Test Settings and Continue": "Test Settings and Continue",
-  "Testing only - Resolve file conflicts by syncing newer copies of the file, this can overwrite modified files. Be Warned.": "Testing only - Resolve file conflicts by syncing newer copies of the file, this can overwrite modified files. Be Warned.",
+  "Testing only - Resolve file conflicts by syncing newer copies of the file, this can overwrite modified files. Be Warned.":
+    "Testing only - Resolve file conflicts by syncing newer copies of the file, this can overwrite modified files. Be Warned.",
   "The algorithm used for JWT authentication.": "The algorithm used for JWT authentication.",
-  "The Application ID for P2P connection. This should be same among your devices. Default is 'self-hosted-livesync' and could not be modified from the UI.": "The Application ID for P2P connection. This should be same among your devices. Default is 'self-hosted-livesync' and could not be modified from the UI.",
-  "The connection test cannot add a signalling relay while P2P is active. Use the active relay settings, or disconnect P2P before testing.": "The connection test cannot add a signalling relay while P2P is active. Use the active relay settings, or disconnect P2P before testing.",
-  "The connection to the server has been configured successfully. As the next step,": "The connection to the server has been configured successfully. As the next step,",
+  "The Application ID for P2P connection. This should be same among your devices. Default is 'self-hosted-livesync' and could not be modified from the UI.":
+    "The Application ID for P2P connection. This should be same among your devices. Default is 'self-hosted-livesync' and could not be modified from the UI.",
+  "The connection test cannot add a signalling relay while P2P is active. Use the active relay settings, or disconnect P2P before testing.":
+    "The connection test cannot add a signalling relay while P2P is active. Use the active relay settings, or disconnect P2P before testing.",
+  "The connection to the server has been configured successfully. As the next step,":
+    "The connection to the server has been configured successfully. As the next step,",
   "The credential/password for the TURN servers.": "The credential/password for the TURN servers.",
   "The delay for consecutive on-demand fetches": "The delay for consecutive on-demand fetches",
-  "The files in this Vault are almost identical to the server's.": "The files in this Vault are almost identical to the server's.",
-  "The folder prefix does not end with '/'. Without the slash, it may overlap with another folder prefix.": "The folder prefix does not end with '/'. Without the slash, it may overlap with another folder prefix.",
-  "The following accepted nodes are missing its node information:\n- ${missingNodes}\n\nThis indicates that they have not been connected for some time or have been left on an older version.\nIt is preferable to update all devices if possible. If you have any devices that are no longer in use, you can clear all accepted nodes by locking the remote once.": "The following accepted nodes are missing its node information:\n- ${missingNodes}\n\nThis indicates that they have not been connected for some time or have been left on an older version.\nIt is preferable to update all devices if possible. If you have any devices that are no longer in use, you can clear all accepted nodes by locking the remote once.",
-  "The Group ID and passphrase are used to identify your group of devices. Make sure to use the same Group ID and passphrase on all devices you want to synchronise.": "The Group ID and passphrase are used to identify your group of devices. Make sure to use the same Group ID and passphrase on all devices you want to synchronise.",
+  "The files in this Vault are almost identical to the server's.":
+    "The files in this Vault are almost identical to the server's.",
+  "The folder prefix does not end with '/'. Without the slash, it may overlap with another folder prefix.":
+    "The folder prefix does not end with '/'. Without the slash, it may overlap with another folder prefix.",
+  "The following accepted nodes are missing its node information:\n- ${missingNodes}\n\nThis indicates that they have not been connected for some time or have been left on an older version.\nIt is preferable to update all devices if possible. If you have any devices that are no longer in use, you can clear all accepted nodes by locking the remote once.":
+    "The following accepted nodes are missing its node information:\n- ${missingNodes}\n\nThis indicates that they have not been connected for some time or have been left on an older version.\nIt is preferable to update all devices if possible. If you have any devices that are no longer in use, you can clear all accepted nodes by locking the remote once.",
+  "The Group ID and passphrase are used to identify your group of devices. Make sure to use the same Group ID and passphrase on all devices you want to synchronise.":
+    "The Group ID and passphrase are used to identify your group of devices. Make sure to use the same Group ID and passphrase on all devices you want to synchronise.",
   "The Hash algorithm for chunk IDs": "The Hash algorithm for chunk IDs",
-  "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use IDB adapter instead.": "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use IDB adapter instead.",
-  "The key (PSK in HSxxx in base64, or private key in ESxxx in PEM) used for JWT authentication.": "The key (PSK in HSxxx in base64, or private key in ESxxx in PEM) used for JWT authentication.",
-  "The key ID. this should be matched with CouchDB->jwt_keys->ALG:_`kid`.": "The key ID. this should be matched with CouchDB->jwt_keys->ALG:_`kid`.",
-  "the latest synchronisation data will be downloaded from the server to this device.": "the latest synchronisation data will be downloaded from the server to this device.",
-  "the local database, that is to say the synchronisation information, must be reconstituted.": "the local database, that is to say the synchronisation information, must be reconstituted.",
+  "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use IDB adapter instead.":
+    "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use IDB adapter instead.",
+  "The key (PSK in HSxxx in base64, or private key in ESxxx in PEM) used for JWT authentication.":
+    "The key (PSK in HSxxx in base64, or private key in ESxxx in PEM) used for JWT authentication.",
+  "The key ID. this should be matched with CouchDB->jwt_keys->ALG:_`kid`.":
+    "The key ID. this should be matched with CouchDB->jwt_keys->ALG:_`kid`.",
+  "the latest synchronisation data will be downloaded from the server to this device.":
+    "the latest synchronisation data will be downloaded from the server to this device.",
+  "the local database, that is to say the synchronisation information, must be reconstituted.":
+    "the local database, that is to say the synchronisation information, must be reconstituted.",
   "The local Journal rescan and send completed.": "The local Journal rescan and send completed.",
-  "The local Journal rescan and send failed. Check the log for details before retrying.": "The local Journal rescan and send failed. Check the log for details before retrying.",
-  "The local Journal rescan and send stopped before completion. Run it again when ready.": "The local Journal rescan and send stopped before completion. Run it again when ready.",
-  "The maximum duration for which chunks can be incubated within the document. Chunks exceeding this period will graduate to independent chunks.": "The maximum duration for which chunks can be incubated within the document. Chunks exceeding this period will graduate to independent chunks.",
-  "The maximum number of chunks that can be incubated within the document. Chunks exceeding this number will immediately graduate to independent chunks.": "The maximum number of chunks that can be incubated within the document. Chunks exceeding this number will immediately graduate to independent chunks.",
-  "The maximum total size of chunks that can be incubated within the document. Chunks exceeding this size will immediately graduate to independent chunks.": "The maximum total size of chunks that can be incubated within the document. Chunks exceeding this size will immediately graduate to independent chunks.",
-  "The minimum interval for automatic synchronisation on event.": "The minimum interval for automatic synchronisation on event.",
-  "The Nostr relay servers to establish connections for P2P connections. Multiple servers can be separated by commas.": "The Nostr relay servers to establish connections for P2P connections. Multiple servers can be separated by commas.",
-  "The Passphrase for P2P connection. This should be same among your devices.": "The Passphrase for P2P connection. This should be same among your devices.",
-  "The remote database is locked for synchronisation to prevent vault corruption because this device is not marked as 'resolved'. Please back up your vault, reset the local database, and select 'Mark this device as resolved'. This warning will persist until replication confirms the device is resolved.": "The remote database is locked for synchronisation to prevent vault corruption because this device is not marked as 'resolved'. Please back up your vault, reset the local database, and select 'Mark this device as resolved'. This warning will persist until replication confirms the device is resolved.",
-  "The remote is already set up, and the configuration is compatible (or got compatible by this operation).": "The remote is already set up, and the configuration is compatible (or got compatible by this operation).",
+  "The local Journal rescan and send failed. Check the log for details before retrying.":
+    "The local Journal rescan and send failed. Check the log for details before retrying.",
+  "The local Journal rescan and send stopped before completion. Run it again when ready.":
+    "The local Journal rescan and send stopped before completion. Run it again when ready.",
+  "The maximum duration for which chunks can be incubated within the document. Chunks exceeding this period will graduate to independent chunks.":
+    "The maximum duration for which chunks can be incubated within the document. Chunks exceeding this period will graduate to independent chunks.",
+  "The maximum number of chunks that can be incubated within the document. Chunks exceeding this number will immediately graduate to independent chunks.":
+    "The maximum number of chunks that can be incubated within the document. Chunks exceeding this number will immediately graduate to independent chunks.",
+  "The maximum total size of chunks that can be incubated within the document. Chunks exceeding this size will immediately graduate to independent chunks.":
+    "The maximum total size of chunks that can be incubated within the document. Chunks exceeding this size will immediately graduate to independent chunks.",
+  "The minimum interval for automatic synchronisation on event.":
+    "The minimum interval for automatic synchronisation on event.",
+  "The Nostr relay servers to establish connections for P2P connections. Multiple servers can be separated by commas.":
+    "The Nostr relay servers to establish connections for P2P connections. Multiple servers can be separated by commas.",
+  "The Passphrase for P2P connection. This should be same among your devices.":
+    "The Passphrase for P2P connection. This should be same among your devices.",
+  "The remote database is locked for synchronisation to prevent vault corruption because this device is not marked as 'resolved'. Please back up your vault, reset the local database, and select 'Mark this device as resolved'. This warning will persist until replication confirms the device is resolved.":
+    "The remote database is locked for synchronisation to prevent vault corruption because this device is not marked as 'resolved'. Please back up your vault, reset the local database, and select 'Mark this device as resolved'. This warning will persist until replication confirms the device is resolved.",
+  "The remote is already set up, and the configuration is compatible (or got compatible by this operation).":
+    "The remote is already set up, and the configuration is compatible (or got compatible by this operation).",
   "The remote Journal listing and receive completed.": "The remote Journal listing and receive completed.",
-  "The remote Journal listing and receive failed. Check the log for details before retrying.": "The remote Journal listing and receive failed. Check the log for details before retrying.",
-  "The remote Journal listing and receive stopped before completion. Run it again when ready.": "The remote Journal listing and receive stopped before completion. Run it again when ready.",
-  "The Room ID for P2P connection. This should be same among your devices.": "The Room ID for P2P connection. This should be same among your devices.",
-  "The Rotation duration of token in minutes. Each generated tokens will be valid only within this duration.": "The Rotation duration of token in minutes. Each generated tokens will be valid only within this duration.",
-  "The selected revision cannot be applied. Reopen History.": "The selected revision cannot be applied. Reopen History.",
-  "The Setup-URI does not appear to be valid. Please check that you have copied it correctly.": "The Setup-URI does not appear to be valid. Please check that you have copied it correctly.",
+  "The remote Journal listing and receive failed. Check the log for details before retrying.":
+    "The remote Journal listing and receive failed. Check the log for details before retrying.",
+  "The remote Journal listing and receive stopped before completion. Run it again when ready.":
+    "The remote Journal listing and receive stopped before completion. Run it again when ready.",
+  "The Room ID for P2P connection. This should be same among your devices.":
+    "The Room ID for P2P connection. This should be same among your devices.",
+  "The Rotation duration of token in minutes. Each generated tokens will be valid only within this duration.":
+    "The Rotation duration of token in minutes. Each generated tokens will be valid only within this duration.",
+  "The selected revision cannot be applied. Reopen History.":
+    "The selected revision cannot be applied. Reopen History.",
+  "The Setup-URI does not appear to be valid. Please check that you have copied it correctly.":
+    "The Setup-URI does not appear to be valid. Please check that you have copied it correctly.",
   "The Setup-URI is valid and ready to use.": "The Setup-URI is valid and ready to use.",
   "the single, authoritative master copy": "the single, authoritative master copy",
   "The subject for JWT authentication. Mostly username.": "The subject for JWT authentication. Mostly username.",
-  "the synchronisation data on the server will be built based on the current data on this device.": "the synchronisation data on the server will be built based on the current data on this device.",
-  "The TURN servers to use for P2P connections. Multiple servers can be separated by commas.": "The TURN servers to use for P2P connections. Multiple servers can be separated by commas.",
+  "the synchronisation data on the server will be built based on the current data on this device.":
+    "the synchronisation data on the server will be built based on the current data on this device.",
+  "The TURN servers to use for P2P connections. Multiple servers can be separated by commas.":
+    "The TURN servers to use for P2P connections. Multiple servers can be separated by commas.",
   "The username for the TURN servers.": "The username for the TURN servers.",
-  "Themes": "Themes",
+  Themes: "Themes",
   "There is a way to resolve this on other devices.": "There is a way to resolve this on other devices.",
-  "There may be differences between the files in this Vault and the server.": "There may be differences between the files in this Vault and the server.",
-  "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted.": "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted.",
-  "This can isolate your connections between devices. Use the same Room ID for the same devices.": "This can isolate your connections between devices. Use the same Room ID for the same devices.",
+  "There may be differences between the files in this Vault and the server.":
+    "There may be differences between the files in this Vault and the server.",
+  "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted.":
+    "Therefore, we ask that you exercise extreme caution when configuring server information manually. If an incorrect passphrase is entered, the data on the server will become corrupted.",
+  "This can isolate your connections between devices. Use the same Room ID for the same devices.":
+    "This can isolate your connections between devices. Use the same Room ID for the same devices.",
   "This device": "This device",
   "This device name": "This device name",
-  "This feature enables direct synchronisation between devices. No server is required, but both devices must be online at the same time for synchronisation to occur, and some features may be limited. Internet connection is only required to signalling (detecting peers) and not for data transfer.": "This feature enables direct synchronisation between devices. No server is required, but both devices must be online at the same time for synchronisation to occur, and some features may be limited. Internet connection is only required to signalling (detecting peers) and not for data transfer.",
-  "This first setup has several short steps because it confirms encryption, the connection method, and which device provides the initial data. Once it is complete, additional devices can reuse a Setup URI.": "This first setup has several short steps because it confirms encryption, the connection method, and which device provides the initial data. Once it is complete, additional devices can reuse a Setup URI.",
-  "This is an advanced option for users who do not have a URI or who wish to configure detailed settings.": "This is an advanced option for users who do not have a URI or who wish to configure detailed settings.",
-  "This is an extremely powerful operation. We strongly recommend that you copy your Vault folder to a safe location.": "This is an extremely powerful operation. We strongly recommend that you copy your Vault folder to a safe location.",
-  "This is the most suitable synchronisation method for the design. All functions are available. You must have set up a CouchDB instance.": "This is the most suitable synchronisation method for the design. All functions are available. You must have set up a CouchDB instance.",
-  "This optional check uses Obsidian's internal request API and sends the credentials above to the CouchDB server. Use it only with a server you trust; administrator access may be required.": "This optional check uses Obsidian's internal request API and sends the credentials above to the CouchDB server. Use it only with a server you trust; administrator access may be required.",
-  "This passphrase will not be copied to another device. It will be set to `Default` until you configure it again.": "This passphrase will not be copied to another device. It will be set to `Default` until you configure it again.",
-  "This password is used to encrypt the connection. Use something long enough.": "This password is used to encrypt the connection. Use something long enough.",
-  "This procedure will first delete all existing synchronisation data from the server. Following this, the server data will be completely rebuilt, using the current state of your Vault on this device (including its local database) as": "This procedure will first delete all existing synchronisation data from the server. Following this, the server data will be completely rebuilt, using the current state of your Vault on this device (including its local database) as",
-  "This setting must be the same even when connecting to multiple synchronisation destinations.": "This setting must be the same even when connecting to multiple synchronisation destinations.",
-  "This Vault is empty, or contains only new files that are not on the server.": "This Vault is empty, or contains only new files that are not on the server.",
-  "This will rebuild the local database on this device using the most recent data from the server. This action is designed to resolve synchronisation inconsistencies and restore correct functionality.": "This will rebuild the local database on this device using the most recent data from the server. This action is designed to resolve synchronisation inconsistencies and restore correct functionality.",
-  "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.": "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.",
+  "This feature enables direct synchronisation between devices. No server is required, but both devices must be online at the same time for synchronisation to occur, and some features may be limited. Internet connection is only required to signalling (detecting peers) and not for data transfer.":
+    "This feature enables direct synchronisation between devices. No server is required, but both devices must be online at the same time for synchronisation to occur, and some features may be limited. Internet connection is only required to signalling (detecting peers) and not for data transfer.",
+  "This first setup has several short steps because it confirms encryption, the connection method, and which device provides the initial data. Once it is complete, additional devices can reuse a Setup URI.":
+    "This first setup has several short steps because it confirms encryption, the connection method, and which device provides the initial data. Once it is complete, additional devices can reuse a Setup URI.",
+  "This is an advanced option for users who do not have a URI or who wish to configure detailed settings.":
+    "This is an advanced option for users who do not have a URI or who wish to configure detailed settings.",
+  "This is an extremely powerful operation. We strongly recommend that you copy your Vault folder to a safe location.":
+    "This is an extremely powerful operation. We strongly recommend that you copy your Vault folder to a safe location.",
+  "This is the most suitable synchronisation method for the design. All functions are available. You must have set up a CouchDB instance.":
+    "This is the most suitable synchronisation method for the design. All functions are available. You must have set up a CouchDB instance.",
+  "This optional check uses Obsidian's internal request API and sends the credentials above to the CouchDB server. Use it only with a server you trust; administrator access may be required.":
+    "This optional check uses Obsidian's internal request API and sends the credentials above to the CouchDB server. Use it only with a server you trust; administrator access may be required.",
+  "This passphrase will not be copied to another device. It will be set to `Default` until you configure it again.":
+    "This passphrase will not be copied to another device. It will be set to `Default` until you configure it again.",
+  "This password is used to encrypt the connection. Use something long enough.":
+    "This password is used to encrypt the connection. Use something long enough.",
+  "This procedure will first delete all existing synchronisation data from the server. Following this, the server data will be completely rebuilt, using the current state of your Vault on this device (including its local database) as":
+    "This procedure will first delete all existing synchronisation data from the server. Following this, the server data will be completely rebuilt, using the current state of your Vault on this device (including its local database) as",
+  "This setting must be the same even when connecting to multiple synchronisation destinations.":
+    "This setting must be the same even when connecting to multiple synchronisation destinations.",
+  "This Vault is empty, or contains only new files that are not on the server.":
+    "This Vault is empty, or contains only new files that are not on the server.",
+  "This will rebuild the local database on this device using the most recent data from the server. This action is designed to resolve synchronisation inconsistencies and restore correct functionality.":
+    "This will rebuild the local database on this device using the most recent data from the server. This action is designed to resolve synchronisation inconsistencies and restore correct functionality.",
+  "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.":
+    "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.",
   "To minimise the creation of new conflicts": "To minimise the creation of new conflicts",
-  "To prevent unwanted vault corruption, the remote database has been locked for synchronisation. (This device is marked as 'resolved'.) When all your devices are marked as 'resolved', unlock the database. This warning will continue to appear until replication confirms the device is resolved.": "To prevent unwanted vault corruption, the remote database has been locked for synchronisation. (This device is marked as 'resolved'.) When all your devices are marked as 'resolved', unlock the database. This warning will continue to appear until replication confirms the device is resolved.",
+  "To prevent unwanted vault corruption, the remote database has been locked for synchronisation. (This device is marked as 'resolved'.) When all your devices are marked as 'resolved', unlock the database. This warning will continue to appear until replication confirms the device is resolved.":
+    "To prevent unwanted vault corruption, the remote database has been locked for synchronisation. (This device is marked as 'resolved'.) When all your devices are marked as 'resolved', unlock the database. This warning will continue to appear until replication confirms the device is resolved.",
   "Transfer Tweak": "Transfer Tweak",
   "TURN Credential": "TURN Credential",
-  "TURN server settings are only necessary if you are behind a strict NAT or firewall that prevents direct P2P connections. In most cases, you can leave these fields blank.": "TURN server settings are only necessary if you are behind a strict NAT or firewall that prevents direct P2P connections. In most cases, you can leave these fields blank.",
+  "TURN server settings are only necessary if you are behind a strict NAT or firewall that prevents direct P2P connections. In most cases, you can leave these fields blank.":
+    "TURN server settings are only necessary if you are behind a strict NAT or firewall that prevents direct P2P connections. In most cases, you can leave these fields blank.",
   "TURN Server URLs (comma-separated)": "TURN Server URLs (comma-separated)",
   "TURN Servers": "TURN Servers",
   "TURN Username": "TURN Username",
@@ -1280,29 +1573,39 @@ export const englishMessages = {
   "TweakMismatchResolve.Action.UseMineAcceptIncompatible": "Update remote database settings but keep as is",
   "TweakMismatchResolve.Action.UseMineWithRebuild": "Update remote database settings and rebuild again",
   "TweakMismatchResolve.Action.UseRemote": "Apply settings to this device",
-  "TweakMismatchResolve.Action.UseRemoteAcceptIncompatible": "Apply settings to this device, but and ignore incompatibility",
+  "TweakMismatchResolve.Action.UseRemoteAcceptIncompatible":
+    "Apply settings to this device, but and ignore incompatibility",
   "TweakMismatchResolve.Action.UseRemoteWithRebuild": "Apply settings to this device, and fetch again",
-  "TweakMismatchResolve.Message.AutoAcceptCompatibleUndefined": "\nIt appears that the settings differ for each device. You can now automatically apply compatible changes to these configurations.\nWould you like to enable this `auto-accept` setting?",
-  "TweakMismatchResolve.Message.Main": "\nThe settings in the remote database are as follows. These values are configured by other devices, which are synchronised with this device at least once.\n\nIf you want to use these settings, please select Use configured settings.\nIf you want to keep the settings of this device, please select Dismiss.\n\n${table}\n\n>[!TIP]\n> If you want to synchronise all settings, please use `Sync settings via markdown` after applying minimal configuration with this feature.\n\n${additionalMessage}",
-  "TweakMismatchResolve.Message.MainTweakResolving": "Your configuration has not been matched with the one on the remote server.\n\nFollowing configuration should be matched:\n\n${table}\n\nLet us know your decision.\n\n${additionalMessage}",
+  "TweakMismatchResolve.Message.AutoAcceptCompatibleUndefined":
+    "\nIt appears that the settings differ for each device. You can now automatically apply compatible changes to these configurations.\nWould you like to enable this `auto-accept` setting?",
+  "TweakMismatchResolve.Message.Main":
+    "\nThe settings in the remote database are as follows. These values are configured by other devices, which are synchronised with this device at least once.\n\nIf you want to use these settings, please select Use configured settings.\nIf you want to keep the settings of this device, please select Dismiss.\n\n${table}\n\n>[!TIP]\n> If you want to synchronise all settings, please use `Sync settings via markdown` after applying minimal configuration with this feature.\n\n${additionalMessage}",
+  "TweakMismatchResolve.Message.MainTweakResolving":
+    "Your configuration has not been matched with the one on the remote server.\n\nFollowing configuration should be matched:\n\n${table}\n\nLet us know your decision.\n\n${additionalMessage}",
   "TweakMismatchResolve.Message.mineUpdated": "The device configuration have been adjusted.",
   "TweakMismatchResolve.Message.remoteUpdated": "The configuration stored remotely has been updated.",
-  "TweakMismatchResolve.Message.UseRemote.WarningRebuildRecommended": "\n>[!NOTICE]\n> Some changes are compatible but may consume extra storage and transfer volumes. A rebuild is recommended. However, a rebuild may not be performed at present, but may be implemented in future maintenance.\n> ***Please ensure that you have time and are connected to a stable network to apply!***",
-  "TweakMismatchResolve.Message.UseRemote.WarningRebuildRequired": "\n>[!WARNING]\n> Some remote configurations are not compatible with the local database of this device. Rebuilding the local database will be required.\n> ***Please ensure that you have time and are connected to a stable network to apply!***",
-  "TweakMismatchResolve.Message.WarningIncompatibleRebuildRecommended": "\n>[!NOTICE]\n> We have detected that some of the values are different to make incompatible the local database with the remote database.\n> Some changes are compatible but may consume extra storage and transfer volumes. A rebuild is recommended. However, a rebuild may not be performed at present, but may be implemented in future maintenance.\n> If you want to rebuild, it takes a few minutes or more. **Make sure it is safe to perform it now.**",
-  "TweakMismatchResolve.Message.WarningIncompatibleRebuildRequired": "\n>[!WARNING]\n> We have detected that some of the values are different to make incompatible the local database with the remote database.\n> Either local or remote rebuilds are required. Both of them takes a few minutes or more. **Make sure it is safe to perform it now.**",
+  "TweakMismatchResolve.Message.UseRemote.WarningRebuildRecommended":
+    "\n>[!NOTICE]\n> Some changes are compatible but may consume extra storage and transfer volumes. A rebuild is recommended. However, a rebuild may not be performed at present, but may be implemented in future maintenance.\n> ***Please ensure that you have time and are connected to a stable network to apply!***",
+  "TweakMismatchResolve.Message.UseRemote.WarningRebuildRequired":
+    "\n>[!WARNING]\n> Some remote configurations are not compatible with the local database of this device. Rebuilding the local database will be required.\n> ***Please ensure that you have time and are connected to a stable network to apply!***",
+  "TweakMismatchResolve.Message.WarningIncompatibleRebuildRecommended":
+    "\n>[!NOTICE]\n> We have detected that some of the values are different to make incompatible the local database with the remote database.\n> Some changes are compatible but may consume extra storage and transfer volumes. A rebuild is recommended. However, a rebuild may not be performed at present, but may be implemented in future maintenance.\n> If you want to rebuild, it takes a few minutes or more. **Make sure it is safe to perform it now.**",
+  "TweakMismatchResolve.Message.WarningIncompatibleRebuildRequired":
+    "\n>[!WARNING]\n> We have detected that some of the values are different to make incompatible the local database with the remote database.\n> Either local or remote rebuilds are required. Both of them takes a few minutes or more. **Make sure it is safe to perform it now.**",
   "TweakMismatchResolve.Table": "| Value name | This device | On Remote |\n|: --- |: ---- :|: ---- :|\n${rows}\n\n",
   "TweakMismatchResolve.Table.Row": "| ${name} | ${self} | ${remote} |",
   "TweakMismatchResolve.Title": "Configuration Mismatch Detected",
   "TweakMismatchResolve.Title.AutoAcceptCompatible": "Auto-Accept Available",
   "TweakMismatchResolve.Title.TweakResolving": "Configuration Mismatch Detected",
   "TweakMismatchResolve.Title.UseRemoteConfig": "Use Remote Configuration",
-  "Ui.Common.LocalDatabaseInitialisationFailed": "Self-hosted LiveSync cannot synchronise. Generate a report to review the detailed log.",
+  "Ui.Common.LocalDatabaseInitialisationFailed":
+    "Self-hosted LiveSync cannot synchronise. Generate a report to review the detailed log.",
   "Ui.Common.Signal.Caution": "CAUTION",
   "Ui.Common.Signal.Danger": "DANGER",
   "Ui.Common.Signal.Notice": "NOTICE",
   "Ui.Common.Signal.Warning": "WARNING",
-  "Ui.Common.SomeFilesCouldNotBeSynchronised": "Not all files could be synchronised. Check the affected files. Generate a report to review the detailed log.",
+  "Ui.Common.SomeFilesCouldNotBeSynchronised":
+    "Not all files could be synchronised. Check the affected files. Generate a report to review the detailed log.",
   "Ui.Settings.Advanced.LocalDatabaseTweak": "Local Database Tweak",
   "Ui.Settings.Advanced.MemoryCache": "Memory Cache",
   "Ui.Settings.Advanced.TransferTweak": "Transfer Tweak",
@@ -1326,13 +1629,17 @@ export const englishMessages = {
   "Ui.Settings.Common.VerifyAll": "Verify all",
   "Ui.Settings.CustomizationSync.OpenDesc": "Open the dialog",
   "Ui.Settings.CustomizationSync.Panel": "Customization Sync",
-  "Ui.Settings.CustomizationSync.WarnChangeDeviceName": "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.",
-  "Ui.Settings.CustomizationSync.WarnSetDeviceName": "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.",
+  "Ui.Settings.CustomizationSync.WarnChangeDeviceName":
+    "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.",
+  "Ui.Settings.CustomizationSync.WarnSetDeviceName":
+    "Please set device name to identify this device. This name should be unique among your devices. While not configured, we cannot enable this feature.",
   "Ui.Settings.Hatch.AnalyseDatabaseUsage": "Analyse database usage",
-  "Ui.Settings.Hatch.AnalyseDatabaseUsageDesc": "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.",
+  "Ui.Settings.Hatch.AnalyseDatabaseUsageDesc":
+    "Analyse database usage and generate a TSV report for diagnosis yourself. You can paste the generated report with any spreadsheet you like.",
   "Ui.Settings.Hatch.BackToNonConfigured": "Back to non-configured",
   "Ui.Settings.Hatch.ConvertNonObfuscated": "Check and convert non-path-obfuscated files",
-  "Ui.Settings.Hatch.ConvertNonObfuscatedDesc": "Check the local database for files that were stored without path obfuscation and convert them when needed.",
+  "Ui.Settings.Hatch.ConvertNonObfuscatedDesc":
+    "Check the local database for files that were stored without path obfuscation and convert them when needed.",
   "Ui.Settings.Hatch.CopyIssueReport": "Copy Report to clipboard",
   "Ui.Settings.Hatch.DatabaseLabel": "Database: ${details}",
   "Ui.Settings.Hatch.DatabaseToStorage": "Database -> Storage",
@@ -1345,12 +1652,15 @@ export const englishMessages = {
   "Ui.Settings.Hatch.RecoveryAndRepair": "Recovery and Repair",
   "Ui.Settings.Hatch.RecreateAll": "Recreate all",
   "Ui.Settings.Hatch.RecreateMissingChunks": "Recreate missing chunks for all files",
-  "Ui.Settings.Hatch.RecreateMissingChunksDesc": "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.",
+  "Ui.Settings.Hatch.RecreateMissingChunksDesc":
+    "This will recreate chunks for all files. If there were missing chunks, this may fix the errors.",
   "Ui.Settings.Hatch.ResetPanel": "Reset",
   "Ui.Settings.Hatch.ResetRemoteUsage": "Reset notification threshold and check the remote database usage",
-  "Ui.Settings.Hatch.ResetRemoteUsageDesc": "Reset the remote storage size threshold and check the remote storage size again.",
+  "Ui.Settings.Hatch.ResetRemoteUsageDesc":
+    "Reset the remote storage size threshold and check the remote storage size again.",
   "Ui.Settings.Hatch.ResolveAllConflictedFiles": "Resolve all conflicted files by the newer one",
-  "Ui.Settings.Hatch.ResolveAllConflictedFilesDesc": "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.",
+  "Ui.Settings.Hatch.ResolveAllConflictedFilesDesc":
+    "Resolve all conflicted files by the newer one. Caution: This will overwrite the older one, and cannot resurrect the overwritten one.",
   "Ui.Settings.Hatch.RunDoctor": "Run Doctor",
   "Ui.Settings.Hatch.ScanBrokenFiles": "Scan for broken files",
   "Ui.Settings.Hatch.ScramSwitches": "Scram Switches",
@@ -1358,9 +1668,11 @@ export const englishMessages = {
   "Ui.Settings.Hatch.StorageLabel": "Storage: ${details}",
   "Ui.Settings.Hatch.StorageToDatabase": "Storage -> Database",
   "Ui.Settings.Hatch.VerifyAndRepairAllFiles": "Verify and repair all files",
-  "Ui.Settings.Hatch.VerifyAndRepairAllFilesDesc": "Compare the content of files between the local database and storage. If they do not match, you will be asked which one to keep.",
+  "Ui.Settings.Hatch.VerifyAndRepairAllFilesDesc":
+    "Compare the content of files between the local database and storage. If they do not match, you will be asked which one to keep.",
   "Ui.Settings.Maintenance.Cleanup": "Perform cleanup",
-  "Ui.Settings.Maintenance.CleanupDesc": "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.",
+  "Ui.Settings.Maintenance.CleanupDesc":
+    "Reduces storage space by discarding all non-latest revisions. This requires the same amount of free space on the remote server and the local client.",
   "Ui.Settings.Maintenance.DeleteLocalDatabase": "Delete local database to reset or uninstall Self-hosted LiveSync",
   "Ui.Settings.Maintenance.EmergencyRestart": "Emergency restart",
   "Ui.Settings.Maintenance.EmergencyRestartDesc": "Disable all synchronisation and restart.",
@@ -1368,13 +1680,15 @@ export const englishMessages = {
   "Ui.Settings.Maintenance.FreshStartWipeDesc": "Delete all data on the remote server.",
   "Ui.Settings.Maintenance.GarbageCollection": "Garbage Collection V3 (Beta)",
   "Ui.Settings.Maintenance.GarbageCollectionAction": "Perform Garbage Collection",
-  "Ui.Settings.Maintenance.GarbageCollectionDesc": "Perform Garbage Collection to remove unused chunks and reduce database size.",
+  "Ui.Settings.Maintenance.GarbageCollectionDesc":
+    "Perform Garbage Collection to remove unused chunks and reduce database size.",
   "Ui.Settings.Maintenance.LockServer": "Lock Server",
   "Ui.Settings.Maintenance.LockServerDesc": "Lock the remote server to prevent synchronisation with other devices.",
   "Ui.Settings.Maintenance.OverwriteRemote": "Overwrite remote",
   "Ui.Settings.Maintenance.OverwriteRemoteDesc": "Overwrite remote with local DB and passphrase.",
   "Ui.Settings.Maintenance.OverwriteServerData": "Overwrite Server Data with This Device's Files",
-  "Ui.Settings.Maintenance.OverwriteServerDataDesc": "Rebuild the local and remote database with files from this device.",
+  "Ui.Settings.Maintenance.OverwriteServerDataDesc":
+    "Rebuild the local and remote database with files from this device.",
   "Ui.Settings.Maintenance.PurgeAllJournalCounter": "Purge all journal counter",
   "Ui.Settings.Maintenance.PurgeAllJournalCounterDesc": "Purge all download and upload caches.",
   "Ui.Settings.Maintenance.RebuildingOperations": "Rebuilding Operations (Remote Only)",
@@ -1382,11 +1696,14 @@ export const englishMessages = {
   "Ui.Settings.Maintenance.ResendDesc": "Resend all chunks to the remote.",
   "Ui.Settings.Maintenance.Reset": "Reset",
   "Ui.Settings.Maintenance.ResetAllJournalCounter": "Reset all journal counter",
-  "Ui.Settings.Maintenance.ResetAllJournalCounterDesc": "Initialise all journal history. On the next sync, every item will be received and sent again.",
+  "Ui.Settings.Maintenance.ResetAllJournalCounterDesc":
+    "Initialise all journal history. On the next sync, every item will be received and sent again.",
   "Ui.Settings.Maintenance.ResetJournalReceived": "Reset journal received history",
-  "Ui.Settings.Maintenance.ResetJournalReceivedDesc": "Initialise journal received history. On the next sync, every item except those sent by this device will be downloaded again.",
+  "Ui.Settings.Maintenance.ResetJournalReceivedDesc":
+    "Initialise journal received history. On the next sync, every item except those sent by this device will be downloaded again.",
   "Ui.Settings.Maintenance.ResetJournalSent": "Reset journal sent history",
-  "Ui.Settings.Maintenance.ResetJournalSentDesc": "Initialise journal sent history. On the next sync, every item except those received by this device will be sent again.",
+  "Ui.Settings.Maintenance.ResetJournalSentDesc":
+    "Initialise journal sent history. On the next sync, every item except those received by this device will be sent again.",
   "Ui.Settings.Maintenance.ResetLocalSyncInfo": "Reset Synchronisation information",
   "Ui.Settings.Maintenance.ResetLocalSyncInfoDesc": "Restore or reconstruct local database from remote.",
   "Ui.Settings.Maintenance.ResetReceived": "Reset received",
@@ -1409,14 +1726,20 @@ export const englishMessages = {
   "Ui.Settings.Patches.EdgeCaseBehaviour": "Edge case addressing (Behaviour)",
   "Ui.Settings.Patches.EdgeCaseDatabase": "Edge case addressing (Database)",
   "Ui.Settings.Patches.EdgeCaseProcessing": "Edge case addressing (Processing)",
-  "Ui.Settings.Patches.IndexedDbWarning": "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use the IDB adapter instead.",
+  "Ui.Settings.Patches.IndexedDbWarning":
+    "The IndexedDB adapter often offers superior performance in certain scenarios, but it has been found to cause memory leaks when used with LiveSync mode. When using LiveSync mode, please use the IDB adapter instead.",
   "Ui.Settings.Patches.MigratingToIdb": "Migrating all data to IDB...",
   "Ui.Settings.Patches.MigratingToIndexedDb": "Migrating all data to IndexedDB...",
-  "Ui.Settings.Patches.MigrationIdbCompleted": "Migration to IDB completed. Obsidian will be restarted with the new configuration immediately.",
-  "Ui.Settings.Patches.MigrationIdbCompletedFollowUp": "Migration to IDB completed. Please switch the adapter and restart Obsidian.",
-  "Ui.Settings.Patches.MigrationIndexedDbCompleted": "Migration to IndexedDB completed. Obsidian will be restarted with the new configuration immediately.",
-  "Ui.Settings.Patches.MigrationIndexedDbCompletedFollowUp": "Migration to IndexedDB completed. Please switch the adapter and restart Obsidian.",
-  "Ui.Settings.Patches.MigrationWarning": "Changing this setting requires migrating existing data, which may take some time, and restarting Obsidian. Please make sure to back up your data before proceeding.",
+  "Ui.Settings.Patches.MigrationIdbCompleted":
+    "Migration to IDB completed. Obsidian will be restarted with the new configuration immediately.",
+  "Ui.Settings.Patches.MigrationIdbCompletedFollowUp":
+    "Migration to IDB completed. Please switch the adapter and restart Obsidian.",
+  "Ui.Settings.Patches.MigrationIndexedDbCompleted":
+    "Migration to IndexedDB completed. Obsidian will be restarted with the new configuration immediately.",
+  "Ui.Settings.Patches.MigrationIndexedDbCompletedFollowUp":
+    "Migration to IndexedDB completed. Please switch the adapter and restart Obsidian.",
+  "Ui.Settings.Patches.MigrationWarning":
+    "Changing this setting requires migrating existing data, which may take some time, and restarting Obsidian. Please make sure to back up your data before proceeding.",
   "Ui.Settings.Patches.OperationToIdb": "to IDB",
   "Ui.Settings.Patches.OperationToIndexedDb": "to IndexedDB",
   "Ui.Settings.Patches.Remediation": "Remediation",
@@ -1424,7 +1747,8 @@ export const englishMessages = {
   "Ui.Settings.Patches.RemediationNoLimit": "No limit configured",
   "Ui.Settings.Patches.RemediationRestarting": "Remediation setting changed. Restarting Obsidian...",
   "Ui.Settings.Patches.RemediationRestartLater": "Later",
-  "Ui.Settings.Patches.RemediationRestartMessage": "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and the display may be inconsistent. Are you sure you want to restart now?",
+  "Ui.Settings.Patches.RemediationRestartMessage":
+    "Restarting Obsidian is strongly recommended. Until restart, some changes may not take effect, and the display may be inconsistent. Are you sure you want to restart now?",
   "Ui.Settings.Patches.RemediationRestartNow": "Restart Now",
   "Ui.Settings.Patches.RemediationSuffixChanged": "Suffix has been changed. Reopening database...",
   "Ui.Settings.Patches.RemediationWithValue": "Limit: ${date} (${timestamp})",
@@ -1433,7 +1757,8 @@ export const englishMessages = {
   "Ui.Settings.Patches.SwitchToIndexedDb": "Switch to IndexedDB",
   "Ui.Settings.PowerUsers.ConfigurationEncryption": "Configuration Encryption",
   "Ui.Settings.PowerUsers.ConnectionTweak": "CouchDB Connection Tweak",
-  "Ui.Settings.PowerUsers.ConnectionTweakDesc": "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.",
+  "Ui.Settings.PowerUsers.ConnectionTweakDesc":
+    "If you reached the payload size limit when using IBM Cloudant, please decrease batch size and batch limit to a lower value.",
   "Ui.Settings.PowerUsers.Default": "Default",
   "Ui.Settings.PowerUsers.Developer": "Developer",
   "Ui.Settings.PowerUsers.EncryptSensitiveConfig": "Encrypt sensitive configuration items",
@@ -1473,12 +1798,14 @@ export const englishMessages = {
   "Ui.Settings.Selector.HiddenFiles": "Hidden Files",
   "Ui.Settings.Selector.IgnorePatterns": "Ignore patterns",
   "Ui.Settings.Selector.NonSynchronisingFiles": "Non-Synchronising files",
-  "Ui.Settings.Selector.NonSynchronisingFilesDesc": "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.",
+  "Ui.Settings.Selector.NonSynchronisingFilesDesc":
+    "(RegExp) If this is set, any changes to local and remote files that match this will be skipped.",
   "Ui.Settings.Selector.NormalFiles": "Normal Files",
   "Ui.Settings.Selector.OverwritePatterns": "Overwrite patterns",
   "Ui.Settings.Selector.OverwritePatternsDesc": "Patterns to match files for overwriting instead of merging",
   "Ui.Settings.Selector.SynchronisingFiles": "Synchronising files",
-  "Ui.Settings.Selector.SynchronisingFilesDesc": "(RegExp) Empty to sync all files. Set a regular expression filter to limit synchronised files.",
+  "Ui.Settings.Selector.SynchronisingFilesDesc":
+    "(RegExp) Empty to sync all files. Set a regular expression filter to limit synchronised files.",
   "Ui.Settings.Selector.TargetPatterns": "Target patterns",
   "Ui.Settings.Selector.TargetPatternsDesc": "Patterns to match files for syncing",
   "Ui.Settings.Setup.RerunWizardButton": "Rerun Wizard",
@@ -1489,13 +1816,17 @@ export const englishMessages = {
   "Ui.Settings.SyncSettings.Overwrite": "Overwrite",
   "Ui.SetupWizard.ApplySettingsInitialisation.ApplyWithoutInitialisation": "Apply without Initialisation",
   "Ui.SetupWizard.ApplySettingsInitialisation.Back": "Review another way to apply these settings",
-  "Ui.SetupWizard.ApplySettingsInitialisation.BypassGuidance": "Applying these settings alone can make this device incompatible with its existing synchronisation data. Use this only when you have confirmed that reconstruction is unnecessary.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.BypassGuidance":
+    "Applying these settings alone can make this device incompatible with its existing synchronisation data. Use this only when you have confirmed that reconstruction is unnecessary.",
   "Ui.SetupWizard.ApplySettingsInitialisation.BypassTitle": "Apply Settings without Initialisation?",
   "Ui.SetupWizard.ApplySettingsInitialisation.ContinueFetch": "Continue with Fetch",
   "Ui.SetupWizard.ApplySettingsInitialisation.FetchOption": "Reset Synchronisation on This Device",
-  "Ui.SetupWizard.ApplySettingsInitialisation.FetchOptionDesc": "After restarting, rebuild this device's local database from the current remote synchronisation data. Files in the Vault will then be reconciled with that data.",
-  "Ui.SetupWizard.ApplySettingsInitialisation.FetchOptionP2PDesc": "After restarting, select an online source device. This device's local LiveSync database will be rebuilt from that source.",
-  "Ui.SetupWizard.ApplySettingsInitialisation.Guidance": "These setting changes alter how synchronisation data is interpreted. Apply them together with an initialisation operation after restart.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.FetchOptionDesc":
+    "After restarting, rebuild this device's local database from the current remote synchronisation data. Files in the Vault will then be reconciled with that data.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.FetchOptionP2PDesc":
+    "After restarting, select an online source device. This device's local LiveSync database will be rebuilt from that source.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.Guidance":
+    "These setting changes alter how synchronisation data is interpreted. Apply them together with an initialisation operation after restart.",
   "Ui.SetupWizard.ApplySettingsInitialisation.KeepEditing": "Keep Editing",
   "Ui.SetupWizard.ApplySettingsInitialisation.ProceedFetch": "Restart and Fetch Synchronisation Data",
   "Ui.SetupWizard.ApplySettingsInitialisation.ProceedFetchP2P": "Restart and Select a Source Device",
@@ -1503,97 +1834,132 @@ export const englishMessages = {
   "Ui.SetupWizard.ApplySettingsInitialisation.ProceedRebuildP2P": "Restart and Prepare This Device",
   "Ui.SetupWizard.ApplySettingsInitialisation.Question": "Which existing data should be used after restart?",
   "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOption": "Overwrite Server Data with This Device's Files",
-  "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOptionDesc": "Rebuild the local and remote databases from the files currently in this Vault. Other synchronising devices must reset their local synchronisation afterwards.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOptionDesc":
+    "Rebuild the local and remote databases from the files currently in this Vault. Other synchronising devices must reset their local synchronisation afterwards.",
   "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOptionP2P": "Prepare This Device from This Vault",
-  "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOptionP2PDesc": "Rebuild this device's local LiveSync database from the files currently in this Vault. This does not overwrite another device.",
-  "Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationGuidance": "The configured remote could not be verified with the current credentials and encryption settings. Continuing may make the Fetch fail after restart.",
-  "Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationTitle": "Remote Synchronisation Data Could Not Be Verified",
+  "Ui.SetupWizard.ApplySettingsInitialisation.RebuildOptionP2PDesc":
+    "Rebuild this device's local LiveSync database from the files currently in this Vault. This does not overwrite another device.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationGuidance":
+    "The configured remote could not be verified with the current credentials and encryption settings. Continuing may make the Fetch fail after restart.",
+  "Ui.SetupWizard.ApplySettingsInitialisation.RemoteVerificationTitle":
+    "Remote Synchronisation Data Could Not Be Verified",
   "Ui.SetupWizard.ApplySettingsInitialisation.Title": "Apply Settings and Reinitialise Synchronisation",
   "Ui.SetupWizard.Common.Back": "No, please take me back",
   "Ui.SetupWizard.Common.Cancel": "Cancel",
   "Ui.SetupWizard.Common.ProceedSelectOption": "Please select an option to proceed",
   "Ui.SetupWizard.ImportedSettingsApplied": "The imported settings have been applied successfully.",
   "Ui.SetupWizard.Intro.ExistingOption": "I am adding a device to an existing synchronisation setup",
-  "Ui.SetupWizard.Intro.ExistingOptionDesc": "Select this if you are already using synchronisation on another computer or smartphone. Use this option to connect this device to that existing setup.",
-  "Ui.SetupWizard.Intro.Guidance": "We will now guide you through a few questions to simplify the synchronisation setup.",
+  "Ui.SetupWizard.Intro.ExistingOptionDesc":
+    "Select this if you are already using synchronisation on another computer or smartphone. Use this option to connect this device to that existing setup.",
+  "Ui.SetupWizard.Intro.Guidance":
+    "We will now guide you through a few questions to simplify the synchronisation setup.",
   "Ui.SetupWizard.Intro.NewOption": "I am setting this up for the first time",
-  "Ui.SetupWizard.Intro.NewOptionDesc": "Select this if you are configuring this device as the first synchronisation device.",
+  "Ui.SetupWizard.Intro.NewOptionDesc":
+    "Select this if you are configuring this device as the first synchronisation device.",
   "Ui.SetupWizard.Intro.ProceedExisting": "Yes, I want to add this device to my existing synchronisation",
   "Ui.SetupWizard.Intro.ProceedNew": "Yes, I want to set up a new synchronisation",
   "Ui.SetupWizard.Intro.Question": "First, please select the option that best describes your current situation.",
   "Ui.SetupWizard.Intro.Title": "Welcome to Self-hosted LiveSync",
   "Ui.SetupWizard.Invitation.Start": "Start setup",
-  "Ui.SetupWizard.OutroAskUserMode.CompatibleOption": "The remote is already set up, and the configuration is compatible (or became compatible through this operation).",
-  "Ui.SetupWizard.OutroAskUserMode.CompatibleOptionDesc": "Unless you are certain, selecting this option is risky. It assumes the server configuration is compatible with this device. If that is not the case, data loss may occur. Please make sure you understand the consequences.",
+  "Ui.SetupWizard.OutroAskUserMode.CompatibleOption":
+    "The remote is already set up, and the configuration is compatible (or became compatible through this operation).",
+  "Ui.SetupWizard.OutroAskUserMode.CompatibleOptionDesc":
+    "Unless you are certain, selecting this option is risky. It assumes the server configuration is compatible with this device. If that is not the case, data loss may occur. Please make sure you understand the consequences.",
   "Ui.SetupWizard.OutroAskUserMode.ExistingOption": "My remote server is already set up. I want to join this device.",
-  "Ui.SetupWizard.OutroAskUserMode.ExistingOptionDesc": "Selecting this option will make this device join the existing server. You need to fetch the existing synchronisation data from the server to this device.",
-  "Ui.SetupWizard.OutroAskUserMode.Guidance": "The connection to the server has been configured successfully. As the next step, the local database, in other words the synchronisation information, must be rebuilt.",
-  "Ui.SetupWizard.OutroAskUserMode.NewOption": "I am setting up a new server for the first time / I want to reset my existing server.",
-  "Ui.SetupWizard.OutroAskUserMode.NewOptionDesc": "Selecting this option will initialise the server using the current data on this device. Any existing data on the server will be completely overwritten.",
+  "Ui.SetupWizard.OutroAskUserMode.ExistingOptionDesc":
+    "Selecting this option will make this device join the existing server. You need to fetch the existing synchronisation data from the server to this device.",
+  "Ui.SetupWizard.OutroAskUserMode.Guidance":
+    "The connection to the server has been configured successfully. As the next step, the local database, in other words the synchronisation information, must be rebuilt.",
+  "Ui.SetupWizard.OutroAskUserMode.NewOption":
+    "I am setting up a new server for the first time / I want to reset my existing server.",
+  "Ui.SetupWizard.OutroAskUserMode.NewOptionDesc":
+    "Selecting this option will initialise the server using the current data on this device. Any existing data on the server will be completely overwritten.",
   "Ui.SetupWizard.OutroAskUserMode.ProceedApplySettings": "Apply the settings",
   "Ui.SetupWizard.OutroAskUserMode.ProceedNext": "Proceed to the next step.",
   "Ui.SetupWizard.OutroAskUserMode.Question": "Please select your situation.",
   "Ui.SetupWizard.OutroAskUserMode.Title": "Mostly Complete: Decision Required",
-  "Ui.SetupWizard.OutroExistingUser.FetchSyncGuidance": "Fetch disables **automatic synchronisation** on this device.\n\nAfter restarting, follow the Fetch prompts. Wait for the files to appear in the Vault and review them before choosing a synchronisation mode or triggers in **Sync Settings**.",
+  "Ui.SetupWizard.OutroExistingUser.FetchSyncGuidance":
+    "Fetch disables **automatic synchronisation** on this device.\n\nAfter restarting, follow the Fetch prompts. Wait for the files to appear in the Vault and review them before choosing a synchronisation mode or triggers in **Sync Settings**.",
   "Ui.SetupWizard.OutroExistingUser.Next": "Next",
-  "Ui.SetupWizard.OutroExistingUser.P2PFetchSyncGuidance": "Fetch disables **P2P auto-start and change announcements** on this device.\n\nAfter restarting, follow the Fetch prompts. Wait for the files to appear in the Vault and review them. Test manual synchronisation in **P2P Status** before re-enabling automatic options.",
+  "Ui.SetupWizard.OutroExistingUser.P2PFetchSyncGuidance":
+    "Fetch disables **P2P auto-start and change announcements** on this device.\n\nAfter restarting, follow the Fetch prompts. Wait for the files to appear in the Vault and review them. Test manual synchronisation in **P2P Status** before re-enabling automatic options.",
   "Ui.SetupWizard.OutroExistingUser.RestartConfirmationTitle": "Before restarting",
-  "Ui.SetupWizard.OutroNewP2PUser.GuidanceNotice": "P2P has no central server copy to overwrite. This step prepares only this device; keep it online when another device fetches its initial data.",
-  "Ui.SetupWizard.OutroNewP2PUser.GuidancePrimary": "The peer-to-peer connection has been configured successfully. Next, the local LiveSync database will be built from the current files in this Vault.",
+  "Ui.SetupWizard.OutroNewP2PUser.GuidanceNotice":
+    "P2P has no central server copy to overwrite. This step prepares only this device; keep it online when another device fetches its initial data.",
+  "Ui.SetupWizard.OutroNewP2PUser.GuidancePrimary":
+    "The peer-to-peer connection has been configured successfully. Next, the local LiveSync database will be built from the current files in this Vault.",
   "Ui.SetupWizard.OutroNewP2PUser.Important": "PLEASE NOTE",
   "Ui.SetupWizard.OutroNewP2PUser.Proceed": "Restart and Prepare This Device",
-  "Ui.SetupWizard.OutroNewP2PUser.Question": "Please select the button below to restart and proceed to the local initialisation confirmation.",
+  "Ui.SetupWizard.OutroNewP2PUser.Question":
+    "Please select the button below to restart and proceed to the local initialisation confirmation.",
   "Ui.SetupWizard.OutroNewP2PUser.Title": "Setup Complete: Preparing This P2P Device",
-  "Ui.SetupWizard.OutroNewUser.GuidancePrimary": "The connection to the server has been configured successfully. As the next step, the synchronisation data on the server will be built from the current data on this device.",
-  "Ui.SetupWizard.OutroNewUser.GuidanceWarning": "After restarting, the data on this device will be uploaded to the server as the master copy. Please note that any unintended data currently on the server will be completely overwritten.",
+  "Ui.SetupWizard.OutroNewUser.GuidancePrimary":
+    "The connection to the server has been configured successfully. As the next step, the synchronisation data on the server will be built from the current data on this device.",
+  "Ui.SetupWizard.OutroNewUser.GuidanceWarning":
+    "After restarting, the data on this device will be uploaded to the server as the master copy. Please note that any unintended data currently on the server will be completely overwritten.",
   "Ui.SetupWizard.OutroNewUser.Important": "IMPORTANT",
   "Ui.SetupWizard.OutroNewUser.Proceed": "Restart and Initialise Server",
-  "Ui.SetupWizard.OutroNewUser.Question": "Please select the button below to restart and proceed to the final confirmation.",
+  "Ui.SetupWizard.OutroNewUser.Question":
+    "Please select the button below to restart and proceed to the final confirmation.",
   "Ui.SetupWizard.OutroNewUser.Title": "Setup Complete: Preparing to Initialise Server",
-  "Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalReset": "I understand that this resets only this device's local synchronisation database.",
-  "Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalResetNote": "The files currently in this Vault are used to rebuild it.",
+  "Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalReset":
+    "I understand that this resets only this device's local synchronisation database.",
+  "Ui.SetupWizard.RebuildEverythingP2P.ConfirmLocalResetNote":
+    "The files currently in this Vault are used to rebuild it.",
   "Ui.SetupWizard.RebuildEverythingP2P.ConfirmTitle": "⚠️ Please Confirm the Following",
-  "Ui.SetupWizard.RebuildEverythingP2P.Guidance": "This procedure will discard the local LiveSync database on this device and rebuild it from the current files in this Vault. It does not delete or overwrite data on another device.",
-  "Ui.SetupWizard.RebuildEverythingP2P.Note": "Keep this device online after initialisation so that another device can fetch the Vault from it.",
+  "Ui.SetupWizard.RebuildEverythingP2P.Guidance":
+    "This procedure will discard the local LiveSync database on this device and rebuild it from the current files in this Vault. It does not delete or overwrite data on another device.",
+  "Ui.SetupWizard.RebuildEverythingP2P.Note":
+    "Keep this device online after initialisation so that another device can fetch the Vault from it.",
   "Ui.SetupWizard.RebuildEverythingP2P.Proceed": "I Understand, Prepare This Device",
   "Ui.SetupWizard.RebuildEverythingP2P.Title": "Final Confirmation: Prepare This Device for P2P",
   "Ui.SetupWizard.SelectExisting.Guidance": "You are adding this device to an existing synchronisation setup.",
   "Ui.SetupWizard.SelectExisting.ManualOption": "Configure a remote manually",
-  "Ui.SetupWizard.SelectExisting.ManualOptionDesc": "Configure the same remote as your other devices again manually. This is intended only for advanced users.",
+  "Ui.SetupWizard.SelectExisting.ManualOptionDesc":
+    "Configure the same remote as your other devices again manually. This is intended only for advanced users.",
   "Ui.SetupWizard.SelectExisting.ProceedManual": "Proceed with manual configuration",
-  "Ui.SetupWizard.SelectExisting.ProceedQr": "Scan the QR code displayed on an active device using this device's camera.",
+  "Ui.SetupWizard.SelectExisting.ProceedQr":
+    "Scan the QR code displayed on an active device using this device's camera.",
   "Ui.SetupWizard.SelectExisting.ProceedSetupUri": "Proceed with Setup URI",
   "Ui.SetupWizard.SelectExisting.QrOption": "Scan a QR Code (Recommended for mobile)",
-  "Ui.SetupWizard.SelectExisting.QrOptionDesc": "Scan the QR code displayed on an active device using this device's camera.",
+  "Ui.SetupWizard.SelectExisting.QrOptionDesc":
+    "Scan the QR code displayed on an active device using this device's camera.",
   "Ui.SetupWizard.SelectExisting.Question": "Please select a method to import the settings from another device.",
   "Ui.SetupWizard.SelectExisting.SetupUriOption": "Use a Setup URI (Recommended)",
   "Ui.SetupWizard.SelectExisting.SetupUriOptionDesc": "Paste the Setup URI generated from one of your active devices.",
   "Ui.SetupWizard.SelectExisting.Title": "Device Setup Method",
   "Ui.SetupWizard.SelectNew.Guidance": "We will now configure the synchronisation connection.",
   "Ui.SetupWizard.SelectNew.ManualOption": "Configure a remote manually",
-  "Ui.SetupWizard.SelectNew.ManualOptionDesc": "This is an advanced option for users who do not have a Setup URI or who want to configure detailed settings. You can also use it for P2P synchronisation instead of CouchDB or S3-compatible Object Storage.",
+  "Ui.SetupWizard.SelectNew.ManualOptionDesc":
+    "This is an advanced option for users who do not have a Setup URI or who want to configure detailed settings. You can also use it for P2P synchronisation instead of CouchDB or S3-compatible Object Storage.",
   "Ui.SetupWizard.SelectNew.ProceedManual": "Proceed with manual configuration",
   "Ui.SetupWizard.SelectNew.ProceedSetupUri": "Proceed with Setup URI",
   "Ui.SetupWizard.SelectNew.Question": "How would you like to configure this synchronisation connection?",
   "Ui.SetupWizard.SelectNew.SetupUriOption": "Use a Setup URI (Recommended)",
-  "Ui.SetupWizard.SelectNew.SetupUriOptionDesc": "A Setup URI is a single string containing connection and authentication details. When one is available from a setup script, it provides a simple and secure configuration method.",
+  "Ui.SetupWizard.SelectNew.SetupUriOptionDesc":
+    "A Setup URI is a single string containing connection and authentication details. When one is available from a setup script, it provides a simple and secure configuration method.",
   "Ui.SetupWizard.SelectNew.Title": "Connection Method",
   "Ui.SetupWizard.SettingsTurnedOff": "Setup turned off the following settings\n${confs}",
   "Ui.SetupWizard.SetupRemote.BucketOption": "S3-compatible Object Storage",
-  "Ui.SetupWizard.SetupRemote.BucketOptionDesc": "Synchronisation using journal files. You must already have an S3-compatible Object Storage service set up, such as Amazon S3, MinIO, or Cloudflare R2.",
-  "Ui.SetupWizard.SetupRemote.CouchDbOptionDesc": "This is the most suitable synchronisation method for the current design. All features are available. You must already have a CouchDB instance set up.",
+  "Ui.SetupWizard.SetupRemote.BucketOptionDesc":
+    "Synchronisation using journal files. You must already have an S3-compatible Object Storage service set up, such as Amazon S3, MinIO, or Cloudflare R2.",
+  "Ui.SetupWizard.SetupRemote.CouchDbOptionDesc":
+    "This is the most suitable synchronisation method for the current design. All features are available. You must already have a CouchDB instance set up.",
   "Ui.SetupWizard.SetupRemote.Guidance": "Select the remote type for this synchronisation setup.",
   "Ui.SetupWizard.SetupRemote.P2POption": "Peer-to-Peer (P2P)",
-  "Ui.SetupWizard.SetupRemote.P2POptionDesc": "This enables direct synchronisation between devices. No server is required, but both devices must be online at the same time and some features may be limited. Internet connectivity is required only for signalling, not for data transfer.",
+  "Ui.SetupWizard.SetupRemote.P2POptionDesc":
+    "This enables direct synchronisation between devices. No server is required, but both devices must be online at the same time and some features may be limited. Internet connectivity is required only for signalling, not for data transfer.",
   "Ui.SetupWizard.SetupRemote.ProceedBucket": "Continue to Object Storage setup",
   "Ui.SetupWizard.SetupRemote.ProceedCouchDb": "Continue to CouchDB setup",
   "Ui.SetupWizard.SetupRemote.ProceedP2P": "Continue to P2P setup",
   "Ui.SetupWizard.SetupRemote.Title": "Choose a synchronisation remote",
   "Unicode NFC path identity": "Unicode NFC path identity",
-  "Unique name between all synchronized devices. To edit this setting, please disable customization sync once.": "Unique name between all synchronized devices. To edit this setting, please disable customization sync once.",
-  "Unless you are certain, selecting this options is bit dangerous. It assumes that the server configuration is compatible with this device. If this is not the case, data loss may occur. Please ensure you know what you are doing.": "Unless you are certain, selecting this options is bit dangerous. It assumes that the server configuration is compatible with this device. If this is not the case, data loss may occur. Please ensure you know what you are doing.",
+  "Unique name between all synchronized devices. To edit this setting, please disable customization sync once.":
+    "Unique name between all synchronized devices. To edit this setting, please disable customization sync once.",
+  "Unless you are certain, selecting this options is bit dangerous. It assumes that the server configuration is compatible with this device. If this is not the case, data loss may occur. Please ensure you know what you are doing.":
+    "Unless you are certain, selecting this options is bit dangerous. It assumes that the server configuration is compatible with this device. If this is not the case, data loss may occur. Please ensure you know what you are doing.",
   "Updating list...": "Updating list...",
-  "URL": "URL",
+  URL: "URL",
   "Use a custom passphrase": "Use a custom passphrase",
   "Use a Setup URI (Recommended)": "Use a Setup URI (Recommended)",
   "Use Custom HTTP Handler": "Use Custom HTTP Handler",
@@ -1613,218 +1979,298 @@ export const englishMessages = {
   "Use the trash bin": "Use the trash bin",
   "Use timeouts instead of heartbeats": "Use timeouts instead of heartbeats",
   "Use vrtmrz's relay": "Use vrtmrz's relay",
-  "username": "username",
-  "Username": "Username",
-  "Vault reflection did not complete for revision ${REVISION}.": "Vault reflection did not complete for revision ${REVISION}.",
+  username: "username",
+  Username: "Username",
+  "Vault reflection did not complete for revision ${REVISION}.":
+    "Vault reflection did not complete for revision ${REVISION}.",
   "Verbose Log": "Verbose Log",
   "Verify all": "Verify all",
   "Verify and repair all files": "Verify and repair all files",
-  "Warning! This will have a serious impact on performance. And the logs will not be synchronised under the default name. Please be careful with logs; they often contain your confidential information.": "Warning! This will have a serious impact on performance. And the logs will not be synchronised under the default name. Please be careful with logs; they often contain your confidential information.",
-  "WATCHING": "WATCHING",
-  "We are about to retrieve the remote data.\n\nFirstly, how shall we handle the data retrieved from this remote source?\n\n- **${NEWER_WINS}**: Compares the modified time of files and takes the newer one.\n  If you have been using Self-hosted LiveSync and have made changes on multiple devices, this option may be suitable for you as it tries to merge changes based on modified time.\n- **${REMOTE_WINS}**: Remote data is the source of truth.\n  If you are new to using Self-hosted LiveSync. This option may be easiest to understand and get started with.\n  It will overwrite all your local files with the remote data, so please make sure you have a backup if there is any important data in your vault.\n- **${DETAILED}**: Opens the detailed setup wizard.\n  If you want to have more control over the synchronisation process, or want to review the changes before applying, you can choose this option to use the detailed flow.": "We are about to retrieve the remote data.\n\nFirstly, how shall we handle the data retrieved from this remote source?\n\n- **${NEWER_WINS}**: Compares the modified time of files and takes the newer one.\n  If you have been using Self-hosted LiveSync and have made changes on multiple devices, this option may be suitable for you as it tries to merge changes based on modified time.\n- **${REMOTE_WINS}**: Remote data is the source of truth.\n  If you are new to using Self-hosted LiveSync. This option may be easiest to understand and get started with.\n  It will overwrite all your local files with the remote data, so please make sure you have a backup if there is any important data in your vault.\n- **${DETAILED}**: Opens the detailed setup wizard.\n  If you want to have more control over the synchronisation process, or want to review the changes before applying, you can choose this option to use the detailed flow.",
-  "We can not use \"/\" to the device name": "We can not use \"/\" to the device name",
-  "We can use only Secure (HTTPS) connections on Obsidian Mobile.": "We can use only Secure (HTTPS) connections on Obsidian Mobile.",
-  "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.": "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.",
+  "Warning! This will have a serious impact on performance. And the logs will not be synchronised under the default name. Please be careful with logs; they often contain your confidential information.":
+    "Warning! This will have a serious impact on performance. And the logs will not be synchronised under the default name. Please be careful with logs; they often contain your confidential information.",
+  WATCHING: "WATCHING",
+  "We are about to retrieve the remote data.\n\nFirstly, how shall we handle the data retrieved from this remote source?\n\n- **${NEWER_WINS}**: Compares the modified time of files and takes the newer one.\n  If you have been using Self-hosted LiveSync and have made changes on multiple devices, this option may be suitable for you as it tries to merge changes based on modified time.\n- **${REMOTE_WINS}**: Remote data is the source of truth.\n  If you are new to using Self-hosted LiveSync. This option may be easiest to understand and get started with.\n  It will overwrite all your local files with the remote data, so please make sure you have a backup if there is any important data in your vault.\n- **${DETAILED}**: Opens the detailed setup wizard.\n  If you want to have more control over the synchronisation process, or want to review the changes before applying, you can choose this option to use the detailed flow.":
+    "We are about to retrieve the remote data.\n\nFirstly, how shall we handle the data retrieved from this remote source?\n\n- **${NEWER_WINS}**: Compares the modified time of files and takes the newer one.\n  If you have been using Self-hosted LiveSync and have made changes on multiple devices, this option may be suitable for you as it tries to merge changes based on modified time.\n- **${REMOTE_WINS}**: Remote data is the source of truth.\n  If you are new to using Self-hosted LiveSync. This option may be easiest to understand and get started with.\n  It will overwrite all your local files with the remote data, so please make sure you have a backup if there is any important data in your vault.\n- **${DETAILED}**: Opens the detailed setup wizard.\n  If you want to have more control over the synchronisation process, or want to review the changes before applying, you can choose this option to use the detailed flow.",
+  'We can not use "/" to the device name': 'We can not use "/" to the device name',
+  "We can use only Secure (HTTPS) connections on Obsidian Mobile.":
+    "We can use only Secure (HTTPS) connections on Obsidian Mobile.",
+  "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.":
+    "We cannot change the device name while this feature is enabled. Please disable this feature to change the device name.",
   "We have to configure the device name": "We have to configure the device name",
-  "We recommend that you copy your Vault folder to a safe location. This will provide a safeguard in case a large number of conflicts arise, or if you accidentally synchronise with an incorrect destination.": "We recommend that you copy your Vault folder to a safe location. This will provide a safeguard in case a large number of conflicts arise, or if you accidentally synchronise with an incorrect destination.",
-  "We will now guide you through a few questions to simplify the synchronisation setup.": "We will now guide you through a few questions to simplify the synchronisation setup.",
+  "We recommend that you copy your Vault folder to a safe location. This will provide a safeguard in case a large number of conflicts arise, or if you accidentally synchronise with an incorrect destination.":
+    "We recommend that you copy your Vault folder to a safe location. This will provide a safeguard in case a large number of conflicts arise, or if you accidentally synchronise with an incorrect destination.",
+  "We will now guide you through a few questions to simplify the synchronisation setup.":
+    "We will now guide you through a few questions to simplify the synchronisation setup.",
   "We will now proceed with the server configuration.": "We will now proceed with the server configuration.",
   "Welcome to Self-hosted LiveSync": "Welcome to Self-hosted LiveSync",
-  "When you save a file in the editor, start a sync automatically": "When you save a file in the editor, start a sync automatically",
-  "While enabled, it causes very performance impact but debugging replication testing and other features will be enabled. Please disable this if you have not read the source code. Requires restart of Obsidian. Sometimes there is no implementation.": "While enabled, it causes very performance impact but debugging replication testing and other features will be enabled. Please disable this if you have not read the source code. Requires restart of Obsidian. Sometimes there is no implementation.",
+  "When you save a file in the editor, start a sync automatically":
+    "When you save a file in the editor, start a sync automatically",
+  "While enabled, it causes very performance impact but debugging replication testing and other features will be enabled. Please disable this if you have not read the source code. Requires restart of Obsidian. Sometimes there is no implementation.":
+    "While enabled, it causes very performance impact but debugging replication testing and other features will be enabled. Please disable this if you have not read the source code. Requires restart of Obsidian. Sometimes there is no implementation.",
   "Write credentials in the file": "Write credentials in the file",
   "Write logs into the file": "Write logs into the file",
   "xxhash32 (Fast but less collision resistance)": "xxhash32 (Fast but less collision resistance)",
   "xxhash64 (Fastest)": "xxhash64 (Fastest)",
   "xxhash64 is the current default.": "xxhash64 is the current default.",
-  "Yes, I want to add this device to my existing synchronisation": "Yes, I want to add this device to my existing synchronisation",
+  "Yes, I want to add this device to my existing synchronisation":
+    "Yes, I want to add this device to my existing synchronisation",
   "Yes, I want to set up a new synchronisation": "Yes, I want to set up a new synchronisation",
-  "You are adding this device to an existing synchronisation setup.": "You are adding this device to an existing synchronisation setup.",
+  "You are adding this device to an existing synchronisation setup.":
+    "You are adding this device to an existing synchronisation setup.",
   "You can configure in the Obsidian Plugin Settings.": "You can configure in the Obsidian Plugin Settings.",
-  "You can enable this setting to process the files with size mismatches, these files can be created by some APIs or integrations.": "You can enable this setting to process the files with size mismatches, these files can be created by some APIs or integrations.",
-  "You should create a new synchronisation destination and rebuild your data there.": "You should create a new synchronisation destination and rebuild your data there.",
-  "You should perform this operation only in exceptional circumstances, such as when the server data is completely corrupted, when changes on all other devices are no longer needed, or when the database size has become unusually large in comparison to the Vault size.": "You should perform this operation only in exceptional circumstances, such as when the server data is completely corrupted, when changes on all other devices are no longer needed, or when the database size has become unusually large in comparison to the Vault size.",
+  "You can enable this setting to process the files with size mismatches, these files can be created by some APIs or integrations.":
+    "You can enable this setting to process the files with size mismatches, these files can be created by some APIs or integrations.",
+  "You should create a new synchronisation destination and rebuild your data there.":
+    "You should create a new synchronisation destination and rebuild your data there.",
+  "You should perform this operation only in exceptional circumstances, such as when the server data is completely corrupted, when changes on all other devices are no longer needed, or when the database size has become unusually large in comparison to the Vault size.":
+    "You should perform this operation only in exceptional circumstances, such as when the server data is completely corrupted, when changes on all other devices are no longer needed, or when the database size has become unusually large in comparison to the Vault size.",
   "you wanted(Thank you)!": "you wanted(Thank you)!",
   "Review files which could not be reflected": "Review files which could not be reflected",
-  "Review files which could not be reflected into the Vault after synchronisation.": "Review files which could not be reflected into the Vault after synchronisation.",
+  "Review files which could not be reflected into the Vault after synchronisation.":
+    "Review files which could not be reflected into the Vault after synchronisation.",
   "Review files": "Review files",
-  "Waiting": "Waiting",
+  Waiting: "Waiting",
   "Needs review": "Needs review",
   "Retry running": "Retry running",
-  "The network was offline when the file content was needed.": "The network was offline when the file content was needed.",
-  "A network error prevented the file content from being retrieved.": "A network error prevented the file content from being retrieved.",
+  "The network was offline when the file content was needed.":
+    "The network was offline when the file content was needed.",
+  "A network error prevented the file content from being retrieved.":
+    "A network error prevented the file content from being retrieved.",
   "Required file content was not found on the server.": "Required file content was not found on the server.",
   "The retrieved file content could not be validated.": "The retrieved file content could not be validated.",
   "The content request was cancelled.": "The content request was cancelled.",
   "The file content could not be retrieved.": "The file content could not be retrieved.",
   "The server did not authorise the content request.": "The server did not authorise the content request.",
-  "Connection settings or compatibility checks prevented the content request.": "Connection settings or compatibility checks prevented the content request.",
-  "The previous retry was interrupted. Review the file before retrying.": "The previous retry was interrupted. Review the file before retrying.",
-  "The pending recovery state could not be saved. The automatic retry was not started.": "The pending recovery state could not be saved. The automatic retry was not started.",
+  "Connection settings or compatibility checks prevented the content request.":
+    "Connection settings or compatibility checks prevented the content request.",
+  "The previous retry was interrupted. Review the file before retrying.":
+    "The previous retry was interrupted. Review the file before retrying.",
+  "The pending recovery state could not be saved. The automatic retry was not started.":
+    "The pending recovery state could not be saved. The automatic retry was not started.",
   "Reflection could not be confirmed after the retry.": "Reflection could not be confirmed after the retry.",
   "Reason unavailable": "Reason unavailable",
-  "Some files could not be reflected in the Vault. Review the affected files.": "Some files could not be reflected in the Vault. Review the affected files.",
+  "Some files could not be reflected in the Vault. Review the affected files.":
+    "Some files could not be reflected in the Vault. Review the affected files.",
   "There are no files waiting for reflection review.": "There are no files waiting for reflection review.",
   "Back to file list": "Back to file list",
   "Retry this file": "Retry this file",
-  "Choose a file to review. Each entry shows its state and reason.": "Choose a file to review. Each entry shows its state and reason.",
+  "Choose a file to review. Each entry shows its state and reason.":
+    "Choose a file to review. Each entry shows its state and reason.",
   "Review file": "Review file",
   "The retry could not be started. Try again later.": "The retry could not be started. Try again later.",
-  "A local database operation failed while the file was being reflected.": "A local database operation failed while the file was being reflected.",
-  "Required file content could not be retrieved from the remote while the file was being reflected.": "Required file content could not be retrieved from the remote while the file was being reflected.",
-  "The local database connection was unavailable when the file was being reflected.": "The local database connection was unavailable when the file was being reflected.",
+  "A local database operation failed while the file was being reflected.":
+    "A local database operation failed while the file was being reflected.",
+  "Required file content could not be retrieved from the remote while the file was being reflected.":
+    "Required file content could not be retrieved from the remote while the file was being reflected.",
+  "The local database connection was unavailable when the file was being reflected.":
+    "The local database connection was unavailable when the file was being reflected.",
   "Diagnostic summary": "Diagnostic summary",
   "Open log": "Open log",
-  "Detailed P2P diagnostics and Log Pane output are enabled": "Detailed P2P diagnostics and Log Pane output are enabled",
+  "Detailed P2P diagnostics and Log Pane output are enabled":
+    "Detailed P2P diagnostics and Log Pane output are enabled",
   "Enable detailed P2P diagnostics and Log Pane output": "Enable detailed P2P diagnostics and Log Pane output",
   "Enable SyncGuard": "Enable SyncGuard",
-  "Enable device-local SyncGuard protection during synchronisation.": "Enable device-local SyncGuard protection during synchronisation.",
+  "Enable device-local SyncGuard protection during synchronisation.":
+    "Enable device-local SyncGuard protection during synchronisation.",
   "Apply and restart": "Apply and restart",
-  "Could not save the Database suffix. Check the log for details, then try again.": "Could not save the Database suffix. Check the log for details, then try again.",
+  "Could not save the Database suffix. Check the log for details, then try again.":
+    "Could not save the Database suffix. Check the log for details, then try again.",
   "SyncGuard minimum files": "SyncGuard minimum files",
-  "Minimum number of Vault files required for SyncGuard protection to apply.": "Minimum number of Vault files required for SyncGuard protection to apply.",
+  "Minimum number of Vault files required for SyncGuard protection to apply.":
+    "Minimum number of Vault files required for SyncGuard protection to apply.",
   "Skip stopped Journal and resume": "Skip stopped Journal and resume",
-  "Object Storage only. Confirm to skip the currently stopped Journal and resume replication. The confirmation names the exact Journal key and failure stage. Skipping may leave content or history missing; the next Journal failure still stops replication.": "Object Storage only. Confirm to skip the currently stopped Journal and resume replication. The confirmation names the exact Journal key and failure stage. Skipping may leave content or history missing; the next Journal failure still stops replication.",
+  "Object Storage only. Confirm to skip the currently stopped Journal and resume replication. The confirmation names the exact Journal key and failure stage. Skipping may leave content or history missing; the next Journal failure still stops replication.":
+    "Object Storage only. Confirm to skip the currently stopped Journal and resume replication. The confirmation names the exact Journal key and failure stage. Skipping may leave content or history missing; the next Journal failure still stops replication.",
   "Skip and resume": "Skip and resume",
-  "No stopped Journal is available. Retry replication to identify the stopped Journal.": "No stopped Journal is available. Retry replication to identify the stopped Journal.",
-  "Skip stopped Journal '${KEY}' at failure stage '${STAGE}' and resume replication? This may leave content or history missing.": "Skip stopped Journal '${KEY}' at failure stage '${STAGE}' and resume replication? This may leave content or history missing.",
-  "The active replicator changed. Retry replication to identify the stopped Journal.": "The active replicator changed. Retry replication to identify the stopped Journal.",
-  "Journal receipt did not complete after this action. Check the current failure before retrying.": "Journal receipt did not complete after this action. Check the current failure before retrying.",
+  "No stopped Journal is available. Retry replication to identify the stopped Journal.":
+    "No stopped Journal is available. Retry replication to identify the stopped Journal.",
+  "Skip stopped Journal '${KEY}' at failure stage '${STAGE}' and resume replication? This may leave content or history missing.":
+    "Skip stopped Journal '${KEY}' at failure stage '${STAGE}' and resume replication? This may leave content or history missing.",
+  "The active replicator changed. Retry replication to identify the stopped Journal.":
+    "The active replicator changed. Retry replication to identify the stopped Journal.",
+  "Journal receipt did not complete after this action. Check the current failure before retrying.":
+    "Journal receipt did not complete after this action. Check the current failure before retrying.",
   "File identity": "File identity",
-  "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. With P2P, Rebuild prepares only the source device's local database. Resolve colliding file names first.": "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. With P2P, Rebuild prepares only the source device's local database. Resolve colliding file names first.",
+  "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. With P2P, Rebuild prepares only the source device's local database. Resolve colliding file names first.":
+    "Version 0 preserves legacy path identity; version 1 uses Unicode NFC. Physical file names stay unchanged. Update every device and stop synchronisation, then Rebuild from a complete authoritative Vault and Fetch on the other devices. With P2P, Rebuild prepares only the source device's local database. Resolve colliding file names first.",
   "Synchronisation protection": "Synchronisation protection",
   "Synchronising your Vault": "Synchronising your Vault",
   "Receiving changes from the server…": "Receiving changes from the server…",
   "Applying received changes to local notes…": "Applying received changes to local notes…",
-  "Synchronisation was interrupted. You can continue locally, but some notes may be out of date.": "Synchronisation was interrupted. You can continue locally, but some notes may be out of date.",
+  "Synchronisation was interrupted. You can continue locally, but some notes may be out of date.":
+    "Synchronisation was interrupted. You can continue locally, but some notes may be out of date.",
   "At least ${COUNT} changed files received": "At least ${COUNT} changed files received",
   "Continue without waiting": "Continue without waiting",
-  "Hidden File Sync is disabled on this device. Enable it in Sync Settings before using Automatic or initialising hidden files.": "Hidden File Sync is disabled on this device. Enable it in Sync Settings before using Automatic or initialising hidden files.",
+  "Hidden File Sync is disabled on this device. Enable it in Sync Settings before using Automatic or initialising hidden files.":
+    "Hidden File Sync is disabled on this device. Enable it in Sync Settings before using Automatic or initialising hidden files.",
   "Hidden File Sync initialisation was not started.": "Hidden File Sync initialisation was not started.",
-  "Some files in this Automatic item are excluded by Hidden File Sync's target or ignore patterns and will not be synchronised automatically.": "Some files in this Automatic item are excluded by Hidden File Sync's target or ignore patterns and will not be synchronised automatically.",
-  "(RegExp) Limit normal files to matching paths. Leave empty to allow all normal file paths. Hidden File Sync uses its own target patterns.": "(RegExp) Limit normal files to matching paths. Leave empty to allow all normal file paths. Hidden File Sync uses its own target patterns.",
-  "(RegExp) Skip changes to matching normal and hidden files, locally and remotely.": "(RegExp) Skip changes to matching normal and hidden files, locally and remotely.",
+  "Some files in this Automatic item are excluded by Hidden File Sync's target or ignore patterns and will not be synchronised automatically.":
+    "Some files in this Automatic item are excluded by Hidden File Sync's target or ignore patterns and will not be synchronised automatically.",
+  "(RegExp) Limit normal files to matching paths. Leave empty to allow all normal file paths. Hidden File Sync uses its own target patterns.":
+    "(RegExp) Limit normal files to matching paths. Leave empty to allow all normal file paths. Hidden File Sync uses its own target patterns.",
+  "(RegExp) Skip changes to matching normal and hidden files, locally and remotely.":
+    "(RegExp) Skip changes to matching normal and hidden files, locally and remotely.",
   "Mute version notices": "Mute version notices",
   "Unmute version notices": "Unmute version notices",
   "Forget device record…": "Forget device record…",
   "Forget device record": "Forget device record",
-  "Version notice choices are saved only for this Vault on this device. Compatibility checks remain enabled.": "Version notice choices are saved only for this Vault on this device. Compatibility checks remain enabled.",
-  "The notification preference could not be saved. Try again.": "The notification preference could not be saved. Try again.",
+  "Version notice choices are saved only for this Vault on this device. Compatibility checks remain enabled.":
+    "Version notice choices are saved only for this Vault on this device. Compatibility checks remain enabled.",
+  "The notification preference could not be saved. Try again.":
+    "The notification preference could not be saved. Try again.",
   "Unknown platform": "Unknown platform",
   "This removes only this device's record from the remote.": "This removes only this device's record from the remote.",
-  "This remote is unlocked. A device that returns can register again.": "This remote is unlocked. A device that returns can register again.",
-  "This remote is locked. Use the existing recovery process for devices that need to join again.": "This remote is locked. Use the existing recovery process for devices that need to join again.",
-  "This remote is locked. If the device returns, use the existing recovery process to join it again.": "This remote is locked. If the device returns, use the existing recovery process to join it again.",
-  "This remote does not support conditional updates, so the device record could not be removed.": "This remote does not support conditional updates, so the device record could not be removed.",
-  "This remote does not currently have a record of joined devices.": "This remote does not currently have a record of joined devices.",
-  "This list shows device information recorded by the remote. It does not show whether a device is online now.": "This list shows device information recorded by the remote. It does not show whether a device is online now.",
-  "This device has been locked out. Use the existing recovery process to join again.": "This device has been locked out. Use the existing recovery process to join again.",
-  "This remote has been cleaned. Use the existing recovery process to join devices again as needed.": "This remote has been cleaned. Use the existing recovery process to join devices again as needed.",
+  "This remote is unlocked. A device that returns can register again.":
+    "This remote is unlocked. A device that returns can register again.",
+  "This remote is locked. Use the existing recovery process for devices that need to join again.":
+    "This remote is locked. Use the existing recovery process for devices that need to join again.",
+  "This remote is locked. If the device returns, use the existing recovery process to join it again.":
+    "This remote is locked. If the device returns, use the existing recovery process to join it again.",
+  "This remote does not support conditional updates, so the device record could not be removed.":
+    "This remote does not support conditional updates, so the device record could not be removed.",
+  "This remote does not currently have a record of joined devices.":
+    "This remote does not currently have a record of joined devices.",
+  "This list shows device information recorded by the remote. It does not show whether a device is online now.":
+    "This list shows device information recorded by the remote. It does not show whether a device is online now.",
+  "This device has been locked out. Use the existing recovery process to join again.":
+    "This device has been locked out. Use the existing recovery process to join again.",
+  "This remote has been cleaned. Use the existing recovery process to join devices again as needed.":
+    "This remote has been cleaned. Use the existing recovery process to join devices again as needed.",
   "The device record was forgotten.": "The device record was forgotten.",
   "The device record was already absent.": "The device record was already absent.",
-  "The device list changed while you were trying to forget this device. Refresh the list before trying again.": "The device list changed while you were trying to forget this device. Refresh the list before trying again.",
-  "The device information could not be loaded. Close this dialogue and open Joined devices again if the remote configuration has changed.": "The device information could not be loaded. Close this dialogue and open Joined devices again if the remote configuration has changed.",
-  "Review device records for the active CouchDB or Object Storage connection.": "Review device records for the active CouchDB or Object Storage connection.",
-  "Platform": "Platform",
-  "Older Self-hosted LiveSync versions detected: ${versions}.": "Older Self-hosted LiveSync versions detected: ${versions}.",
-  "Newer Self-hosted LiveSync versions detected: ${versions}.": "Newer Self-hosted LiveSync versions detected: ${versions}.",
-  "Reviewing and aligning Self-hosted LiveSync versions across devices is recommended.": "Reviewing and aligning Self-hosted LiveSync versions across devices is recommended.",
+  "The device list changed while you were trying to forget this device. Refresh the list before trying again.":
+    "The device list changed while you were trying to forget this device. Refresh the list before trying again.",
+  "The device information could not be loaded. Close this dialogue and open Joined devices again if the remote configuration has changed.":
+    "The device information could not be loaded. Close this dialogue and open Joined devices again if the remote configuration has changed.",
+  "Review device records for the active CouchDB or Object Storage connection.":
+    "Review device records for the active CouchDB or Object Storage connection.",
+  Platform: "Platform",
+  "Older Self-hosted LiveSync versions detected: ${versions}.":
+    "Older Self-hosted LiveSync versions detected: ${versions}.",
+  "Newer Self-hosted LiveSync versions detected: ${versions}.":
+    "Newer Self-hosted LiveSync versions detected: ${versions}.",
+  "Reviewing and aligning Self-hosted LiveSync versions across devices is recommended.":
+    "Reviewing and aligning Self-hosted LiveSync versions across devices is recommended.",
   "Not recorded": "Not recorded",
   "Not accepted": "Not accepted",
   "No joined devices are recorded on this remote.": "No joined devices are recorded on this remote.",
   "Locked out": "Locked out",
   "Loading joined devices…": "Loading joined devices…",
   "Last recorded": "Last recorded",
-  "Joined devices could not be updated. Refresh the list and try again. If the remote configuration has changed, close this dialogue and open Joined devices again.": "Joined devices could not be updated. Refresh the list and try again. If the remote configuration has changed, close this dialogue and open Joined devices again.",
-  "Joined devices are available after database startup with an active CouchDB or Object Storage connection.": "Joined devices are available after database startup with an active CouchDB or Object Storage connection.",
+  "Joined devices could not be updated. Refresh the list and try again. If the remote configuration has changed, close this dialogue and open Joined devices again.":
+    "Joined devices could not be updated. Refresh the list and try again. If the remote configuration has changed, close this dialogue and open Joined devices again.",
+  "Joined devices are available after database startup with an active CouchDB or Object Storage connection.":
+    "Joined devices are available after database startup with an active CouchDB or Object Storage connection.",
   "Joined devices": "Joined devices",
   "Review devices": "Review devices",
-  "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage, and P2P synchronisation may be unavailable.": "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage, and P2P synchronisation may be unavailable.",
+  "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage, and P2P synchronisation may be unavailable.":
+    "Synchronisation between different plug-in versions is generally safe unless the connection is explicitly blocked. However, it may be less efficient or use more storage, and P2P synchronisation may be unavailable.",
   "Forgetting…": "Forgetting…",
-  "Forgetting the record does not delete Vault files or revoke credentials.": "Forgetting the record does not delete Vault files or revoke credentials.",
+  "Forgetting the record does not delete Vault files or revoke credentials.":
+    "Forgetting the record does not delete Vault files or revoke credentials.",
   "Forget this device record?": "Forget this device record?",
   "Forget device": "Forget device",
   "App version": "App version",
-  "Accepted": "Accepted",
+  Accepted: "Accepted",
   "Preparing follow-up report…": "Preparing follow-up report…",
   "Cancelling local search. Checked ${COUNT} entries.": "Cancelling local search. Checked ${COUNT} entries.",
-  "Search current Vault paths and current local Metadata only. Older history and remote-only files are not searched.": "Search current Vault paths and current local Metadata only. Older history and remote-only files are not searched.",
-  "The lookup does not read file contents or contact a remote database. Follow-up reports include current conflicts and merge bases.": "The lookup does not read file contents or contact a remote database. Follow-up reports include current conflicts and merge bases.",
+  "Search current Vault paths and current local Metadata only. Older history and remote-only files are not searched.":
+    "Search current Vault paths and current local Metadata only. Older history and remote-only files are not searched.",
+  "The lookup does not read file contents or contact a remote database. Follow-up reports include current conflicts and merge bases.":
+    "The lookup does not read file contents or contact a remote database. Follow-up reports include current conflicts and merge bases.",
   "Local file diagnostic report": "Local file diagnostic report",
   "Checked ${COUNT} local entries.": "Checked ${COUNT} local entries.",
   "Enter a valid report path pseudonym.": "Enter a valid report path pseudonym.",
   "Search cancelled. Matches found so far are shown.": "Search cancelled. Matches found so far are shown.",
-  "No matches were found in current Vault paths or current local Metadata. Older history and remote-only files are not searched.": "No matches were found in current Vault paths or current local Metadata. Older history and remote-only files are not searched.",
+  "No matches were found in current Vault paths or current local Metadata. Older history and remote-only files are not searched.":
+    "No matches were found in current Vault paths or current local Metadata. Older history and remote-only files are not searched.",
   "Found ${COUNT} local matches.": "Found ${COUNT} local matches.",
   "The local search could not finish.": "The local search could not finish.",
   "The file could not be opened.": "The file could not be opened.",
   "The follow-up report could not be prepared.": "The follow-up report could not be prepared.",
   "Report path pseudonym": "Report path pseudonym",
-  "Source": "Source",
-  "Metadata": "Metadata",
-  "Vault": "Vault",
+  Source: "Source",
+  Metadata: "Metadata",
+  Vault: "Vault",
   "Metadata document ID": "Metadata document ID",
   "No current Metadata document": "No current Metadata document",
   "Current Vault file": "Current Vault file",
-  "Present": "Present",
-  "Missing": "Missing",
+  Present: "Present",
+  Missing: "Missing",
   "Open file": "Open file",
   "Prepare follow-up report": "Prepare follow-up report",
-  "This report uses pseudonyms. Review its coverage before sharing.": "This report uses pseudonyms. Review its coverage before sharing.",
+  "This report uses pseudonyms. Review its coverage before sharing.":
+    "This report uses pseudonyms. Review its coverage before sharing.",
   "Back to matches": "Back to matches",
   "Reading revisions": "Reading revisions",
   "Calculating database usage": "Calculating database usage",
   "Discovering revisions": "Discovering revisions",
   "Find a file from a report pseudonym": "Find a file from a report pseudonym",
-  "Find matching paths in this Vault and local Metadata, then prepare a follow-up report using the same pseudonyms.": "Find matching paths in this Vault and local Metadata, then prepare a follow-up report using the same pseudonyms.",
+  "Find matching paths in this Vault and local Metadata, then prepare a follow-up report using the same pseudonyms.":
+    "Find matching paths in this Vault and local Metadata, then prepare a follow-up report using the same pseudonyms.",
   "Find file": "Find file",
   "⚠️ Initialise or overwrite the remote": "⚠️ Initialise or overwrite the remote",
   "🔗 Join this device": "🔗 Join this device",
   "⚙️ Apply settings only (advanced)": "⚙️ Apply settings only (advanced)",
-  "Configure TURN when a direct connection cannot be established or when you select TURN relay only.": "Configure TURN when a direct connection cannot be established or when you select TURN relay only.",
+  "Configure TURN when a direct connection cannot be established or when you select TURN relay only.":
+    "Configure TURN when a direct connection cannot be established or when you select TURN relay only.",
   "TURN configuration": "TURN configuration",
-  "Manual": "Manual",
+  Manual: "Manual",
   "Managed (Cloudflare)": "Managed (Cloudflare)",
   "TURN Key ID": "TURN Key ID",
   "TURN Key API Token": "TURN Key API Token",
   "Unsupported TURN configuration": "Unsupported TURN configuration",
-  "The API token is saved with this profile and included in Setup URI and QR code sharing. Temporary TURN credentials are kept in memory only.": "The API token is saved with this profile and included in Setup URI and QR code sharing. Temporary TURN credentials are kept in memory only.",
-  "TURN relay only requires a TURN server or a configured credential source under Advanced Settings.": "TURN relay only requires a TURN server or a configured credential source under Advanced Settings.",
-  "TURN relay only requires TURN configuration. Connection path has been restored to Automatic.": "TURN relay only requires TURN configuration. Connection path has been restored to Automatic.",
+  "The API token is saved with this profile and included in Setup URI and QR code sharing. Temporary TURN credentials are kept in memory only.":
+    "The API token is saved with this profile and included in Setup URI and QR code sharing. Temporary TURN credentials are kept in memory only.",
+  "TURN relay only requires a TURN server or a configured credential source under Advanced Settings.":
+    "TURN relay only requires a TURN server or a configured credential source under Advanced Settings.",
+  "TURN relay only requires TURN configuration. Connection path has been restored to Automatic.":
+    "TURN relay only requires TURN configuration. Connection path has been restored to Automatic.",
   "Enter a TURN Key ID.": "Enter a TURN Key ID.",
   "TURN Key ID contains unsupported characters.": "TURN Key ID contains unsupported characters.",
   "Enter a TURN Key API Token.": "Enter a TURN Key API Token.",
   "TURN Key API Token must use Bearer token syntax.": "TURN Key API Token must use Bearer token syntax.",
   "The selected TURN configuration is not supported.": "The selected TURN configuration is not supported.",
   "Setup Complete: Preparing to Fetch from Another Device": "Setup Complete: Preparing to Fetch from Another Device",
-  "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.": "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.",
-  "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.": "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.",
-  "Restart this device, then choose the source device when P2P Rebuild opens.": "Restart this device, then choose the source device when P2P Rebuild opens.",
+  "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.":
+    "The P2P connection has been configured successfully. The initial synchronisation data must now be fetched from an online source device.",
+  "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.":
+    "After restarting, select an online source device for the initial Fetch. The local LiveSync database on this device will be rebuilt from that source. Unsynchronised files in this Vault may conflict with the fetched data.",
+  "Restart this device, then choose the source device when P2P Rebuild opens.":
+    "Restart this device, then choose the source device when P2P Rebuild opens.",
   "Restart and Select Source Device": "Restart and Select Source Device",
   "P2P Status pane": "P2P Status pane",
-  "No central data-storage server is required, but a signalling relay is required for peer discovery. Both devices must be online at the same time. Vault data travels through the encrypted P2P connection, not through the signalling relay. Some features may be limited.": "No central data-storage server is required, but a signalling relay is required for peer discovery. Both devices must be online at the same time. Vault data travels through the encrypted P2P connection, not through the signalling relay. Some features may be limited.",
-  "P2P requires no central data-storage server, but it still uses a signalling relay for peer discovery.": "P2P requires no central data-storage server, but it still uses a signalling relay for peer discovery.",
+  "No central data-storage server is required, but a signalling relay is required for peer discovery. Both devices must be online at the same time. Vault data travels through the encrypted P2P connection, not through the signalling relay. Some features may be limited.":
+    "No central data-storage server is required, but a signalling relay is required for peer discovery. Both devices must be online at the same time. Vault data travels through the encrypted P2P connection, not through the signalling relay. Some features may be limited.",
+  "P2P requires no central data-storage server, but it still uses a signalling relay for peer discovery.":
+    "P2P requires no central data-storage server, but it still uses a signalling relay for peer discovery.",
   "Signalling relay URLs": "Signalling relay URLs",
   "Peer discovery uses Nostr-compatible signalling relays.": "Peer discovery uses Nostr-compatible signalling relays.",
   "Use the project's public signalling relay": "Use the project's public signalling relay",
-  "The project's public signalling relay is a best-effort convenience operated by the project author. It does not store Vault contents, but signalling metadata may be visible to the relay. Availability and log retention are not guaranteed. You can replace it with your own Nostr-compatible relay.": "The project's public signalling relay is a best-effort convenience operated by the project author. It does not store Vault contents, but signalling metadata may be visible to the relay. Availability and log retention are not guaranteed. You can replace it with your own Nostr-compatible relay.",
+  "The project's public signalling relay is a best-effort convenience operated by the project author. It does not store Vault contents, but signalling metadata may be visible to the relay. Availability and log retention are not guaranteed. You can replace it with your own Nostr-compatible relay.":
+    "The project's public signalling relay is a best-effort convenience operated by the project author. It does not store Vault contents, but signalling metadata may be visible to the relay. Availability and log retention are not guaranteed. You can replace it with your own Nostr-compatible relay.",
   "Learn more about P2P connections": "Learn more about P2P connections",
   "Learn more about signalling and TURN": "Learn more about signalling and TURN",
-  "WebRTC encrypts data between your devices, including when it passes through TURN. The TURN provider cannot read the transferred data. It can see network addresses and traffic volume.": "WebRTC encrypts data between your devices, including when it passes through TURN. The TURN provider cannot read the transferred data. It can see network addresses and traffic volume.",
+  "WebRTC encrypts data between your devices, including when it passes through TURN. The TURN provider cannot read the transferred data. It can see network addresses and traffic volume.":
+    "WebRTC encrypts data between your devices, including when it passes through TURN. The TURN provider cannot read the transferred data. It can see network addresses and traffic volume.",
   "Connection compatibility": "Connection compatibility",
   "P2P message size": "P2P message size",
-  "Standard": "Standard",
-  "Reduced": "Reduced",
-  "Conservative": "Conservative",
+  Standard: "Standard",
+  Reduced: "Reduced",
+  Conservative: "Conservative",
   "Maximum compatibility": "Maximum compatibility",
-  "Smaller messages can improve compatibility on paths which fragment or drop larger WebRTC messages. This setting limits outgoing P2P messages, so use a compatible profile on each sending device when required.": "Smaller messages can improve compatibility on paths which fragment or drop larger WebRTC messages. This setting limits outgoing P2P messages, so use a compatible profile on each sending device when required.",
+  "Smaller messages can improve compatibility on paths which fragment or drop larger WebRTC messages. This setting limits outgoing P2P messages, so use a compatible profile on each sending device when required.":
+    "Smaller messages can improve compatibility on paths which fragment or drop larger WebRTC messages. This setting limits outgoing P2P messages, so use a compatible profile on each sending device when required.",
   "Connection path": "Connection path",
   "TURN relay only": "TURN relay only",
-  "TURN relay only is available when at least one valid TURN server URL is configured under Advanced Settings.": "TURN relay only is available when at least one valid TURN server URL is configured under Advanced Settings.",
-  "TURN relay only requires at least one valid TURN server URL. Connection path has been restored to Automatic.": "TURN relay only requires at least one valid TURN server URL. Connection path has been restored to Automatic.",
+  "TURN relay only is available when at least one valid TURN server URL is configured under Advanced Settings.":
+    "TURN relay only is available when at least one valid TURN server URL is configured under Advanced Settings.",
+  "TURN relay only requires at least one valid TURN server URL. Connection path has been restored to Automatic.":
+    "TURN relay only requires at least one valid TURN server URL. Connection path has been restored to Automatic.",
   "Announce changes": "Announce changes",
   "Announce changes automatically after connecting": "Announce changes automatically after connecting",
-  "When enabled, this device notifies connected peers after a local change. The notification contains no Vault data; a peer which follows this device then fetches the change through the encrypted P2P connection.": "When enabled, this device notifies connected peers after a local change. The notification contains no Vault data; a peer which follows this device then fetches the change through the encrypted P2P connection.",
+  "When enabled, this device notifies connected peers after a local change. The notification contains no Vault data; a peer which follows this device then fetches the change through the encrypted P2P connection.":
+    "When enabled, this device notifies connected peers after a local change. The notification contains no Vault data; a peer which follows this device then fetches the change through the encrypted P2P connection.",
   "Stop announcing changes": "Stop announcing changes",
   "Start announcing changes": "Start announcing changes",
   "Follow changes": "Follow changes",
@@ -1835,28 +2281,37 @@ export const englishMessages = {
   "Include in the P2P synchronisation command": "Include in the P2P synchronisation command",
   "More actions for ${DEVICE}": "More actions for ${DEVICE}",
   "Use this device's settings": "Use this device's settings",
-  "Retry": "Retry",
+  Retry: "Retry",
   "No Synchronisation Settings Found": "No Synchronisation Settings Found",
-  "The selected remote has no saved synchronisation settings. This is normal for a new remote. Use this device's settings, or cancel if you expected existing settings.": "The selected remote has no saved synchronisation settings. This is normal for a new remote. Use this device's settings, or cancel if you expected existing settings.",
+  "The selected remote has no saved synchronisation settings. This is normal for a new remote. Use this device's settings, or cancel if you expected existing settings.":
+    "The selected remote has no saved synchronisation settings. This is normal for a new remote. Use this device's settings, or cancel if you expected existing settings.",
   "Could Not Read Synchronisation Settings": "Could Not Read Synchronisation Settings",
-  "Could not read the remote's synchronisation settings. Check the connection and credentials, then retry.": "Could not read the remote's synchronisation settings. Check the connection and credentials, then retry.",
-  "Could not read the remote's synchronisation settings. Retry, or continue the overwrite with this device's settings. A working connection is still required.": "Could not read the remote's synchronisation settings. Retry, or continue the overwrite with this device's settings. A working connection is still required.",
-  "Skips checking and applying synchronisation settings from the remote.": "Skips checking and applying synchronisation settings from the remote.",
+  "Could not read the remote's synchronisation settings. Check the connection and credentials, then retry.":
+    "Could not read the remote's synchronisation settings. Check the connection and credentials, then retry.",
+  "Could not read the remote's synchronisation settings. Retry, or continue the overwrite with this device's settings. A working connection is still required.":
+    "Could not read the remote's synchronisation settings. Retry, or continue the overwrite with this device's settings. A working connection is still required.",
+  "Skips checking and applying synchronisation settings from the remote.":
+    "Skips checking and applying synchronisation settings from the remote.",
   "Connect without CouchDB credentials?": "Connect without CouchDB credentials?",
-  "Both fields are blank. Try connecting without a CouchDB username and password? Any custom headers will still be sent.": "Both fields are blank. Try connecting without a CouchDB username and password? Any custom headers will still be sent.",
+  "Both fields are blank. Try connecting without a CouchDB username and password? Any custom headers will still be sent.":
+    "Both fields are blank. Try connecting without a CouchDB username and password? Any custom headers will still be sent.",
   "Change CouchDB server setting": "Change CouchDB server setting",
-  "Change CouchDB server setting '${SETTING}' to '${VALUE}'?": "Change CouchDB server setting '${SETTING}' to '${VALUE}'?",
+  "Change CouchDB server setting '${SETTING}' to '${VALUE}'?":
+    "Change CouchDB server setting '${SETTING}' to '${VALUE}'?",
   "This file has unresolved conflicts.": "This file has unresolved conflicts.",
-  "This file has ${COUNT} unresolved versions. They will be reviewed one pair at a time.": "This file has ${COUNT} unresolved versions. They will be reviewed one pair at a time.",
+  "This file has ${COUNT} unresolved versions. They will be reviewed one pair at a time.":
+    "This file has ${COUNT} unresolved versions. They will be reviewed one pair at a time.",
   "Sync now": "Sync now",
   "Apply pending changes now": "Apply pending changes now",
   "Copy database information for the active file": "Copy database information for the active file",
   "Copy database information for a file": "Copy database information for a file",
-  "Copy revision, conflict, and local chunk availability information, including document and chunk identifiers but not file contents.": "Copy revision, conflict, and local chunk availability information, including document and chunk identifiers but not file contents.",
+  "Copy revision, conflict, and local chunk availability information, including document and chunk identifiers but not file contents.":
+    "Copy revision, conflict, and local chunk availability information, including document and chunk identifiers but not file contents.",
   "Choose file": "Choose file",
   "Choose a file to inspect": "Choose a file to inspect",
   "Database information for ${FILE}": "Database information for ${FILE}",
-  "All revisions and chunk availability below are a snapshot of this device's local database; the remote is not queried. Review the Vault-relative path, document identifier, content-derived chunk identifiers, and metadata before sharing this report. File contents are omitted.": "All revisions and chunk availability below are a snapshot of this device's local database; the remote is not queried. Review the Vault-relative path, document identifier, content-derived chunk identifiers, and metadata before sharing this report. File contents are omitted.",
+  "All revisions and chunk availability below are a snapshot of this device's local database; the remote is not queried. Review the Vault-relative path, document identifier, content-derived chunk identifiers, and metadata before sharing this report. File contents are omitted.":
+    "All revisions and chunk availability below are a snapshot of this device's local database; the remote is not queried. Review the Vault-relative path, document identifier, content-derived chunk identifiers, and metadata before sharing this report. File contents are omitted.",
   "📁 Vault: ${SIZE} B · ${TIME}": "📁 Vault: ${SIZE} B · ${TIME}",
   "📁 Vault: missing": "📁 Vault: missing",
   "🗄️ Local DB: missing": "🗄️ Local DB: missing",
@@ -1872,82 +2327,112 @@ export const englishMessages = {
   "Conflict revision": "Conflict revision",
   "Unknown revision": "Unknown revision",
   "🗑️ Logical deletion": "🗑️ Logical deletion",
-  "Readable on this device; recorded size ${RECORDED}, decoded size ${ACTUAL}": "Readable on this device; recorded size ${RECORDED}, decoded size ${ACTUAL}",
+  "Readable on this device; recorded size ${RECORDED}, decoded size ${ACTUAL}":
+    "Readable on this device; recorded size ${RECORDED}, decoded size ${ACTUAL}",
   "🧩 Missing chunks: ${COUNT}": "🧩 Missing chunks: ${COUNT}",
-  "📦 DB: recorded ${RECORDED} B · decoded ${DECODED} B · Δsize ${DIFFERENCE} B": "📦 DB: recorded ${RECORDED} B · decoded ${DECODED} B · Δsize ${DIFFERENCE} B",
+  "📦 DB: recorded ${RECORDED} B · decoded ${DECODED} B · Δsize ${DIFFERENCE} B":
+    "📦 DB: recorded ${RECORDED} B · decoded ${DECODED} B · Δsize ${DIFFERENCE} B",
   "📦 DB: recorded ${RECORDED} B · decoded unavailable": "📦 DB: recorded ${RECORDED} B · decoded unavailable",
   "📁 Vault: ${VAULT} B · Δsize vs DB ${DIFFERENCE} B": "📁 Vault: ${VAULT} B · Δsize vs DB ${DIFFERENCE} B",
-  "🕒 DB ${DATABASE_TIME} · Vault ${VAULT_TIME} · Δtime ${DIFFERENCE} ms (${RELATION})": "🕒 DB ${DATABASE_TIME} · Vault ${VAULT_TIME} · Δtime ${DIFFERENCE} ms (${RELATION})",
+  "🕒 DB ${DATABASE_TIME} · Vault ${VAULT_TIME} · Δtime ${DIFFERENCE} ms (${RELATION})":
+    "🕒 DB ${DATABASE_TIME} · Vault ${VAULT_TIME} · Δtime ${DIFFERENCE} ms (${RELATION})",
   "✅ Matches Vault": "✅ Matches Vault",
   "⚠️ Differs from Vault": "⚠️ Differs from Vault",
   "✅ Vault matches winner": "✅ Vault matches winner",
   "⚠️ Conflicts: ${COUNT}": "⚠️ Conflicts: ${COUNT}",
   "Compare with Vault": "Compare with Vault",
   "Apply this revision to Vault": "Apply this revision to Vault",
-  "Apply database revision ${REVISION} to ${FILE}? The current Vault file will be overwritten.": "Apply database revision ${REVISION} to ${FILE}? The current Vault file will be overwritten.",
+  "Apply database revision ${REVISION} to ${FILE}? The current Vault file will be overwritten.":
+    "Apply database revision ${REVISION} to ${FILE}? The current Vault file will be overwritten.",
   "Apply database revision to Vault": "Apply database revision to Vault",
   "Mark this revision as the Vault version": "Mark this revision as the Vault version",
   "Store Vault file as a child of this revision": "Store Vault file as a child of this revision",
   "Correct recorded file size": "Correct recorded file size",
   "Apply logical deletion to Vault": "Apply logical deletion to Vault",
-  "Apply logical deletion ${REVISION} to ${FILE}? The current Vault file will be removed.": "Apply logical deletion ${REVISION} to ${FILE}? The current Vault file will be removed.",
+  "Apply logical deletion ${REVISION} to ${FILE}? The current Vault file will be removed.":
+    "Apply logical deletion ${REVISION} to ${FILE}? The current Vault file will be removed.",
   "Retry reading revision": "Retry reading revision",
   "Discard this branch": "Discard this branch",
   "Discard branch": "Discard branch",
-  "Discard database branch ${REVISION} of ${FILE}? This creates a logical deletion for that exact live branch. The current Vault file will not be changed.": "Discard database branch ${REVISION} of ${FILE}? This creates a logical deletion for that exact live branch. The current Vault file will not be changed.",
+  "Discard database branch ${REVISION} of ${FILE}? This creates a logical deletion for that exact live branch. The current Vault file will not be changed.":
+    "Discard database branch ${REVISION} of ${FILE}? This creates a logical deletion for that exact live branch. The current Vault file will not be changed.",
   "Discard unreadable revision": "Discard unreadable revision",
-  "Discard database revision ${REVISION} of ${FILE}? This creates a logical deletion for that exact live revision. Missing content cannot be recovered by this action.": "Discard database revision ${REVISION} of ${FILE}? This creates a logical deletion for that exact live revision. Missing content cannot be recovered by this action.",
+  "Discard database revision ${REVISION} of ${FILE}? This creates a logical deletion for that exact live revision. Missing content cannot be recovered by this action.":
+    "Discard database revision ${REVISION} of ${FILE}? This creates a logical deletion for that exact live revision. Missing content cannot be recovered by this action.",
   "Revision metadata is unavailable on this device": "Revision metadata is unavailable on this device",
-  "Shared ancestor ${REVISION} is not readable on this device. Automatic three-way merging may be unavailable, but the live revisions remain available for explicit review.": "Shared ancestor ${REVISION} is not readable on this device. Automatic three-way merging may be unavailable, but the live revisions remain available for explicit review.",
-  "No shared ancestor is available for this conflict. The live revisions remain available for explicit review.": "No shared ancestor is available for this conflict. The live revisions remain available for explicit review.",
+  "Shared ancestor ${REVISION} is not readable on this device. Automatic three-way merging may be unavailable, but the live revisions remain available for explicit review.":
+    "Shared ancestor ${REVISION} is not readable on this device. Automatic three-way merging may be unavailable, but the live revisions remain available for explicit review.",
+  "No shared ancestor is available for this conflict. The live revisions remain available for explicit review.":
+    "No shared ancestor is available for this conflict. The live revisions remain available for explicit review.",
   "More actions for revision ${REVISION}": "More actions for revision ${REVISION}",
   "More actions for ${FILE}": "More actions for ${FILE}",
   "Show revision history": "Show revision history",
   "Store Vault file as a new local database document": "Store Vault file as a new local database document",
   "Copy database information": "Copy database information",
   "Recreate chunks for current Vault files": "Recreate chunks for current Vault files",
-  "Recreate chunks from the files currently present in this Vault. This cannot reconstruct unavailable historical or conflict content.": "Recreate chunks from the files currently present in this Vault. This cannot reconstruct unavailable historical or conflict content.",
+  "Recreate chunks from the files currently present in this Vault. This cannot reconstruct unavailable historical or conflict content.":
+    "Recreate chunks from the files currently present in this Vault. This cannot reconstruct unavailable historical or conflict content.",
   "Recreate current chunks": "Recreate current chunks",
-  "Resolve every conflict by modification time? This logically deletes every version except the newest one and cannot recover content which is already unavailable.": "Resolve every conflict by modification time? This logically deletes every version except the newest one and cannot recover content which is already unavailable.",
+  "Resolve every conflict by modification time? This logically deletes every version except the newest one and cannot recover content which is already unavailable.":
+    "Resolve every conflict by modification time? This logically deletes every version except the newest one and cannot recover content which is already unavailable.",
   "Resolve all conflicts by the newest version": "Resolve all conflicts by the newest version",
   "Inspect conflicts and file/database differences": "Inspect conflicts and file/database differences",
-  "Scan Vault files and local-database Metadata for conflicts, missing chunks, identity mismatches, and differences. Each result provides actions for one exact entry or revision.": "Scan Vault files and local-database Metadata for conflicts, missing chunks, identity mismatches, and differences. Each result provides actions for one exact entry or revision.",
+  "Scan Vault files and local-database Metadata for conflicts, missing chunks, identity mismatches, and differences. Each result provides actions for one exact entry or revision.":
+    "Scan Vault files and local-database Metadata for conflicts, missing chunks, identity mismatches, and differences. Each result provides actions for one exact entry or revision.",
   "Begin inspection": "Begin inspection",
   "Metadata entry requires review and was left unchanged": "Metadata entry requires review and was left unchanged",
-  "The stored document ID does not match the ID derived from its recorded path.": "The stored document ID does not match the ID derived from its recorded path.",
-  "The stored document ID and recorded path are handled by different synchronisation features.": "The stored document ID and recorded path are handled by different synchronisation features.",
+  "The stored document ID does not match the ID derived from its recorded path.":
+    "The stored document ID does not match the ID derived from its recorded path.",
+  "The stored document ID and recorded path are handled by different synchronisation features.":
+    "The stored document ID and recorded path are handled by different synchronisation features.",
   "Stored document ID: ${ID}": "Stored document ID: ${ID}",
   "Expected document ID: ${ID}": "Expected document ID: ${ID}",
   "Source revision: ${REVISION}": "Source revision: ${REVISION}",
-  "One-step repair is unavailable because this entry is ambiguous, no longer current, or unsafe to change.": "One-step repair is unavailable because this entry is ambiguous, no longer current, or unsafe to change.",
-  "An exact target is already present; repair can remove the obsolete ID.": "An exact target is already present; repair can remove the obsolete ID.",
+  "One-step repair is unavailable because this entry is ambiguous, no longer current, or unsafe to change.":
+    "One-step repair is unavailable because this entry is ambiguous, no longer current, or unsafe to change.",
+  "An exact target is already present; repair can remove the obsolete ID.":
+    "An exact target is already present; repair can remove the obsolete ID.",
   "Repair is available for this entry.": "Repair is available for this entry.",
   "Repair this Metadata document ID": "Repair this Metadata document ID",
   "Repair Metadata ID": "Repair Metadata ID",
   "Keep unchanged": "Keep unchanged",
   "Repair Metadata document ID": "Repair Metadata document ID",
-  "This moves one local Metadata entry to the ID derived from its recorded path.\n\n**File:** `${FILE}`  \n**Source:** `${SOURCE}@${REVISION}`  \n**Target:** `${TARGET}`\n\nThe target is verified before the source is removed. Its CouchDB revision ancestry cannot be preserved.\n\n> [!warning] Before repairing\n> - Back up this device.\n> - If file-name case or path obfuscation was intentionally changed for the whole database, use Rebuild instead.\n> - If other devices share this database, pause them, allow this device to upload the repair, then resume them one at a time.": "This moves one local Metadata entry to the ID derived from its recorded path.\n\n**File:** `${FILE}`  \n**Source:** `${SOURCE}@${REVISION}`  \n**Target:** `${TARGET}`\n\nThe target is verified before the source is removed. Its CouchDB revision ancestry cannot be preserved.\n\n> [!warning] Before repairing\n> - Back up this device.\n> - If file-name case or path obfuscation was intentionally changed for the whole database, use Rebuild instead.\n> - If other devices share this database, pause them, allow this device to upload the repair, then resume them one at a time.",
-  "Metadata document ID repair and the ordinary Vault scan completed. Run this inspection again after synchronisation.": "Metadata document ID repair and the ordinary Vault scan completed. Run this inspection again after synchronisation.",
-  "Metadata document ID repair completed, but the ordinary Vault scan did not run. Keep synchronisation paused, resolve the scan condition, then run 'Scan storage and database again'.": "Metadata document ID repair completed, but the ordinary Vault scan did not run. Keep synchronisation paused, resolve the scan condition, then run 'Scan storage and database again'.",
-  "The inspected state changed. No repair was performed; run inspection again.": "The inspected state changed. No repair was performed; run inspection again.",
-  "Repair stopped after creating the target. The source was retained. Run inspection again before retrying.": "Repair stopped after creating the target. The source was retained. Run inspection again before retrying.",
-  "Repair failed before the source was removed. Run inspection again before retrying.": "Repair failed before the source was removed. Run inspection again before retrying.",
+  "This moves one local Metadata entry to the ID derived from its recorded path.\n\n**File:** `${FILE}`  \n**Source:** `${SOURCE}@${REVISION}`  \n**Target:** `${TARGET}`\n\nThe target is verified before the source is removed. Its CouchDB revision ancestry cannot be preserved.\n\n> [!warning] Before repairing\n> - Back up this device.\n> - If file-name case or path obfuscation was intentionally changed for the whole database, use Rebuild instead.\n> - If other devices share this database, pause them, allow this device to upload the repair, then resume them one at a time.":
+    "This moves one local Metadata entry to the ID derived from its recorded path.\n\n**File:** `${FILE}`  \n**Source:** `${SOURCE}@${REVISION}`  \n**Target:** `${TARGET}`\n\nThe target is verified before the source is removed. Its CouchDB revision ancestry cannot be preserved.\n\n> [!warning] Before repairing\n> - Back up this device.\n> - If file-name case or path obfuscation was intentionally changed for the whole database, use Rebuild instead.\n> - If other devices share this database, pause them, allow this device to upload the repair, then resume them one at a time.",
+  "Metadata document ID repair and the ordinary Vault scan completed. Run this inspection again after synchronisation.":
+    "Metadata document ID repair and the ordinary Vault scan completed. Run this inspection again after synchronisation.",
+  "Metadata document ID repair completed, but the ordinary Vault scan did not run. Keep synchronisation paused, resolve the scan condition, then run 'Scan storage and database again'.":
+    "Metadata document ID repair completed, but the ordinary Vault scan did not run. Keep synchronisation paused, resolve the scan condition, then run 'Scan storage and database again'.",
+  "The inspected state changed. No repair was performed; run inspection again.":
+    "The inspected state changed. No repair was performed; run inspection again.",
+  "Repair stopped after creating the target. The source was retained. Run inspection again before retrying.":
+    "Repair stopped after creating the target. The source was retained. Run inspection again before retrying.",
+  "Repair failed before the source was removed. Run inspection again before retrying.":
+    "Repair failed before the source was removed. Run inspection again before retrying.",
   "Connection settings": "Connection settings",
   "Saved connections": "Saved connections",
   "ID generation": "ID generation",
   "Accept unencrypted content": "Accept unencrypted content",
-  "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted.": "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted.",
-  "With this option enabled, third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.": "With this option enabled, third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.",
-  "Accepting unencrypted content will be enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.": "Accepting unencrypted content will be enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.",
+  "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted.":
+    "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted.",
+  "With this option enabled, third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.":
+    "With this option enabled, third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.",
+  "Accepting unencrypted content will be enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.":
+    "Accepting unencrypted content will be enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext. This affects received content only; content sent by this plug-in remains encrypted.",
   "Keep current configuration": "Keep current configuration",
   "Set an ID key": "Set an ID key",
   "Current configuration: a saved ID key is used.": "Current configuration: a saved ID key is used.",
-  "Current configuration: the saved ID key is retained while E2EE is off.": "Current configuration: the saved ID key is retained while E2EE is off.",
-  "Current configuration: no ID key is saved. With E2EE enabled, keeping it uses legacy IDs tied to the E2EE passphrase.": "Current configuration: no ID key is saved. With E2EE enabled, keeping it uses legacy IDs tied to the E2EE passphrase.",
-  "Changing the E2EE passphrase changes IDs generated by the legacy configuration.": "Changing the E2EE passphrase changes IDs generated by the legacy configuration.",
-  "This uses a saved key for new Chunk IDs and obfuscated Metadata document IDs, so changing the E2EE passphrase does not derive a new key automatically.": "This uses a saved key for new Chunk IDs and obfuscated Metadata document IDs, so changing the E2EE passphrase does not derive a new key automatically.",
-  "Configured": "Configured",
-  "The saved ID key is configured. Its source cannot be shown again.": "The saved ID key is configured. Its source cannot be shown again.",
+  "Current configuration: the saved ID key is retained while E2EE is off.":
+    "Current configuration: the saved ID key is retained while E2EE is off.",
+  "Current configuration: no ID key is saved. With E2EE enabled, keeping it uses legacy IDs tied to the E2EE passphrase.":
+    "Current configuration: no ID key is saved. With E2EE enabled, keeping it uses legacy IDs tied to the E2EE passphrase.",
+  "Changing the E2EE passphrase changes IDs generated by the legacy configuration.":
+    "Changing the E2EE passphrase changes IDs generated by the legacy configuration.",
+  "This uses a saved key for new Chunk IDs and obfuscated Metadata document IDs, so changing the E2EE passphrase does not derive a new key automatically.":
+    "This uses a saved key for new Chunk IDs and obfuscated Metadata document IDs, so changing the E2EE passphrase does not derive a new key automatically.",
+  Configured: "Configured",
+  "The saved ID key is configured. Its source cannot be shown again.":
+    "The saved ID key is configured. Its source cannot be shown again.",
   "Leave this input empty to keep the saved ID key.": "Leave this input empty to keep the saved ID key.",
   "Generate a random ID key": "Generate a random ID key",
   "How to set the ID key": "How to set the ID key",
@@ -1957,41 +2442,64 @@ export const englishMessages = {
   "ID source": "ID source",
   "ID recovery code": "ID recovery code",
   "Enter an ID recovery code": "Enter an ID recovery code",
-  "Choose a long, unpredictable source. It is used once and cannot be shown again after saving. A recovery code can be displayed on this device later. This input also accepts a tagged recovery code.": "Choose a long, unpredictable source. It is used once and cannot be shown again after saving. A recovery code can be displayed on this device later. This input also accepts a tagged recovery code.",
-  "Paste a tagged recovery code from an existing device to restore the same ID key.": "Paste a tagged recovery code from an existing device to restore the same ID key.",
-  "For recovery after losing every device, save the recovery code after setup or choose an ID source you can reproduce.": "For recovery after losing every device, save the recovery code after setup or choose an ID source you can reproduce.",
+  "Choose a long, unpredictable source. It is used once and cannot be shown again after saving. A recovery code can be displayed on this device later. This input also accepts a tagged recovery code.":
+    "Choose a long, unpredictable source. It is used once and cannot be shown again after saving. A recovery code can be displayed on this device later. This input also accepts a tagged recovery code.",
+  "Paste a tagged recovery code from an existing device to restore the same ID key.":
+    "Paste a tagged recovery code from an existing device to restore the same ID key.",
+  "For recovery after losing every device, save the recovery code after setup or choose an ID source you can reproduce.":
+    "For recovery after losing every device, save the recovery code after setup or choose an ID source you can reproduce.",
   "Show current recovery code": "Show current recovery code",
   "Hide current recovery code": "Hide current recovery code",
   "Current ID recovery code": "Current ID recovery code",
   "Copy recovery code": "Copy recovery code",
   "Recovery code copied.": "Recovery code copied.",
-  "The displayed recovery code belongs to the current key. Reopen this dialogue after saving to copy the replacement key.": "The displayed recovery code belongs to the current key. Reopen this dialogue after saving to copy the replacement key.",
-  "The recovery code could not be copied. Select and copy the visible code instead.": "The recovery code could not be copied. Select and copy the visible code instead.",
-  "The ID key is derived from the current E2EE passphrase and saved separately. Changing that passphrase later does not change the saved ID key. To reduce the risk of guessing that passphrase from known IDs, use a separate, unpredictable ID source instead.": "The ID key is derived from the current E2EE passphrase and saved separately. Changing that passphrase later does not change the saved ID key. To reduce the risk of guessing that passphrase from known IDs, use a separate, unpredictable ID source instead.",
+  "The displayed recovery code belongs to the current key. Reopen this dialogue after saving to copy the replacement key.":
+    "The displayed recovery code belongs to the current key. Reopen this dialogue after saving to copy the replacement key.",
+  "The recovery code could not be copied. Select and copy the visible code instead.":
+    "The recovery code could not be copied. Select and copy the visible code instead.",
+  "The ID key is derived from the current E2EE passphrase and saved separately. Changing that passphrase later does not change the saved ID key. To reduce the risk of guessing that passphrase from known IDs, use a separate, unpredictable ID source instead.":
+    "The ID key is derived from the current E2EE passphrase and saved separately. Changing that passphrase later does not change the saved ID key. To reduce the risk of guessing that passphrase from known IDs, use a separate, unpredictable ID source instead.",
   "An ID source is required to enable this option.": "An ID source is required to enable this option.",
-  "The ID source or recovery code is invalid. Check it and try again.": "The ID source or recovery code is invalid. Check it and try again.",
-  "Read normal-file Metadata and current conflicts locally and in CouchDB, then compare content for suspect groups. Choose original names or pseudonyms before starting.": "Read normal-file Metadata and current conflicts locally and in CouchDB, then compare content for suspect groups. Choose original names or pseudonyms before starting.",
-  "Inspect": "Inspect",
-  "Return to setup on the next start? Your saved connection details and local database will be kept.": "Return to setup on the next start? Your saved connection details and local database will be kept.",
+  "The ID source or recovery code is invalid. Check it and try again.":
+    "The ID source or recovery code is invalid. Check it and try again.",
+  "Read normal-file Metadata and current conflicts locally and in CouchDB, then compare content for suspect groups. Choose original names or pseudonyms before starting.":
+    "Read normal-file Metadata and current conflicts locally and in CouchDB, then compare content for suspect groups. Choose original names or pseudonyms before starting.",
+  Inspect: "Inspect",
+  "Return to setup on the next start? Your saved connection details and local database will be kept.":
+    "Return to setup on the next start? Your saved connection details and local database will be kept.",
   "Unsaved changes to settings will be discarded.": "Unsaved changes to settings will be discarded.",
-  "Your Vault files and the remote database will be kept. Obsidian will restart after the reset.": "Your Vault files and the remote database will be kept. Obsidian will restart after the reset.",
-  "The new settings could not be saved. The local database was left intact. Synchronisation is paused.": "The new settings could not be saved. The local database was left intact. Synchronisation is paused.",
-  "Settings have been reset, but the local database may still contain data. Obsidian will restart when you close this message.": "Settings have been reset, but the local database may still contain data. Obsidian will restart when you close this message.",
+  "Your Vault files and the remote database will be kept. Obsidian will restart after the reset.":
+    "Your Vault files and the remote database will be kept. Obsidian will restart after the reset.",
+  "The new settings could not be saved. The local database was left intact. Synchronisation is paused.":
+    "The new settings could not be saved. The local database was left intact. Synchronisation is paused.",
+  "Settings have been reset, but the local database may still contain data. Obsidian will restart when you close this message.":
+    "Settings have been reset, but the local database may still contain data. Obsidian will restart when you close this message.",
   "Both reset actions require an open local database.": "Both reset actions require an open local database.",
-  "This leaves your Vault files and settings in place. If you see a database mismatch warning after restarting Obsidian, synchronisation stays paused.": "This leaves your Vault files and settings in place. If you see a database mismatch warning after restarting Obsidian, synchronisation stays paused.",
+  "This leaves your Vault files and settings in place. If you see a database mismatch warning after restarting Obsidian, synchronisation stays paused.":
+    "This leaves your Vault files and settings in place. If you see a database mismatch warning after restarting Obsidian, synchronisation stays paused.",
   "The local database reset did not complete.": "The local database reset did not complete.",
-  "The local database must be open to inspect its integrity or usage. The log and Report are available while it is closed.": "The local database must be open to inspect its integrity or usage. The log and Report are available while it is closed.",
+  "The local database must be open to inspect its integrity or usage. The log and Report are available while it is closed.":
+    "The local database must be open to inspect its integrity or usage. The log and Report are available while it is closed.",
   "Inspect database integrity": "Inspect database integrity",
-  "Inspection completed. Review the findings and coverage before sharing.": "Inspection completed. Review the findings and coverage before sharing.",
-  "Inspection partially completed. Some information could not be checked; review the reported reasons.": "Inspection partially completed. Some information could not be checked; review the reported reasons.",
-  "Inspection failed. The report records the available evidence and reasons.": "Inspection failed. The report records the available evidence and reasons.",
-  "Inspection cancelled. The report contains only the evidence collected so far.": "Inspection cancelled. The report contains only the evidence collected so far.",
+  "Inspection completed. Review the findings and coverage before sharing.":
+    "Inspection completed. Review the findings and coverage before sharing.",
+  "Inspection partially completed. Some information could not be checked; review the reported reasons.":
+    "Inspection partially completed. Some information could not be checked; review the reported reasons.",
+  "Inspection failed. The report records the available evidence and reasons.":
+    "Inspection failed. The report records the available evidence and reasons.",
+  "Inspection cancelled. The report contains only the evidence collected so far.":
+    "Inspection cancelled. The report contains only the evidence collected so far.",
   "Report copied.": "Report copied.",
-  "Copy failed. Select the report text and copy it manually.": "Copy failed. Select the report text and copy it manually.",
-  "Download requested. You can also copy the report if downloads are unavailable on this device.": "Download requested. You can also copy the report if downloads are unavailable on this device.",
-  "Pseudonyms include a public salt, so guessed paths can be checked. Original names include private filenames. Reports omit file contents and credentials.": "Pseudonyms include a public salt, so guessed paths can be checked. Original names include private filenames. Reports omit file contents and credentials.",
-  "Read available local revisions and report their Chunk references. Settings are left unchanged.": "Read available local revisions and report their Chunk references. Settings are left unchanged.",
-  "Inspect normal-file Metadata, current conflicts, and suspect content against the Vault. Remote inspection supports CouchDB. Older history is excluded; findings do not authorise deletion.": "Inspect normal-file Metadata, current conflicts, and suspect content against the Vault. Remote inspection supports CouchDB. Older history is excluded; findings do not authorise deletion.",
+  "Copy failed. Select the report text and copy it manually.":
+    "Copy failed. Select the report text and copy it manually.",
+  "Download requested. You can also copy the report if downloads are unavailable on this device.":
+    "Download requested. You can also copy the report if downloads are unavailable on this device.",
+  "Pseudonyms include a public salt, so guessed paths can be checked. Original names include private filenames. Reports omit file contents and credentials.":
+    "Pseudonyms include a public salt, so guessed paths can be checked. Original names include private filenames. Reports omit file contents and credentials.",
+  "Read available local revisions and report their Chunk references. Settings are left unchanged.":
+    "Read available local revisions and report their Chunk references. Settings are left unchanged.",
+  "Inspect normal-file Metadata, current conflicts, and suspect content against the Vault. Remote inspection supports CouchDB. Older history is excluded; findings do not authorise deletion.":
+    "Inspect normal-file Metadata, current conflicts, and suspect content against the Vault. Remote inspection supports CouchDB. Older history is excluded; findings do not authorise deletion.",
   "Include remote database": "Include remote database",
   "Names in this report": "Names in this report",
   "Pseudonyms (recommended)": "Pseudonyms (recommended)",
@@ -1999,54 +2507,77 @@ export const englishMessages = {
   "Cancelling inspection…": "Cancelling inspection…",
   "Items inspected": "Items inspected",
   "Cancel inspection": "Cancel inspection",
-  "This report uses temporary pseudonyms. Counts and relationships remain visible.": "This report uses temporary pseudonyms. Counts and relationships remain visible.",
-  "This report contains original paths and identifiers. Review them before sharing.": "This report contains original paths and identifiers. Review them before sharing.",
-  "Partial Usage results are available as JSON so their coverage and reasons stay with the rows.": "Partial Usage results are available as JSON so their coverage and reasons stay with the rows.",
+  "This report uses temporary pseudonyms. Counts and relationships remain visible.":
+    "This report uses temporary pseudonyms. Counts and relationships remain visible.",
+  "This report contains original paths and identifiers. Review them before sharing.":
+    "This report contains original paths and identifiers. Review them before sharing.",
+  "Partial Usage results are available as JSON so their coverage and reasons stay with the rows.":
+    "Partial Usage results are available as JSON so their coverage and reasons stay with the rows.",
   "Report format": "Report format",
   "Diagnostic report": "Diagnostic report",
   "Copy report": "Copy report",
   "Save report": "Save report",
-  "The inspection could not finish. Close this dialogue and try again after database startup.": "The inspection could not finish. Close this dialogue and try again after database startup.",
+  "The inspection could not finish. Close this dialogue and try again after database startup.":
+    "The inspection could not finish. Close this dialogue and try again after database startup.",
   "Resume scheduled fetch?": "Resume scheduled fetch?",
-  "Apply these saved choices to the current remote?\n\nCurrent remote: ${REMOTE}\n\n- ${STAGE1}\n- ${STAGE2}\n\nThe fetch flag may remain after an interruption or an incomplete cleanup. Continue only if this fetch is still intended.": "Apply these saved choices to the current remote?\n\nCurrent remote: ${REMOTE}\n\n- ${STAGE1}\n- ${STAGE2}\n\nThe fetch flag may remain after an interruption or an incomplete cleanup. Continue only if this fetch is still intended.",
+  "Apply these saved choices to the current remote?\n\nCurrent remote: ${REMOTE}\n\n- ${STAGE1}\n- ${STAGE2}\n\nThe fetch flag may remain after an interruption or an incomplete cleanup. Continue only if this fetch is still intended.":
+    "Apply these saved choices to the current remote?\n\nCurrent remote: ${REMOTE}\n\n- ${STAGE1}\n- ${STAGE2}\n\nThe fetch flag may remain after an interruption or an incomplete cleanup. Continue only if this fetch is still intended.",
   "Continue with these choices": "Continue with these choices",
   "Choose again": "Choose again",
   "Saved fetch choices could not be read": "Saved fetch choices could not be read",
-  "The fetch flag does not contain one supported selection. Choose new options and continue with the current remote?\n\nCurrent remote: ${REMOTE}\n\nThe flag contents will remain unchanged. The new choices apply only to this attempt; another restart will ask again. Completing or cancelling the fetch removes the flag.": "The fetch flag does not contain one supported selection. Choose new options and continue with the current remote?\n\nCurrent remote: ${REMOTE}\n\nThe flag contents will remain unchanged. The new choices apply only to this attempt; another restart will ask again. Completing or cancelling the fetch removes the flag.",
+  "The fetch flag does not contain one supported selection. Choose new options and continue with the current remote?\n\nCurrent remote: ${REMOTE}\n\nThe flag contents will remain unchanged. The new choices apply only to this attempt; another restart will ask again. Completing or cancelling the fetch removes the flag.":
+    "The fetch flag does not contain one supported selection. Choose new options and continue with the current remote?\n\nCurrent remote: ${REMOTE}\n\nThe flag contents will remain unchanged. The new choices apply only to this attempt; another restart will ask again. Completing or cancelling the fetch removes the flag.",
   "Choose new options and continue": "Choose new options and continue",
   "Batch database updates in LiveSync mode": "Batch database updates in LiveSync mode",
-  "Wait for a bounded local quiet period before processing file updates in LiveSync mode, reducing intermediate database updates while delaying their reflection to remote devices.": "Wait for a bounded local quiet period before processing file updates in LiveSync mode, reducing intermediate database updates while delaying their reflection to remote devices.",
-  "Apply": "Apply",
-  "Add": "Add",
-  "Revert": "Revert",
+  "Wait for a bounded local quiet period before processing file updates in LiveSync mode, reducing intermediate database updates while delaying their reflection to remote devices.":
+    "Wait for a bounded local quiet period before processing file updates in LiveSync mode, reducing intermediate database updates while delaying their reflection to remote devices.",
+  Apply: "Apply",
+  Add: "Add",
+  Revert: "Revert",
   "Vault history": "Vault history",
   "From:": "From:",
   "To:": "To:",
   "Info:": "Info:",
   "To stop the countdown, tap anywhere on the dialogue": "To stop the countdown, tap anywhere on the dialogue",
-  "Local database access could not be restored. Please restart Obsidian to check the database again.": "Local database access could not be restored. Please restart Obsidian to check the database again.",
-  "Could not save the suspension settings. Staying paused for this session.": "Could not save the suspension settings. Staying paused for this session.",
-  "The saved local database identity is malformed. Staying paused.": "The saved local database identity is malformed. Staying paused.",
-  "Could not remove the previous Fast Fetch checkpoint. Staying paused.": "Could not remove the previous Fast Fetch checkpoint. Staying paused.",
-  "Could not save the local database identity. Staying paused.": "Could not save the local database identity. Staying paused.",
-  "We could not confirm that this is the correct local database for this Vault.": "We could not confirm that this is the correct local database for this Vault.",
-  "Please also refer to the troubleshooting guide in the Self-hosted LiveSync repository.": "Please also refer to the troubleshooting guide in the Self-hosted LiveSync repository.",
-  "If the problem persists, stay paused and search for **Generate full report** in the command palette to check the detailed log.": "If the problem persists, stay paused and search for **Generate full report** in the command palette to check the detailed log.",
+  "Local database access could not be restored. Please restart Obsidian to check the database again.":
+    "Local database access could not be restored. Please restart Obsidian to check the database again.",
+  "Could not save the suspension settings. Staying paused for this session.":
+    "Could not save the suspension settings. Staying paused for this session.",
+  "The saved local database identity is malformed. Staying paused.":
+    "The saved local database identity is malformed. Staying paused.",
+  "Could not remove the previous Fast Fetch checkpoint. Staying paused.":
+    "Could not remove the previous Fast Fetch checkpoint. Staying paused.",
+  "Could not save the local database identity. Staying paused.":
+    "Could not save the local database identity. Staying paused.",
+  "We could not confirm that this is the correct local database for this Vault.":
+    "We could not confirm that this is the correct local database for this Vault.",
+  "Please also refer to the troubleshooting guide in the Self-hosted LiveSync repository.":
+    "Please also refer to the troubleshooting guide in the Self-hosted LiveSync repository.",
+  "If the problem persists, stay paused and search for **Generate full report** in the command palette to check the detailed log.":
+    "If the problem persists, stay paused and search for **Generate full report** in the command palette to check the detailed log.",
   "Local database mismatch detected": "Local database mismatch detected",
   "Could not verify the local database": "Could not verify the local database",
   "Could not start the local database": "Could not start the local database",
   "Close and stay paused": "Close and stay paused",
   "Restart Obsidian": "Restart Obsidian",
   "Use this local database": "Use this local database",
-  "The local database does not match the saved record for this Vault.": "The local database does not match the saved record for this Vault.",
-  "We could not find a record of which local database this Vault used before.": "We could not find a record of which local database this Vault used before.",
-  "Using this database could apply changes to the wrong version of a note.": "Using this database could apply changes to the wrong version of a note.",
-  "We recommend restarting Obsidian to check the database again.": "We recommend restarting Obsidian to check the database again.",
-  "Self-hosted LiveSync pauses file updates and synchronisation if the local database cannot be verified.": "Self-hosted LiveSync pauses file updates and synchronisation if the local database cannot be verified.",
+  "The local database does not match the saved record for this Vault.":
+    "The local database does not match the saved record for this Vault.",
+  "We could not find a record of which local database this Vault used before.":
+    "We could not find a record of which local database this Vault used before.",
+  "Using this database could apply changes to the wrong version of a note.":
+    "Using this database could apply changes to the wrong version of a note.",
+  "We recommend restarting Obsidian to check the database again.":
+    "We recommend restarting Obsidian to check the database again.",
+  "Self-hosted LiveSync pauses file updates and synchronisation if the local database cannot be verified.":
+    "Self-hosted LiveSync pauses file updates and synchronisation if the local database cannot be verified.",
   "We recommend restarting Obsidian to try again.": "We recommend restarting Obsidian to try again.",
-  "To see the detailed log, close this dialogue and search for **Generate full report** in the command palette.": "To see the detailed log, close this dialogue and search for **Generate full report** in the command palette.",
-  "Deliberately copying, editing, or restoring this plug-in's `data.json` can leave a record for a different database. If you know this is the database you intend to keep, back up the Vault, then select **${action}**. This records this database for future checks and restarts Obsidian. After restarting, you may be asked whether to resume file monitoring and apply database changes to your Vault. Resuming these operations requires another restart.": "Deliberately copying, editing, or restoring this plug-in's `data.json` can leave a record for a different database. If you know this is the database you intend to keep, back up the Vault, then select **${action}**. This records this database for future checks and restarts Obsidian. After restarting, you may be asked whether to resume file monitoring and apply database changes to your Vault. Resuming these operations requires another restart.",
-  "The local database does not match the saved record for this Vault (${comparison}). Staying paused.": "The local database does not match the saved record for this Vault (${comparison}). Staying paused.",
+  "To see the detailed log, close this dialogue and search for **Generate full report** in the command palette.":
+    "To see the detailed log, close this dialogue and search for **Generate full report** in the command palette.",
+  "Deliberately copying, editing, or restoring this plug-in's `data.json` can leave a record for a different database. If you know this is the database you intend to keep, back up the Vault, then select **${action}**. This records this database for future checks and restarts Obsidian. After restarting, you may be asked whether to resume file monitoring and apply database changes to your Vault. Resuming these operations requires another restart.":
+    "Deliberately copying, editing, or restoring this plug-in's `data.json` can leave a record for a different database. If you know this is the database you intend to keep, back up the Vault, then select **${action}**. This records this database for future checks and restarts Obsidian. After restarting, you may be asked whether to resume file monitoring and apply database changes to your Vault. Resuming these operations requires another restart.",
+  "The local database does not match the saved record for this Vault (${comparison}). Staying paused.":
+    "The local database does not match the saved record for this Vault (${comparison}). Staying paused.",
 } as const;
 
 export type EnglishMessageKey = keyof typeof englishMessages;

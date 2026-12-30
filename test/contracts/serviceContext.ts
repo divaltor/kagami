@@ -2,23 +2,23 @@ import type { CommonlibMessageKey, ServiceContextContract } from "@vrtmrz/livesy
 import type { ServiceHub } from "@vrtmrz/livesync-commonlib/compat/services/ServiceHub";
 
 export const SERVICE_CONTEXT_MEMBERS = [
-    "API",
-    "path",
-    "database",
-    "databaseEvents",
-    "replicator",
-    "fileProcessing",
-    "replication",
-    "remote",
-    "conflict",
-    "appLifecycle",
-    "setting",
-    "tweakValue",
-    "vault",
-    "test",
-    "UI",
-    "keyValueDB",
-    "control",
+  "API",
+  "path",
+  "database",
+  "databaseEvents",
+  "replicator",
+  "fileProcessing",
+  "replication",
+  "remote",
+  "conflict",
+  "appLifecycle",
+  "setting",
+  "tweakValue",
+  "vault",
+  "test",
+  "UI",
+  "keyValueDB",
+  "control",
 ] as const satisfies readonly Exclude<keyof ServiceHub, "context" | "config">[];
 
 export type ServiceContextMember = (typeof SERVICE_CONTEXT_MEMBERS)[number];
@@ -27,13 +27,13 @@ const serviceContextMembersAreExhaustive: [MissingServiceContextMember] extends 
 void serviceContextMembersAreExhaustive;
 
 export type ServiceContextResult = {
-    translation: string;
-    receivedEvents: string[];
+  translation: string;
+  receivedEvents: string[];
 };
 
 export type ServiceCompositionResult = {
-    hubUsesExpectedContext: boolean;
-    servicesUsingExpectedContext: Record<ServiceContextMember, boolean>;
+  hubUsesExpectedContext: boolean;
+  servicesUsingExpectedContext: Record<ServiceContextMember, boolean>;
 };
 
 /**
@@ -43,20 +43,20 @@ export type ServiceCompositionResult = {
  * host-configured. Event delivery itself is shared behaviour.
  */
 export function observeServiceContext(
-    context: ServiceContextContract,
-    translationKey: CommonlibMessageKey
+  context: ServiceContextContract,
+  translationKey: CommonlibMessageKey,
 ): ServiceContextResult {
-    const receivedEvents: string[] = [];
-    const unsubscribe = context.events.onEvent("hello", (value) => receivedEvents.push(value));
-    try {
-        context.events.emitEvent("hello", "context-contract-event");
-    } finally {
-        unsubscribe();
-    }
-    return {
-        translation: context.translate(translationKey),
-        receivedEvents,
-    };
+  const receivedEvents: string[] = [];
+  const unsubscribe = context.events.onEvent("hello", (value) => receivedEvents.push(value));
+  try {
+    context.events.emitEvent("hello", "context-contract-event");
+  } finally {
+    unsubscribe();
+  }
+  return {
+    translation: context.translate(translationKey),
+    receivedEvents,
+  };
 }
 
 /**
@@ -64,14 +64,14 @@ export function observeServiceContext(
  * context object instead of silently constructing or substituting another.
  */
 export function observeServiceComposition(
-    hub: { readonly context: ServiceContextContract },
-    expectedContext: ServiceContextContract
+  hub: { readonly context: ServiceContextContract },
+  expectedContext: ServiceContextContract,
 ): ServiceCompositionResult {
-    const members = hub as unknown as Record<ServiceContextMember, { readonly context: ServiceContextContract }>;
-    return {
-        hubUsesExpectedContext: hub.context === expectedContext,
-        servicesUsingExpectedContext: Object.fromEntries(
-            SERVICE_CONTEXT_MEMBERS.map((member) => [member, members[member].context === expectedContext])
-        ) as Record<ServiceContextMember, boolean>,
-    };
+  const members = hub as unknown as Record<ServiceContextMember, { readonly context: ServiceContextContract }>;
+  return {
+    hubUsesExpectedContext: hub.context === expectedContext,
+    servicesUsingExpectedContext: Object.fromEntries(
+      SERVICE_CONTEXT_MEMBERS.map((member) => [member, members[member].context === expectedContext]),
+    ) as Record<ServiceContextMember, boolean>,
+  };
 }

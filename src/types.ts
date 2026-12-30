@@ -4,10 +4,10 @@ import type { ReplicateResultProcessor } from "./serviceModules/replication/Repl
 
 /** Hosts which apply received changes own one processor alongside their file operations. */
 export interface ServiceModules extends CommonServiceModules {
-    readonly replicateResultProcessor: ReplicateResultProcessor;
+  readonly replicateResultProcessor: ReplicateResultProcessor;
 }
 
 export interface LiveSyncHost {
-    services: IServiceHub;
-    serviceModules: ServiceModules;
+  services: IServiceHub;
+  serviceModules: ServiceModules;
 }

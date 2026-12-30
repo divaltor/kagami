@@ -5,9 +5,7 @@ import { disableOfficialLiveSync, isOfficialLiveSyncEnabled } from "./legacyPlug
 
 describe("setupUriFormat", () => {
   it("rewrites official LiveSync Setup URIs to Kagami protocol URIs", () => {
-    expect(toKagamiSetupURI("obsidian://setuplivesync?settings=%25%24abc ")).toBe(
-      `${KAGAMI_SETUP_URI_BASE}%25%24abc`,
-    );
+    expect(toKagamiSetupURI("obsidian://setuplivesync?settings=%25%24abc ")).toBe(`${KAGAMI_SETUP_URI_BASE}%25%24abc`);
     expect(toKagamiSetupURI("obsidian://setupkagami?settings=%25%24abc")).toBe(
       "obsidian://setupkagami?settings=%25%24abc",
     );

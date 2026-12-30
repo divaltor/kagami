@@ -1,6 +1,7 @@
 import { writable } from "@/common/simpleStore.ts";
 import type PouchDB from "pouchdb-core";
-import { type PluginManifest, parseYaml, type ListedFiles, diff_match_patch, Platform } from "@/deps.ts";
+import { parseYaml, diff_match_patch, Platform } from "@/deps.ts";
+import type { PluginManifest, ListedFiles } from "@/deps.ts";
 
 import type {
   EntryDoc,
@@ -43,12 +44,8 @@ import { stripAllPrefixes } from "@vrtmrz/livesync-commonlib/compat/string_and_b
 import { cancelTask, EVEN, isCustomisationSyncMetadata, isPluginMetadata, scheduleTask } from "@/common/utils.ts";
 import { PeriodicProcessor } from "@/common/PeriodicProcessor.ts";
 import { JsonResolveModal } from "@/features/HiddenFileCommon/JsonResolveModal.ts";
-import {
-  customisationFileFromBase64,
-  readHiddenFileContent,
-  type CustomisationFile,
-  type PluginDataExFile,
-} from "@/features/HiddenFileCommon/hiddenFileContent.ts";
+import { customisationFileFromBase64, readHiddenFileContent } from "@/features/HiddenFileCommon/hiddenFileContent.ts";
+import type { CustomisationFile, PluginDataExFile } from "@/features/HiddenFileCommon/hiddenFileContent.ts";
 import { pluginScanningCount } from "@vrtmrz/livesync-commonlib/compat/mock_and_interop/stores";
 import { base64ToArrayBuffer, base64ToString } from "octagonal-wheels/binary/base64";
 import { ConflictResolveModal } from "@/modules/features/InteractiveConflictResolving/ConflictResolveModal.ts";
@@ -111,7 +108,7 @@ const DUMMY_HEAD = serialize({
   term: "-",
   displayName: `MIRAGED`,
 });
-const DUMMY_END = d + d2 + "\u200c";
+const DUMMY_END = `${d + d2}\u200c`;
 function splitWithDelimiters(sources: string[]): string[] {
   const result: string[] = [];
   for (const str of sources) {
@@ -123,12 +120,12 @@ function splitWithDelimiters(sources: string[]): string[] {
     do {
       i1 = str.indexOf(d, startIndex);
       i2 = str.indexOf(d2, startIndex);
-      if (i1 == -1 && i2 == -1) {
+      if (i1 === -1 && i2 === -1) {
         break;
       }
-      if (i1 == -1) {
+      if (i1 === -1) {
         i = i2;
-      } else if (i2 == -1) {
+      } else if (i2 === -1) {
         i = i1;
       } else {
         i = i1 < i2 ? i1 : i2;
@@ -142,7 +139,7 @@ function splitWithDelimiters(sources: string[]): string[] {
   }
 
   // To keep compatibilities
-  if (sources[sources.length - 1] == "") {
+  if (sources[sources.length - 1] === "") {
     result.push("");
   }
 
@@ -151,7 +148,7 @@ function splitWithDelimiters(sources: string[]): string[] {
 
 function getTokenizer(source: string[]) {
   const sources = splitWithDelimiters(source);
-  sources[0] = sources[0].substring(1);
+  sources[0] = sources[0].slice(1);
   let pos = 0;
   let lineRunOut = false;
   const t = {
@@ -170,9 +167,8 @@ function getTokenizer(source: string[]) {
       }
       if (item.endsWith(d) || item.endsWith(d2)) {
         return item.substring(0, item.length - 1);
-      } else {
-        return item + this.next();
       }
+      return item + this.next();
     },
     nextLine() {
       if (lineRunOut) {
@@ -224,9 +220,9 @@ function deserialize2(str: string[]): PluginDataEx {
     let piece = "";
     do {
       piece = tokens.next();
-      if (piece == "") break;
+      if (piece === "") break;
       data.push(piece);
-    } while (piece != "");
+    } while (piece !== "");
     result.files.push({
       filename,
       displayName,
@@ -243,7 +239,7 @@ function deserialize2(str: string[]): PluginDataEx {
 
 function deserialize<T>(str: string[], def: T) {
   try {
-    if (str[0][0] == ":") {
+    if (str[0].startsWith(":")) {
       const o = deserialize2(str);
       return o;
     }
@@ -340,18 +336,18 @@ export class PluginDataExDisplayV2 {
     this.applyLoadedManifest();
   }
   async setFile(file: CustomisationFile) {
-    const old = this.files.find((e) => e.filename == file.filename);
+    const old = this.files.find((e) => e.filename === file.filename);
     if (old) {
-      if (old.mtime == file.mtime && (await isDocContentSame(old.data, file.data))) return;
-      this.files = this.files.filter((e) => e.filename != file.filename);
+      if (old.mtime === file.mtime && (await isDocContentSame(old.data, file.data))) return;
+      this.files = this.files.filter((e) => e.filename !== file.filename);
     }
     this.files.push(file);
-    if (file.filename == "manifest.json") {
+    if (file.filename === "manifest.json") {
       this.applyLoadedManifest();
     }
   }
   deleteFile(filename: string) {
-    this.files = this.files.filter((e) => e.filename != filename);
+    this.files = this.files.filter((e) => e.filename !== filename);
   }
 
   _displayName: string | undefined;
@@ -361,7 +357,7 @@ export class PluginDataExDisplayV2 {
     const manifest = pluginManifests.get(this.confKey);
     if (manifest) {
       this._displayName = manifest.name;
-      if (this.category == "PLUGIN_MAIN" || this.category == "THEME") {
+      if (this.category === "PLUGIN_MAIN" || this.category === "THEME") {
         this._version = manifest?.version;
       }
     }
@@ -482,7 +478,7 @@ export class ConfigSync extends LiveSyncCommands {
   }
   isTargetPath(filePath: string): boolean {
     // Idea non-filter option?
-    return this.getFileCategory(filePath) != "";
+    return this.getFileCategory(filePath) !== "";
   }
   isOwnedByConfigSync(path: string): boolean {
     return (
@@ -500,9 +496,9 @@ export class ConfigSync extends LiveSyncCommands {
       this._log("Scanning customizations...");
       await this.scanAllConfigFiles(showNotice);
       this._log("Scanning customizations : done");
-    } catch (ex) {
+    } catch (error) {
       this._log("Scanning customizations : failed");
-      this._log(ex, LOG_LEVEL_VERBOSE);
+      this._log(error, LOG_LEVEL_VERBOSE);
     }
     return true;
   }
@@ -590,19 +586,19 @@ export class ConfigSync extends LiveSyncCommands {
           return;
         }
         const path = plugin.path || this.getPath(plugin);
-        const oldEntry = this.pluginList.find((entry) => entry.documentPath == path);
-        if (oldEntry && oldEntry.mtime == plugin.mtime) return;
+        const oldEntry = this.pluginList.find((entry) => entry.documentPath === path);
+        if (oldEntry && oldEntry.mtime === plugin.mtime) return;
         const pluginData = await this.loadPluginData(path);
         if (!this.isCurrentPluginList(generation)) return;
         if (pluginData) {
-          const newList = this.pluginList.filter((entry) => entry.documentPath != pluginData.documentPath);
+          const newList = this.pluginList.filter((entry) => entry.documentPath !== pluginData.documentPath);
           newList.push(pluginData);
           this.pluginList = newList;
           pluginList.set(newList);
         }
-      } catch (ex) {
+      } catch (error) {
         this._log(`Something happened at enumerating customization :${plugin.path}`, LOG_LEVEL_NOTICE);
-        this._log(ex, LOG_LEVEL_VERBOSE);
+        this._log(error, LOG_LEVEL_VERBOSE);
       }
     },
     onProgress: (remaining) => {
@@ -615,9 +611,9 @@ export class ConfigSync extends LiveSyncCommands {
   filenameToUnifiedKey(path: string, termOverRide?: string, category = this.getFileCategory(path)) {
     const term = termOverRide || this.services.setting.getDeviceAndVaultName();
     const name =
-      category == "CONFIG" || category == "SNIPPET"
+      category === "CONFIG" || category === "SNIPPET"
         ? path.split("/").slice(-1)[0]
-        : category == "PLUGIN_ETC"
+        : category === "PLUGIN_ETC"
           ? path.split("/").slice(-2).join("/")
           : path.split("/").slice(-2)[0];
     return `${ICXHeader}${term}/${category}/${name}.md` as FilePathWithPrefix;
@@ -647,7 +643,7 @@ export class ConfigSync extends LiveSyncCommands {
     const [device, category, ...rest] = stripAllPrefixes(unifiedPath).split("/");
     const relativePath = rest.join("/");
     const [key, filename] = relativePath.split("%");
-    const pathV1 = (unifiedPath.split("%")[0] + ".md") as FilePathWithPrefix;
+    const pathV1 = `${unifiedPath.split("%")[0]}.md` as FilePathWithPrefix;
     return { device, category, key, filename, pathV1 };
   }
 
@@ -672,7 +668,7 @@ export class ConfigSync extends LiveSyncCommands {
     }
     const confKey = `${categoryToFolder(category, device)}${key}`;
     const relativeFilename =
-      `${categoryToFolder(category, "")}${category == "CONFIG" || category == "SNIPPET" ? "" : key + "/"}${filename}`.substring(
+      `${categoryToFolder(category, "")}${category === "CONFIG" || category === "SNIPPET" ? "" : `${key}/`}${filename}`.slice(
         1,
       );
     const dataSrc = getDocData(loaded.data);
@@ -686,24 +682,24 @@ export class ConfigSync extends LiveSyncCommands {
       filename: relativeFilename,
       displayName: filename,
     });
-    if (filename == "manifest.json") {
+    if (filename === "manifest.json") {
       // Same as previously loaded
-      if (this.loadedManifest_mTime.get(confKey) != file.mtime && pluginManifests.get(confKey) == undefined) {
+      if (this.loadedManifest_mTime.get(confKey) !== file.mtime && pluginManifests.get(confKey) === undefined) {
         try {
           const parsedManifest = JSON.parse(base64ToString(memberBase64)) as PluginManifest;
           setManifest(confKey, parsedManifest);
           this.pluginList
-            .filter((e) => e instanceof PluginDataExDisplayV2 && e.confKey == confKey)
+            .filter((e) => e instanceof PluginDataExDisplayV2 && e.confKey === confKey)
             .forEach((e) => (e as PluginDataExDisplayV2).applyLoadedManifest());
           pluginList.set(this.pluginList);
-        } catch (ex) {
+        } catch (error) {
           this._log(`The file ${loaded.path} seems to manifest, but could not be decoded as JSON`, LOG_LEVEL_VERBOSE);
-          this._log(ex, LOG_LEVEL_VERBOSE);
+          this._log(error, LOG_LEVEL_VERBOSE);
         }
         this.loadedManifest_mTime.set(confKey, file.mtime);
       } else {
         this.pluginList
-          .filter((e) => e instanceof PluginDataExDisplayV2 && e.confKey == confKey)
+          .filter((e) => e instanceof PluginDataExDisplayV2 && e.confKey === confKey)
           .forEach((e) => (e as PluginDataExDisplayV2).applyLoadedManifest());
         pluginList.set(this.pluginList);
       }
@@ -713,11 +709,11 @@ export class ConfigSync extends LiveSyncCommands {
   }
   createPluginDataFromV2(unifiedPathV2: FilePathWithPrefix) {
     const { category, device, key, pathV1 } = this.parseUnifiedPath(unifiedPathV2);
-    if (category == "") return;
+    if (category === "") return;
 
     const ret: PluginDataExDisplayV2 = new PluginDataExDisplayV2({
       documentPath: pathV1,
-      category: category,
+      category,
       name: key,
       term: `${device}`,
       files: [],
@@ -739,8 +735,8 @@ export class ConfigSync extends LiveSyncCommands {
 
       await withLock(`config:catalogue:${pathV1}`, async () => {
         if (!isCurrent()) return;
-        const oldEntry = this.pluginList.find((e) => e.documentPath == pathV1);
-        let entry: PluginDataExDisplayV2 | undefined = undefined;
+        const oldEntry = this.pluginList.find((e) => e.documentPath === pathV1);
+        let entry: PluginDataExDisplayV2 | undefined;
 
         if (!oldEntry || !(oldEntry instanceof PluginDataExDisplayV2)) {
           const newEntry = this.createPluginDataFromV2(unifiedFilenameWithKey);
@@ -757,12 +753,12 @@ export class ConfigSync extends LiveSyncCommands {
           await entry.setFile(file);
         } else {
           entry.deleteFile(unifiedFilenameWithKey);
-          if (entry.files.length == 0) {
-            this.pluginList = this.pluginList.filter((e) => e.documentPath != pathV1);
+          if (entry.files.length === 0) {
+            this.pluginList = this.pluginList.filter((e) => e.documentPath !== pathV1);
           }
         }
         if (!isCurrent()) return;
-        const newList = this.pluginList.filter((e) => e.documentPath != entry.documentPath);
+        const newList = this.pluginList.filter((e) => e.documentPath !== entry.documentPath);
         newList.push(entry);
         this.pluginList = newList;
 
@@ -788,7 +784,7 @@ export class ConfigSync extends LiveSyncCommands {
       this._log(`The entry ${v1Path} is not a customisation sync binder`, LOG_LEVEL_VERBOSE);
       return;
     }
-    if (v1Path.indexOf("%") !== -1) {
+    if (v1Path.includes("%")) {
       this._log(`The entry ${v1Path} is already migrated`, LOG_LEVEL_VERBOSE);
       return;
     }
@@ -799,7 +795,7 @@ export class ConfigSync extends LiveSyncCommands {
     }
 
     const pluginData = deserialize(getDocDataAsArray(loadedEntry.data), {}) as PluginDataEx;
-    const prefixPath = v1Path.slice(0, -".md".length) + "%";
+    const prefixPath = `${v1Path.slice(0, -".md".length)}%`;
     const category = pluginData.category;
 
     // Recheck enablement and exclusion before each V2 write so disabling Customisation Sync or changing
@@ -829,7 +825,7 @@ export class ConfigSync extends LiveSyncCommands {
         _rev: undefined,
         _id: newId,
         path: v2Path,
-        data: data,
+        data,
         datatype: "plain",
         type: "plain",
         children: [],
@@ -872,22 +868,22 @@ export class ConfigSync extends LiveSyncCommands {
       pluginV2Progress.set(this.updatingV2Count);
       const updatedDocumentId = updatedDocumentPath ? await this.path2id(updatedDocumentPath) : "";
       const plugins = updatedDocumentPath
-        ? this.localDatabase.findEntries(updatedDocumentId, updatedDocumentId + "\u{10ffff}", {
+        ? this.localDatabase.findEntries(updatedDocumentId, `${updatedDocumentId}\u{10ffff}`, {
             include_docs: true,
             key: updatedDocumentId,
             limit: 1,
           })
-        : this.localDatabase.findEntries(ICXHeader + "", `${ICXHeader}\u{10ffff}`, { include_docs: true });
+        : this.localDatabase.findEntries(`${ICXHeader}`, `${ICXHeader}\u{10ffff}`, { include_docs: true });
       for await (const v of plugins) {
         if (!this.isCurrentPluginList(generation)) return;
         if (v.deleted || v._deleted) continue;
-        if (v.path.indexOf("%") !== -1) {
+        if (v.path.includes("%")) {
           fireAndForget(() => this.updatePluginListV2(showMessage, v.path));
           continue;
         }
 
         const path = v.path || this.getPath(v);
-        if (updatedDocumentPath && updatedDocumentPath != path) continue;
+        if (updatedDocumentPath && updatedDocumentPath !== path) continue;
         if (this.useV2 && this.isDatabaseEntryExcludedFromConfigSync(path)) continue;
         this.pluginScanProcessor.enqueue({ entry: v, generation });
       }
@@ -942,9 +938,9 @@ export class ConfigSync extends LiveSyncCommands {
                 try {
                   // An empty JSON result reapplies the local member, as in the original merge dialogue.
                   res(await this.applyData(dataA, { filename, content: result || undefined }));
-                } catch (ex) {
+                } catch (error) {
                   this._log("Could not apply merged file");
-                  this._log(ex, LOG_LEVEL_VERBOSE);
+                  this._log(error, LOG_LEVEL_VERBOSE);
                   res(false);
                 }
               },
@@ -958,41 +954,40 @@ export class ConfigSync extends LiveSyncCommands {
             modal.open();
           }),
       );
-    } else {
-      const dmp = new diff_match_patch();
-      let docAData = getDocData(fileA.data);
-      let docBData = getDocData(fileB.data);
-      if (fileA?.datatype != "plain") {
-        docAData = base64ToString(docAData);
-      }
-      if (fileB?.datatype != "plain") {
-        docBData = base64ToString(docBData);
-      }
-      const diffMap = dmp.diff_linesToChars_(docAData, docBData);
-
-      const diff = dmp.diff_main(diffMap.chars1, diffMap.chars2, false);
-      dmp.diff_charsToLines_(diff, diffMap.lineArray);
-      dmp.diff_cleanupSemantic(diff);
-      const diffResult: diff_result = {
-        left: { ...fileA, rev: "A", data: docAData },
-        right: { ...fileB, rev: "B", data: docBData },
-        diff: diff,
-      };
-      const modal = new ConflictResolveModal(this.app, displayFilename, diffResult, true, dataB.term);
-      modal.open();
-      // The shared conflict dialogue returns the revision to discard. 'Use Local' returns the peer revision.
-      const discardedRev = await modal.waitForResult();
-      let selected;
-      if (discardedRev === diffResult.right.rev) {
-        selected = fileA;
-      } else if (discardedRev === diffResult.left.rev) {
-        selected = fileB;
-      } else {
-        return false;
-      }
-      // The diff is rendered as text. Save the selected member's original contents, including an empty file.
-      return await this.applyData(dataA, { filename, content: readHiddenFileContent(selected) });
     }
+    const dmp = new diff_match_patch();
+    let docAData = getDocData(fileA.data);
+    let docBData = getDocData(fileB.data);
+    if (fileA?.datatype !== "plain") {
+      docAData = base64ToString(docAData);
+    }
+    if (fileB?.datatype !== "plain") {
+      docBData = base64ToString(docBData);
+    }
+    const diffMap = dmp.diff_linesToChars_(docAData, docBData);
+
+    const diff = dmp.diff_main(diffMap.chars1, diffMap.chars2, false);
+    dmp.diff_charsToLines_(diff, diffMap.lineArray);
+    dmp.diff_cleanupSemantic(diff);
+    const diffResult: diff_result = {
+      left: { ...fileA, rev: "A", data: docAData },
+      right: { ...fileB, rev: "B", data: docBData },
+      diff,
+    };
+    const modal = new ConflictResolveModal(this.app, displayFilename, diffResult, true, dataB.term);
+    modal.open();
+    // The shared conflict dialogue returns the revision to discard. 'Use Local' returns the peer revision.
+    const discardedRev = await modal.waitForResult();
+    let selected;
+    if (discardedRev === diffResult.right.rev) {
+      selected = fileA;
+    } else if (discardedRev === diffResult.left.rev) {
+      selected = fileB;
+    } else {
+      return false;
+    }
+    // The diff is rendered as text. Save the selected member's original contents, including an empty file.
+    return await this.applyData(dataA, { filename, content: readHiddenFileContent(selected) });
   }
   private async writeCustomisationFile(
     path: FilePath,
@@ -1005,7 +1000,7 @@ export class ConfigSync extends LiveSyncCommands {
   }
 
   private async loadSetFiles(data: PluginDataExDisplayV2): Promise<CustomisationFile[]> {
-    const prefix = data.documentPath.slice(0, -".md".length) + "%";
+    const prefix = `${data.documentPath.slice(0, -".md".length)}%`;
     const files: CustomisationFile[] = [];
     // The catalogue can still be loading when the user applies a set. Read all saved members before writing.
     // Member document IDs may be obfuscated. Match the selected device and item by their stored paths.
@@ -1063,7 +1058,7 @@ export class ConfigSync extends LiveSyncCommands {
         onReadError: (ex, _path, file) => {
           this._log(`Could not read the file ${file.filename}`, LOG_LEVEL_VERBOSE);
           this._log(ex, LOG_LEVEL_VERBOSE);
-          return undefined;
+          return;
         },
         decode: readHiddenFileContent,
         isSame: (oldData, content) => oldData !== undefined && isDocContentSame(oldData, content),
@@ -1086,9 +1081,9 @@ export class ConfigSync extends LiveSyncCommands {
         this._log(`Applied ${f.filename} of ${data.displayName || data.name}..`);
         await this.storeCustomisationFileV2(path, this.services.setting.getDeviceAndVaultName());
       }
-    } catch (ex) {
+    } catch (error) {
       this._log(`Applying ${data.displayName || data.name}.. Failed`, LOG_LEVEL_NOTICE);
-      this._log(ex, LOG_LEVEL_VERBOSE);
+      this._log(error, LOG_LEVEL_VERBOSE);
       return false;
     }
     return true;
@@ -1113,7 +1108,7 @@ export class ConfigSync extends LiveSyncCommands {
       }
       if (!data.documentPath) throw new LiveSyncError("InternalError: Document path not exist");
       const dx = await this.localDatabase.getDBEntry(data.documentPath);
-      if (dx == false) {
+      if (dx === false) {
         throw new LiveSyncError("Not found on database");
       }
       const loadedData = deserialize(getDocDataAsArray(dx.data), {}) as PluginDataEx;
@@ -1131,25 +1126,25 @@ export class ConfigSync extends LiveSyncCommands {
       await this.updatePluginList(true, uPath);
       await delay(100);
       this._log(`Config ${data.displayName || data.name} has been applied`, LOG_LEVEL_NOTICE);
-      if (data.category == "PLUGIN_DATA" || data.category == "PLUGIN_MAIN") {
+      if (data.category === "PLUGIN_DATA" || data.category === "PLUGIN_MAIN") {
         const pluginManager = getObsidianCommunityPluginManager(this.app);
         const pluginManifest = pluginManager.manifests.find(
           (manifest) =>
-            pluginManager.enabledPlugins.has(manifest.id) && manifest.dir == `${baseDir}/plugins/${data.name}`,
+            pluginManager.enabledPlugins.has(manifest.id) && manifest.dir === `${baseDir}/plugins/${data.name}`,
         );
         if (pluginManifest) {
-          this._log(`Unloading plugin: ${pluginManifest.name}`, LOG_LEVEL_NOTICE, "plugin-reload-" + pluginManifest.id);
+          this._log(`Unloading plugin: ${pluginManifest.name}`, LOG_LEVEL_NOTICE, `plugin-reload-${pluginManifest.id}`);
           await pluginManager.unloadPlugin(pluginManifest.id);
           await pluginManager.loadPlugin(pluginManifest.id);
-          this._log(`Plugin reloaded: ${pluginManifest.name}`, LOG_LEVEL_NOTICE, "plugin-reload-" + pluginManifest.id);
+          this._log(`Plugin reloaded: ${pluginManifest.name}`, LOG_LEVEL_NOTICE, `plugin-reload-${pluginManifest.id}`);
         }
-      } else if (data.category == "CONFIG") {
+      } else if (data.category === "CONFIG") {
         this.services.appLifecycle.askRestart();
       }
       return true;
-    } catch (ex) {
+    } catch (error) {
       this._log(`Applying ${data.displayName || data.name}.. Failed`);
-      this._log(ex, LOG_LEVEL_VERBOSE);
+      this._log(error, LOG_LEVEL_VERBOSE);
       return false;
     }
   }
@@ -1159,10 +1154,9 @@ export class ConfigSync extends LiveSyncCommands {
         const delList = [];
         if (this.useV2) {
           const deleteList = this.pluginList
-            .filter((e) => e.documentPath == data.documentPath)
+            .filter((e) => e.documentPath === data.documentPath)
             .filter((e) => e instanceof PluginDataExDisplayV2)
-            .map((e) => e.files)
-            .flat();
+            .flatMap((e) => e.files);
           for (const e of deleteList) {
             delList.push(e.path);
           }
@@ -1181,9 +1175,9 @@ export class ConfigSync extends LiveSyncCommands {
         );
       }
       return true;
-    } catch (ex) {
+    } catch (error) {
       this._log(`Failed to delete: ${data.documentPath}`, LOG_LEVEL_NOTICE);
-      this._log(ex, LOG_LEVEL_VERBOSE);
+      this._log(error, LOG_LEVEL_VERBOSE);
       return false;
     }
   }
@@ -1254,18 +1248,18 @@ export class ConfigSync extends LiveSyncCommands {
               displayName = String(json.name);
             }
           }
-        } catch (ex) {
+        } catch (error) {
           this._log(
             `Configuration sync data: ${path} looks like manifest, but could not read the version`,
             LOG_LEVEL_INFO,
           );
-          this._log(ex, LOG_LEVEL_VERBOSE);
+          this._log(error, LOG_LEVEL_VERBOSE);
         }
       }
-    } catch (ex) {
+    } catch (error) {
       this._log(`The file ${path} could not be encoded`);
-      this._log(ex, LOG_LEVEL_VERBOSE);
-      if (requireCompletion) throw ex;
+      this._log(error, LOG_LEVEL_VERBOSE);
+      if (requireCompletion) throw error;
       return false;
     }
     const mtime = stat.mtime;
@@ -1275,7 +1269,7 @@ export class ConfigSync extends LiveSyncCommands {
       mtime,
       size: stat.size,
       version,
-      displayName: displayName,
+      displayName,
     };
   }
 
@@ -1320,7 +1314,7 @@ export class ConfigSync extends LiveSyncCommands {
         } else {
           if (
             !requireCompletion &&
-            this.services.path.isMarkedAsSameChanges(prefixedFileName, [old.mtime, mtime + 1]) == EVEN
+            this.services.path.isMarkedAsSameChanges(prefixedFileName, [old.mtime, mtime + 1]) === EVEN
           ) {
             this._log(
               `STORAGE --> DB:${prefixedFileName}: (config) Skipped (Already checked the same)`,
@@ -1329,7 +1323,7 @@ export class ConfigSync extends LiveSyncCommands {
             return;
           }
           const docXDoc = await this.localDatabase.getDBEntryFromMeta(old, false, false);
-          if (docXDoc == false) {
+          if (docXDoc === false) {
             throw new LiveSyncError("Could not load the document");
           }
           const dataSrc = getDocData(docXDoc.data);
@@ -1359,10 +1353,10 @@ export class ConfigSync extends LiveSyncCommands {
         this._log(`STORAGE --> DB:${prefixedFileName}: (config) Done`);
         fireAndForget(() => this.updatePluginListV2(false, this.filenameWithUnifiedKey(path)));
         return ret;
-      } catch (ex) {
+      } catch (error) {
         this._log(`STORAGE --> DB:${prefixedFileName}: (config) Failed`);
-        this._log(ex, LOG_LEVEL_VERBOSE);
-        if (requireCompletion) throw ex;
+        this._log(error, LOG_LEVEL_VERBOSE);
+        if (requireCompletion) throw error;
         return false;
       }
     });
@@ -1408,7 +1402,7 @@ export class ConfigSync extends LiveSyncCommands {
     requireCompletion: boolean,
   ) {
     const term = termOverRide || this.services.setting.getDeviceAndVaultName();
-    if (term == "") {
+    if (term === "") {
       this._log($msg("We have to configure the device name"), LOG_LEVEL_NOTICE);
       if (requireCompletion) throw new LiveSyncError("The device name is not configured");
       return;
@@ -1426,31 +1420,31 @@ export class ConfigSync extends LiveSyncCommands {
       let fileTargets = [] as FilePath[];
       // let savePath = "";
       const name =
-        category == "CONFIG" || category == "SNIPPET" ? path.split("/").reverse()[0] : path.split("/").reverse()[1];
+        category === "CONFIG" || category === "SNIPPET" ? path.split("/").reverse()[0] : path.split("/").reverse()[1];
       const parentPath = path.split("/").slice(0, -1).join("/");
       const prefixedFileName = this.filenameToUnifiedKey(path, term);
       const id = await this.path2id(prefixedFileName);
       const dt: PluginDataEx = {
-        category: category,
+        category,
         files: [],
-        name: name,
+        name,
         mtime: 0,
-        term: term,
+        term,
       };
       // let scheduleKey = "";
-      if (category == "CONFIG" || category == "SNIPPET" || category == "PLUGIN_ETC" || category == "PLUGIN_DATA") {
+      if (category === "CONFIG" || category === "SNIPPET" || category === "PLUGIN_ETC" || category === "PLUGIN_DATA") {
         fileTargets = [path];
-        if (category == "PLUGIN_ETC") {
+        if (category === "PLUGIN_ETC") {
           dt.displayName = path.split("/").slice(-1).join("/");
         }
-      } else if (category == "PLUGIN_MAIN") {
+      } else if (category === "PLUGIN_MAIN") {
         fileTargets = await this.resolveV1FixedMemberTargets(parentPath, PLUGIN_MAIN_FILES, path);
-      } else if (category == "THEME") {
+      } else if (category === "THEME") {
         fileTargets = await this.resolveV1FixedMemberTargets(parentPath, THEME_FILES, path);
       }
       for (const target of fileTargets) {
         const data = await this.makeEntryFromFile(target, requireCompletion);
-        if (data == false) {
+        if (data === false) {
           this._log(`Config: skipped (Possibly is not exist): ${target} `, LOG_LEVEL_VERBOSE);
           continue;
         }
@@ -1461,13 +1455,13 @@ export class ConfigSync extends LiveSyncCommands {
           dt.displayName = data.displayName;
         }
         // Use average for total modified time.
-        mtime = mtime == 0 ? data.mtime : (data.mtime + mtime) / 2;
+        mtime = mtime === 0 ? data.mtime : (data.mtime + mtime) / 2;
         dt.files.push(data);
       }
       dt.mtime = mtime;
 
       // this._log(`Configuration saving: ${prefixedFileName}`);
-      if (dt.files.length == 0) {
+      if (dt.files.length === 0) {
         this._log(`Nothing left: deleting.. ${path}`);
         if (!canSave()) return false;
         const deleted = await this.deleteConfigOnDatabaseCore(prefixedFileName, requireCompletion, canSave);
@@ -1495,18 +1489,18 @@ export class ConfigSync extends LiveSyncCommands {
             eden: {},
           };
         } else {
-          if (!requireCompletion && old.mtime == mtime) {
+          if (!requireCompletion && old.mtime === mtime) {
             // this._log(`STORAGE --> DB:${prefixedFileName}: (config) Skipped (Same time)`, LOG_LEVEL_VERBOSE);
             return true;
           }
           const oldC = await this.localDatabase.getDBEntryFromMeta(old, false, false);
           if (oldC) {
             const d = deserialize(getDocDataAsArray(oldC.data), {}) as PluginDataEx;
-            if (d.files.length == dt.files.length) {
+            if (d.files.length === dt.files.length) {
               const diffs = d.files
                 .map((previous) => ({
                   prev: previous,
-                  curr: dt.files.find((e) => e.filename == previous.filename),
+                  curr: dt.files.find((e) => e.filename === previous.filename),
                 }))
                 .map(async (e) => {
                   try {
@@ -1515,7 +1509,7 @@ export class ConfigSync extends LiveSyncCommands {
                     return false;
                   }
                 });
-              const isSame = (await Promise.all(diffs)).every((e) => e == true);
+              const isSame = (await Promise.all(diffs)).every((e) => e === true);
               if (isSame && !old.deleted) {
                 if (!canSave()) return false;
                 this._log(`STORAGE --> DB:${prefixedFileName}: (config) Skipped (Same content)`, LOG_LEVEL_VERBOSE);
@@ -1540,10 +1534,10 @@ export class ConfigSync extends LiveSyncCommands {
         await this.updatePluginList(false, saveData.path);
         this._log(`STORAGE --> DB:${prefixedFileName}: (config) Done`);
         return ret;
-      } catch (ex) {
+      } catch (error) {
         this._log(`STORAGE --> DB:${prefixedFileName}: (config) Failed`);
-        this._log(ex, LOG_LEVEL_VERBOSE);
-        if (requireCompletion) throw ex;
+        this._log(error, LOG_LEVEL_VERBOSE);
+        if (requireCompletion) throw error;
         return false;
       }
     });
@@ -1621,7 +1615,7 @@ export class ConfigSync extends LiveSyncCommands {
     }
     const stat = await this.core.storageAccess.statHidden(path);
     // Make sure that target is a file.
-    if (stat && stat.type != "file") return false;
+    if (stat && stat.type !== "file") return false;
     // this._log(`Customization file detected: ${path}`, LOG_LEVEL_VERBOSE);
     const storageMTime = ~~(((stat && stat.mtime) || 0) / 1000);
     const key = `${path}-${storageMTime}`;
@@ -1647,7 +1641,7 @@ export class ConfigSync extends LiveSyncCommands {
       const logLevel = showMessage ? LOG_LEVEL_NOTICE : LOG_LEVEL_INFO;
       this._log("Scanning customizing files.", logLevel, "scan-all-config");
       const term = this.services.setting.getDeviceAndVaultName();
-      if (term == "") {
+      if (term === "") {
         this._log($msg("We have to configure the device name"), LOG_LEVEL_NOTICE);
         return;
       }
@@ -1658,12 +1652,12 @@ export class ConfigSync extends LiveSyncCommands {
           .map((e) => [this.filenameWithUnifiedKey(e, term), e] as [FilePathWithPrefix, FilePath]);
         const localFileMap = new Map(filesAllUnified.map((e) => [e[0], e[1]]));
         const prefix = this.unifiedKeyPrefixOfTerminal(term);
-        const entries = this.localDatabase.findEntries(prefix + "", `${prefix}\u{10ffff}`, {
+        const entries = this.localDatabase.findEntries(`${prefix}`, `${prefix}\u{10ffff}`, {
           include_docs: true,
         });
         const databaseEntries: { _id: string; path: FilePathWithPrefix }[] = [];
         for await (const item of entries) {
-          if (item.path.indexOf("%") === -1 && !this.isDatabaseEntryExcludedFromConfigSync(item.path)) {
+          if (!item.path.includes("%") && !this.isDatabaseEntryExcludedFromConfigSync(item.path)) {
             databaseEntries.push(item);
           }
         }
@@ -1680,9 +1674,9 @@ export class ConfigSync extends LiveSyncCommands {
               } else if (!this.isDatabaseEntryExcludedFromConfigSync(item.path)) {
                 await this.deleteConfigOnDatabase(unifiedFilenameWithKey);
               }
-            } catch (ex) {
+            } catch (error) {
               this._log(`scanAllConfigFiles - Error: ${item._id}`, LOG_LEVEL_VERBOSE);
-              this._log(ex, LOG_LEVEL_VERBOSE);
+              this._log(error, LOG_LEVEL_VERBOSE);
             }
           });
           await forEachInScope(scope, localFileMap.values(), { concurrency: 10 }, async (filePath, ctx) => {
@@ -1691,9 +1685,9 @@ export class ConfigSync extends LiveSyncCommands {
             }
             try {
               await this.storeCustomisationFileV2(filePath, ctx.value.term);
-            } catch (ex) {
+            } catch (error) {
               this._log(`scanAllConfigFiles - Error: ${filePath}`, LOG_LEVEL_VERBOSE);
-              this._log(ex, LOG_LEVEL_VERBOSE);
+              this._log(error, LOG_LEVEL_VERBOSE);
             }
           });
         });
@@ -1706,7 +1700,7 @@ export class ConfigSync extends LiveSyncCommands {
         const filesOnDB = (
           (
             await this.localDatabase.allDocsRaw({
-              startkey: ICXHeader + "",
+              startkey: `${ICXHeader}`,
               endkey: `${ICXHeader}\u{10ffff}`,
               include_docs: true,
             })
@@ -1716,7 +1710,7 @@ export class ConfigSync extends LiveSyncCommands {
           .map((e) => this.getPath(e))
           .filter((e) => e.startsWith(`${ICXHeader}${term}/`) && !this.isDatabaseEntryExcludedFromConfigSync(e));
         for (const vp of virtualPathsOfLocalFiles) {
-          const p = files.find((e) => e.key == vp)?.file;
+          const p = files.find((e) => e.key === vp)?.file;
           if (!p) {
             this._log(`scanAllConfigFiles - File not found: ${vp}`, LOG_LEVEL_VERBOSE);
             continue;
@@ -1724,7 +1718,7 @@ export class ConfigSync extends LiveSyncCommands {
           if (!this.isFileExcludedFromConfigSync(p)) {
             await this.storeCustomizationFiles(p);
           }
-          deleteCandidate = deleteCandidate.filter((e) => e != vp);
+          deleteCandidate = deleteCandidate.filter((e) => e !== vp);
         }
         for (const vp of deleteCandidate) {
           if (this.isDatabaseEntryExcludedFromConfigSync(vp)) {
@@ -1752,8 +1746,8 @@ export class ConfigSync extends LiveSyncCommands {
     canDelete?: (canonicalPath?: FilePathWithPrefix) => boolean,
   ) {
     // const id = await this.path2id(prefixedFileName);
-    const mtime = new Date().getTime();
-    return await withLock("file-x-" + prefixedFileName, async () => {
+    const mtime = Date.now();
+    return await withLock(`file-x-${prefixedFileName}`, async () => {
       try {
         if (canDelete && !canDelete(prefixedFileName)) {
           return false;
@@ -1767,33 +1761,32 @@ export class ConfigSync extends LiveSyncCommands {
         if (canDelete && !canDelete(resolvedPath)) {
           return false;
         }
-        let saveData: InternalFileEntry;
         if (old === false) {
           this._log(`STORAGE -x> DB:${prefixedFileName}: (config) already deleted (Not found on database)`);
           return true;
-        } else {
-          if (old.deleted) {
-            this._log(`STORAGE -x> DB:${prefixedFileName}: (config) already deleted`);
-            return true;
-          }
-          saveData = {
-            ...old,
-            mtime,
-            size: 0,
-            children: [],
-            deleted: true,
-            type: "newnote",
-          };
         }
+        if (old.deleted) {
+          this._log(`STORAGE -x> DB:${prefixedFileName}: (config) already deleted`);
+          return true;
+        }
+        const saveData: InternalFileEntry = {
+          ...old,
+          mtime,
+          size: 0,
+          children: [],
+          deleted: true,
+          type: "newnote",
+        };
+
         const result = await this.localDatabase.putRaw(saveData);
         if (!result.ok) throw new LiveSyncError(`Could not delete customisation: ${prefixedFileName}`);
         await this.updatePluginList(false, prefixedFileName);
         this._log(`STORAGE -x> DB:${prefixedFileName}: (config) Done`);
         return true;
-      } catch (ex) {
+      } catch (error) {
         this._log(`STORAGE -x> DB:${prefixedFileName}: (config) Failed`);
-        this._log(ex, LOG_LEVEL_VERBOSE);
-        if (requireCompletion) throw ex;
+        this._log(error, LOG_LEVEL_VERBOSE);
+        if (requireCompletion) throw error;
         return false;
       }
     });
@@ -1834,7 +1827,7 @@ export class ConfigSync extends LiveSyncCommands {
     return true;
   }
   async configureHiddenFileSync(mode: OptionalSyncFeatureMode) {
-    if (mode == "DISABLE") {
+    if (mode === "DISABLE") {
       await this.core.services.setting.applyPartial(
         {
           usePluginSync: false,
@@ -1844,7 +1837,7 @@ export class ConfigSync extends LiveSyncCommands {
       return;
     }
 
-    if (mode == "CUSTOMIZE") {
+    if (mode === "CUSTOMIZE") {
       if (!this.services.setting.getDeviceAndVaultName()) {
         let name = await this.core.confirm.askString(
           $msg("Device name"),
@@ -1871,7 +1864,7 @@ export class ConfigSync extends LiveSyncCommands {
           } else {
             name = "unknown";
           }
-          name = name + Math.random().toString(36).slice(-4);
+          name += Math.random().toString(36).slice(-4);
         }
         this.services.setting.setDeviceAndVaultName(name);
       }
@@ -1887,13 +1880,13 @@ export class ConfigSync extends LiveSyncCommands {
   }
 
   async getFiles(path: string, lastDepth: number) {
-    if (lastDepth == -1) return [];
+    if (lastDepth === -1) return [];
     let w: ListedFiles;
     try {
       w = await this.app.vault.adapter.list(path);
-    } catch (ex) {
+    } catch (error) {
       this._log(`Could not traverse(ConfigSync):${path}`, LOG_LEVEL_INFO);
-      this._log(ex, LOG_LEVEL_VERBOSE);
+      this._log(error, LOG_LEVEL_VERBOSE);
       return [];
     }
     let files = [...w.files];

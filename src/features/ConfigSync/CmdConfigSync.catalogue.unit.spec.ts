@@ -31,13 +31,8 @@ vi.mock("@/features/HiddenFileCommon/obsidianCommunityPlugins.ts", () => ({
   getObsidianCommunityPluginManager: vi.fn(),
 }));
 
-import {
-  MODE_AUTOMATIC,
-  MODE_PAUSED,
-  type DocumentID,
-  type FilePath,
-  type FilePathWithPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { MODE_AUTOMATIC, MODE_PAUSED } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { DocumentID, FilePath, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { createOptionalFileSyncDatabase, optionalFileEntry } from "../../../test/fixtures/optionalFileSyncDatabase";
 import { ConfigSync, PluginDataExDisplayV2, pluginManifests } from "./CmdConfigSync";
 
@@ -385,7 +380,7 @@ describe("issue #1271: rebuilding a multi-file Customisation Sync item", () => {
         localDatabase: fixture.localDatabase,
         services: { ...fixture.services, API: { ...fixture.services.API, addRibbonIcon: vi.fn() } },
         storageAccess: {
-          statHidden: async () => ({ type: "file", ctime: 1_000, mtime: 2_000, size: css.length }),
+          statHidden: async () => ({ type: "file", ctime: 1000, mtime: 2000, size: css.length }),
           readHiddenFileBinary: async () => new TextEncoder().encode(css).buffer,
         },
       } as unknown as ConstructorParameters<typeof ConfigSync>[0]);
@@ -442,7 +437,7 @@ describe("issue #1271: rebuilding a multi-file Customisation Sync item", () => {
       localDatabase: fixture.localDatabase,
       services: { ...fixture.services, API: { ...fixture.services.API, addRibbonIcon: vi.fn() } },
       storageAccess: {
-        statHidden: async () => ({ type: "file", ctime: 1_000, mtime: 2_000, size: css.length }),
+        statHidden: async () => ({ type: "file", ctime: 1000, mtime: 2000, size: css.length }),
         readHiddenFileBinary: async () => new TextEncoder().encode(css).buffer,
       },
     } as unknown as ConstructorParameters<typeof ConfigSync>[0]);
@@ -489,8 +484,8 @@ describe("issue #1271: rebuilding a multi-file Customisation Sync item", () => {
       category: "CONFIG",
       name: "appearance.json",
       term: "device",
-      mtime: 1_000,
-      files: [{ filename: "appearance.json", data: ['{"theme":"obsidian"}'], mtime: 1_000, size: 20 }],
+      mtime: 1000,
+      files: [{ filename: "appearance.json", data: ['{"theme":"obsidian"}'], mtime: 1000, size: 20 }],
     });
     await fixture.localDatabase.putDBEntry({
       ...optionalFileEntry(canonicalPath, payload),

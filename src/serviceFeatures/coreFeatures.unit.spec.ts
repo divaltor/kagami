@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { ServiceContext } from "@vrtmrz/livesync-commonlib/context";
-import { LiveSyncBaseCore, type LiveSyncCoreFeatureViews } from "@/LiveSyncBaseCore";
+import { LiveSyncBaseCore } from "@/LiveSyncBaseCore";
+import type { LiveSyncCoreFeatureViews } from "@/LiveSyncBaseCore";
 import type { InjectableServiceHub } from "@vrtmrz/livesync-commonlib/compat/services/implements/injectable/InjectableServiceHub";
 import type { ServiceModules } from "@/types";
 import { ModuleLiveSyncMain } from "@/modules/main/ModuleLiveSyncMain";

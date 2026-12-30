@@ -5,9 +5,9 @@ import { LOG_LEVEL_URGENT } from "octagonal-wheels/common/logger";
 import { withObsidianPage } from "../runner/ui.ts";
 import { requireObsidianBinary, requireObsidianCli } from "../runner/environment.ts";
 import {
-    createE2eCouchDbPluginData,
-    createE2eObsidianDeviceLocalState,
-    waitForLiveSyncCoreReady,
+  createE2eCouchDbPluginData,
+  createE2eObsidianDeviceLocalState,
+  waitForLiveSyncCoreReady,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
@@ -15,33 +15,33 @@ import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
 process.env.E2E_OBSIDIAN_CLI_TIMEOUT_MS ??= "60000";
 
 type FixtureLog = {
-    message: string;
-    level?: number;
-    key?: string;
+  message: string;
+  level?: number;
+  key?: string;
 };
 
 type ShutdownObservation = {
-    closeCalls: number;
-    cleanupCalls: number;
-    disposeCalls: number;
-    disposeCompleted: boolean;
-    fixtureLogs: FixtureLog[];
-    consoleLogs: {
-        marker: string;
-        messageType: string;
-        messageText: string;
-        level?: number;
-        key?: string;
-    }[];
-    events: string[];
+  closeCalls: number;
+  cleanupCalls: number;
+  disposeCalls: number;
+  disposeCompleted: boolean;
+  fixtureLogs: FixtureLog[];
+  consoleLogs: {
+    marker: string;
+    messageType: string;
+    messageText: string;
+    level?: number;
+    key?: string;
+  }[];
+  events: string[];
 };
 
 async function evaluate<T>(session: ObsidianLiveSyncSession, body: string): Promise<T> {
-    // Observe the renderer console directly; CLI eval captures console output
-    // as part of its response and changes the logging surface under test.
-    return await withObsidianPage(session.remoteDebuggingPort, async (page) => {
-        const result = await page.evaluate<string>(
-            `(async()=>{
+  // Observe the renderer console directly; CLI eval captures console output
+  // as part of its response and changes the logging surface under test.
+  return await withObsidianPage(session.remoteDebuggingPort, async (page) => {
+    const result = await page.evaluate<string>(
+      `(async()=>{
                 const require=(condition,message)=>{if(!condition)throw new Error(message);};
                 const waitFor=async(predicate,message)=>{
                     const until=Date.now()+15000;
@@ -51,70 +51,70 @@ async function evaluate<T>(session: ObsidianLiveSyncSession, body: string): Prom
                     }
                 };
                 ${body}
-            })()`
-        );
-        return JSON.parse(result) as T;
-    });
+            })()`,
+    );
+    return JSON.parse(result) as T;
+  });
 }
 
 function createPluginData(dbName: string): Record<string, unknown> {
-    return createE2eCouchDbPluginData(
-        { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName },
-        {
-            syncInternalFiles: true,
-            usePluginSync: true,
-            usePluginSyncV2: true,
-            deviceAndVaultName: "log-lifecycle-device",
-            autoSweepPlugins: false,
-            autoSweepPluginsPeriodic: false,
-            syncInternalFilesInterval: 0,
-            liveSync: false,
-            periodicReplication: false,
-            syncOnStart: false,
-            syncOnSave: false,
-            syncOnFileOpen: false,
-            syncOnEditorSave: false,
-            syncAfterMerge: false,
-            showVerboseLog: true,
-        }
-    );
+  return createE2eCouchDbPluginData(
+    { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName },
+    {
+      syncInternalFiles: true,
+      usePluginSync: true,
+      usePluginSyncV2: true,
+      deviceAndVaultName: "log-lifecycle-device",
+      autoSweepPlugins: false,
+      autoSweepPluginsPeriodic: false,
+      syncInternalFilesInterval: 0,
+      liveSync: false,
+      periodicReplication: false,
+      syncOnStart: false,
+      syncOnSave: false,
+      syncOnFileOpen: false,
+      syncOnEditorSave: false,
+      syncAfterMerge: false,
+      showVerboseLog: true,
+    },
+  );
 }
 
 async function startSession(
-    binary: string,
-    cliBinary: string,
-    vault: TemporaryVault
+  binary: string,
+  cliBinary: string,
+  vault: TemporaryVault,
 ): Promise<ObsidianLiveSyncSession> {
-    const session = await startObsidianLiveSyncSession({
-        binary,
-        cliBinary,
-        vault,
-        pluginData: createPluginData(`log-lifecycle-${vault.name}`),
-        localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
-        lifecycle: {
-            beforeLaunch: async () => {
-                const registryPath = join(vault.userDataPath, "obsidian.json");
-                const registry = JSON.parse(await readFile(registryPath, "utf8"));
-                registry.updateDisabled = true;
-                await writeFile(registryPath, JSON.stringify(registry));
-            },
-        },
-    });
-    return session;
+  const session = await startObsidianLiveSyncSession({
+    binary,
+    cliBinary,
+    vault,
+    pluginData: createPluginData(`log-lifecycle-${vault.name}`),
+    localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
+    lifecycle: {
+      beforeLaunch: async () => {
+        const registryPath = join(vault.userDataPath, "obsidian.json");
+        const registry = JSON.parse(await readFile(registryPath, "utf8"));
+        registry.updateDisabled = true;
+        await writeFile(registryPath, JSON.stringify(registry));
+      },
+    },
+  });
+  return session;
 }
 
 function createShutdownScript(options: {
-    duringMarker: string;
-    failureMarker: string;
-    afterMarker: string;
-    cleanupMarker: string;
-    reloadMarker: string;
-    oldReloadMarker: string;
-    injectFailure: boolean;
-    urgentLevel: number;
+  duringMarker: string;
+  failureMarker: string;
+  afterMarker: string;
+  cleanupMarker: string;
+  reloadMarker: string;
+  oldReloadMarker: string;
+  injectFailure: boolean;
+  urgentLevel: number;
 }): string {
-    const fixtures = JSON.stringify(options);
-    return `
+  const fixtures = JSON.stringify(options);
+  return `
         const fixtures=${fixtures};
         const plugin=app.plugins.plugins["obsidian-livesync"];
         const core=plugin?.core;
@@ -355,44 +355,44 @@ function createShutdownScript(options: {
 }
 
 async function runCase(options: {
-    binary: string;
-    cliBinary: string;
-    caseName: string;
-    injectFailure: boolean;
+  binary: string;
+  cliBinary: string;
+  caseName: string;
+  injectFailure: boolean;
 }): Promise<Record<string, unknown>> {
-    const vault = await createTemporaryVault(`obsidian-log-lifecycle-${options.caseName}-`);
-    let session: ObsidianLiveSyncSession | undefined;
-    const markers = {
-        duringMarker: `log-lifecycle-${options.caseName}-during-${randomUUID()}`,
-        afterMarker: "log-lifecycle-" + options.caseName + "-after-disposal-" + randomUUID(),
-        cleanupMarker: `log-lifecycle-${options.caseName}-api-cleanup-${randomUUID()}`,
-        failureMarker: options.injectFailure
-            ? `log-lifecycle-${options.caseName}-injected-close-failure-${randomUUID()}`
-            : "",
-        reloadMarker: options.injectFailure ? "" : `log-lifecycle-${options.caseName}-reload-${randomUUID()}`,
-        oldReloadMarker: options.injectFailure
-            ? ""
-            : "log-lifecycle-" + options.caseName + "-old-api-after-reload-" + randomUUID(),
-        injectFailure: options.injectFailure,
-        urgentLevel: LOG_LEVEL_URGENT,
-    };
+  const vault = await createTemporaryVault(`obsidian-log-lifecycle-${options.caseName}-`);
+  let session: ObsidianLiveSyncSession | undefined;
+  const markers = {
+    duringMarker: `log-lifecycle-${options.caseName}-during-${randomUUID()}`,
+    afterMarker: "log-lifecycle-" + options.caseName + "-after-disposal-" + randomUUID(),
+    cleanupMarker: `log-lifecycle-${options.caseName}-api-cleanup-${randomUUID()}`,
+    failureMarker: options.injectFailure
+      ? `log-lifecycle-${options.caseName}-injected-close-failure-${randomUUID()}`
+      : "",
+    reloadMarker: options.injectFailure ? "" : `log-lifecycle-${options.caseName}-reload-${randomUUID()}`,
+    oldReloadMarker: options.injectFailure
+      ? ""
+      : "log-lifecycle-" + options.caseName + "-old-api-after-reload-" + randomUUID(),
+    injectFailure: options.injectFailure,
+    urgentLevel: LOG_LEVEL_URGENT,
+  };
 
-    try {
-        session = await startSession(options.binary, options.cliBinary, vault);
-        await waitForLiveSyncCoreReady(options.cliBinary, session.cliEnv);
-        const shutdown = await evaluate<ShutdownObservation>(session, createShutdownScript(markers));
-        if (options.injectFailure) {
-            return { caseName: options.caseName, shutdown };
-        }
+  try {
+    session = await startSession(options.binary, options.cliBinary, vault);
+    await waitForLiveSyncCoreReady(options.cliBinary, session.cliEnv);
+    const shutdown = await evaluate<ShutdownObservation>(session, createShutdownScript(markers));
+    if (options.injectFailure) {
+      return { caseName: options.caseName, shutdown };
+    }
 
-        await evaluate(
-            session,
-            `await app.plugins.enablePlugin("obsidian-livesync"); return JSON.stringify({enabled:true});`
-        );
-        await waitForLiveSyncCoreReady(options.cliBinary, session.cliEnv);
-        const reload = await evaluate<Record<string, unknown>>(
-            session,
-            `
+    await evaluate(
+      session,
+      `await app.plugins.enablePlugin("obsidian-livesync"); return JSON.stringify({enabled:true});`,
+    );
+    await waitForLiveSyncCoreReady(options.cliBinary, session.cliEnv);
+    const reload = await evaluate<Record<string, unknown>>(
+      session,
+      `
                 const state=app.__livesyncLogLifecycleState;
                 require(state,"The old core observation was not retained across plug-in reload");
                 const plugin=app.plugins.plugins["obsidian-livesync"];
@@ -459,15 +459,15 @@ async function runCase(options: {
                     state.restore();
                     delete app.__livesyncLogLifecycleState;
                 }
-            `
-        );
-        return { caseName: options.caseName, shutdown, reload };
-    } finally {
-        if (session) {
-            try {
-                await evaluate(
-                    session,
-                    `
+            `,
+    );
+    return { caseName: options.caseName, shutdown, reload };
+  } finally {
+    if (session) {
+      try {
+        await evaluate(
+          session,
+          `
                         const state=app.__livesyncLogLifecycleState;
                         try {
                             return JSON.stringify({cleaned:true});
@@ -475,32 +475,32 @@ async function runCase(options: {
                             state?.restore?.();
                             delete app.__livesyncLogLifecycleState;
                         }
-                    `
-                );
-            } catch {}
-            try {
-                await session.app.stop();
-            } finally {
-                await vault.dispose();
-            }
-        } else {
-            await vault.dispose();
-        }
+                    `,
+        );
+      } catch {}
+      try {
+        await session.app.stop();
+      } finally {
+        await vault.dispose();
+      }
+    } else {
+      await vault.dispose();
     }
+  }
 }
 
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cliBinary = requireObsidianCli();
-    const bundleHash = createHash("sha256")
-        .update(new Uint8Array(await readFile("main.js")))
-        .digest("hex");
+  const binary = requireObsidianBinary();
+  const cliBinary = requireObsidianCli();
+  const bundleHash = createHash("sha256")
+    .update(new Uint8Array(await readFile("main.js")))
+    .digest("hex");
 
-    const observations = [
-        await runCase({ binary, cliBinary, caseName: "normal", injectFailure: false }),
-        await runCase({ binary, cliBinary, caseName: "controlled-failure", injectFailure: true }),
-    ];
-    console.log(JSON.stringify({ ok: true, bundleHash, observations }, null, 2));
+  const observations = [
+    await runCase({ binary, cliBinary, caseName: "normal", injectFailure: false }),
+    await runCase({ binary, cliBinary, caseName: "controlled-failure", injectFailure: true }),
+  ];
+  console.log(JSON.stringify({ ok: true, bundleHash, observations }, null, 2));
 }
 
 await main();

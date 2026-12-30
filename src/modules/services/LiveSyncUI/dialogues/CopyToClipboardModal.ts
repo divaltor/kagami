@@ -1,4 +1,5 @@
-import { type App, Modal, Notice, setIcon } from "@/deps.ts";
+import { Modal, Notice, setIcon } from "@/deps.ts";
+import type { App } from "@/deps.ts";
 import { $msg as translateMessage } from "@/common/translation";
 
 /** Shows a value for the user to copy; resolves `true` when acknowledged with 'Ok'. */
@@ -62,7 +63,7 @@ export class CopyToClipboardModal extends Modal {
             copyButton.removeClass("is-copied");
           }, 1500);
         },
-        (ex: unknown) => new Notice(`Could not copy to the clipboard: ${String(ex)}`),
+        (error: unknown) => new Notice(`Could not copy to the clipboard: ${String(error)}`),
       );
     });
 

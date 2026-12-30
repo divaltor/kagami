@@ -1,4 +1,5 @@
-import { type App, Modal, Platform } from "@/deps.ts";
+import { Modal, Platform } from "@/deps.ts";
+import type { App } from "@/deps.ts";
 import { $msg as translate } from "@/common/translation";
 import type {
   DiagnosticFileCandidate,

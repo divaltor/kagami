@@ -3,14 +3,5 @@
   "printWidth": 120,
   "singleQuote": false,
   "sortPackageJson": false,
-  "ignorePatterns": [
-    "**/node_modules/**",
-    "**/.git/**",
-    "bun.lock",
-    "main.js",
-    "main_org.js",
-    "data.json",
-    "**/*.css",
-    "**/*.svelte",
-  ],
+  "ignorePatterns": ["**/node_modules/**", "**/.git/**", "bun.lock", "main.js", "data.json", "**/*.css"],
 }

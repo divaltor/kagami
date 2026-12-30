@@ -1,4 +1,5 @@
-import { App, Modal, SettingGroup } from "@/deps.ts";
+import type { App } from "@/deps.ts";
+import { Modal, SettingGroup } from "@/deps.ts";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
 import {
   buildVaultPluginSyncPatch,

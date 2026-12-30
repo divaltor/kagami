@@ -50,7 +50,8 @@ vi.mock("@/features/HiddenFileCommon/obsidianCommunityPlugins.ts", () => ({
   getObsidianCommunityPluginManager: vi.fn(),
 }));
 
-import { MODE_AUTOMATIC, MODE_PAUSED, type FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { MODE_AUTOMATIC, MODE_PAUSED } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { getDocData } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { ConfigSync } from "./CmdConfigSync";
 import { createOptionalFileSyncDatabase } from "../../../test/fixtures/optionalFileSyncDatabase";

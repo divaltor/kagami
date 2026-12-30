@@ -1,4 +1,5 @@
-import { type App, Modal, setIcon } from "@/deps";
+import { Modal, setIcon } from "@/deps";
+import type { App } from "@/deps";
 import { $msg as translate } from "@/common/translation";
 import type { JoinedDeviceRow, JoinedDevicesDialogOptions, JoinedDevicesView } from "./types";
 
@@ -339,8 +340,7 @@ export class JoinedDevicesModal extends Modal {
 
     const controls = el.createDiv({ cls: "modal-button-container kagami-devices-footer" });
     if (view && view.devices.length > 0) {
-      const countText =
-        view.devices.length === 1 ? "1 device recorded" : `${view.devices.length} devices recorded`;
+      const countText = view.devices.length === 1 ? "1 device recorded" : `${view.devices.length} devices recorded`;
       controls.createSpan({ cls: "kagami-devices-count", text: countText });
     }
     const refresh = controls.createEl("button", {

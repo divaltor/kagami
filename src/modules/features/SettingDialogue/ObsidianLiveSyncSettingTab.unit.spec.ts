@@ -35,6 +35,7 @@ vi.mock("@/features/VaultPluginSync/vaultPluginSync", async (importOriginal) => 
   ]),
 }));
 import { ObsidianLiveSyncSettingTab } from "./ObsidianLiveSyncSettingTab";
+
 const cleanups: (() => void)[] = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) cleanup();
@@ -92,7 +93,7 @@ describe("Native declarative settings", () => {
       "What to sync",
       "Safety and maintenance",
     ]);
-    expect(Object.prototype.hasOwnProperty.call(ObsidianLiveSyncSettingTab.prototype, "display")).toBe(false);
+    expect(Object.hasOwn(ObsidianLiveSyncSettingTab.prototype, "display")).toBe(false);
   });
 
   it("discovers separate plug-in toggles and saves the shared vault sync patch", async () => {
@@ -175,7 +176,7 @@ describe("Native declarative settings", () => {
     expect(setting.setCouchDBPassword).not.toHaveBeenCalled();
   });
 
-  it.each([4, 5001, NaN])("rejects invalid periodic interval %s", async (interval) => {
+  it.each([4, 5001, Number.NaN])("rejects invalid periodic interval %s", async (interval) => {
     const { tab, setting } = fixture();
     await expect(tab.setControlValue("periodicReplicationInterval", interval)).rejects.toThrow();
     expect(setting.saveSettingData).not.toHaveBeenCalled();

@@ -1,4 +1,5 @@
-import { App, Component, Modal, Platform } from "@/deps";
+import type { App } from "@/deps";
+import { Component, Modal, Platform } from "@/deps";
 import { attachPasswordToggle } from "@/modules/coreObsidian/UI/dialogs";
 
 export abstract class SetupFormModal<T> extends Modal {

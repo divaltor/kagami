@@ -4,6 +4,7 @@ import { createNewVaultSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { JoinedDevicesSnapshot } from "@vrtmrz/livesync-commonlib/replication";
 import type { JoinedDevicesDialogOptions } from "./joinedDevices/types";
+
 const modal = vi.hoisted(() => ({
   open: undefined as undefined | ((app: unknown, options: unknown) => Promise<void>),
 }));
@@ -18,7 +19,7 @@ import { useJoinedDevicesFeature } from "./useJoinedDevices";
 import { OPEN_JOINED_DEVICES } from "./joinedDevices/command";
 
 async function flushMicrotasks(): Promise<void> {
-    for (let index = 0; index < 1000; index++) await Promise.resolve();
+  for (let index = 0; index < 1000; index++) await Promise.resolve();
 }
 
 function fixture(preferences = new Map<string, unknown>()) {
@@ -137,7 +138,7 @@ describe("joined devices service feature", () => {
     const { options, pending } = await open(data);
     const view = await options.refresh();
     expect(view.devices.find((device) => device.id === "other")?.versionNoticesHidden).toBe(false);
-    expect(data.notices.finish).toHaveBeenCalledWith("joined-device-versions", { durationMs: 15000 });
+    expect(data.notices.finish).toHaveBeenCalledWith("joined-device-versions", { durationMs: 15_000 });
     data.close();
     await pending;
   });
@@ -451,7 +452,7 @@ describe("joined devices service feature", () => {
     expect(messages.match(/Reviewing and aligning/g)).toHaveLength(1);
     expect(items[items.length - 1]?.action?.label).toBe("Review devices");
     expect(data.notices.finish).toHaveBeenCalledExactlyOnceWith("joined-device-versions", {
-      durationMs: 15000,
+      durationMs: 15_000,
     });
     data.close();
     await pending;

@@ -1,4 +1,5 @@
-import { App, ConfirmationModal, Setting } from "@/deps";
+import type { App } from "@/deps";
+import { ConfirmationModal, Setting } from "@/deps";
 import type {
   FetchEverythingResult,
   RebuildEverythingResult,

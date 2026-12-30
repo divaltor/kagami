@@ -21,7 +21,7 @@ vi.mock("@/features/HiddenFileCommon/JsonResolveModal.ts", () => ({
       _app: unknown,
       _path: string,
       _docs: unknown,
-      private finish: (keep: undefined, result?: string) => void,
+      private readonly finish: (keep: undefined, result?: string) => void,
     ) {}
     open() {
       this.finish(undefined, jsonResult());
@@ -71,20 +71,15 @@ vi.mock("@/features/HiddenFileCommon/obsidianCommunityPlugins.ts", () => ({
   getObsidianCommunityPluginManager: vi.fn(),
 }));
 
-import {
-  CANCELLED,
-  LOG_LEVEL_NOTICE,
-  LOG_LEVEL_VERBOSE,
-  type DocumentID,
-  type FilePathWithPrefix,
-  type LoadedEntry,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { CANCELLED, LOG_LEVEL_NOTICE, LOG_LEVEL_VERBOSE } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { DocumentID, FilePathWithPrefix, LoadedEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { readHiddenFileContent, readHiddenFileContentAsString } from "@/features/HiddenFileCommon/hiddenFileContent";
-import { ConfigSync, type PluginDataExDisplayV2 } from "./CmdConfigSync";
+import { ConfigSync } from "./CmdConfigSync";
+import type { PluginDataExDisplayV2 } from "./CmdConfigSync";
 
 const BASE_DIR = ".obsidian";
 const DEVICE_NAME = "test-device";
-const STAT = { mtime: 123456, ctime: 123000 };
+const STAT = { mtime: 123_456, ctime: 123_000 };
 
 type ApplyFile = {
   filename: string;

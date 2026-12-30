@@ -1,13 +1,11 @@
-import {
-    StoredFileReflectionProvenance,
-    type FileReflectionProvenanceRecord,
-} from "@vrtmrz/livesync-commonlib/compat/interfaces/FileReflectionProvenance";
+import { StoredFileReflectionProvenance } from "@vrtmrz/livesync-commonlib/compat/interfaces/FileReflectionProvenance";
+import type { FileReflectionProvenanceRecord } from "@vrtmrz/livesync-commonlib/compat/interfaces/FileReflectionProvenance";
 import type { SimpleStore } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 
 export const FILE_REFLECTION_PROVENANCE_STORE = "file-reflection-provenance-v1";
 
 export type FileReflectionProvenanceStoreFactory = {
-    openSimpleStore<T>(kind: string): SimpleStore<T>;
+  openSimpleStore<T>(kind: string): SimpleStore<T>;
 };
 
 /**
@@ -21,11 +19,11 @@ export type FileReflectionProvenanceStoreFactory = {
  * readiness; they fail on a lifecycle violation and may fail during reset.
  */
 export function createFileReflectionProvenance(
-    keyValueDB: FileReflectionProvenanceStoreFactory,
-    enableDeletionRecovery = false
+  keyValueDB: FileReflectionProvenanceStoreFactory,
+  enableDeletionRecovery = false,
 ) {
-    return new StoredFileReflectionProvenance(
-        keyValueDB.openSimpleStore<FileReflectionProvenanceRecord>(FILE_REFLECTION_PROVENANCE_STORE),
-        enableDeletionRecovery
-    );
+  return new StoredFileReflectionProvenance(
+    keyValueDB.openSimpleStore<FileReflectionProvenanceRecord>(FILE_REFLECTION_PROVENANCE_STORE),
+    enableDeletionRecovery,
+  );
 }

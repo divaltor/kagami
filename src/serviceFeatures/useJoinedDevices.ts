@@ -1,11 +1,8 @@
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
-import {
-  NODEINFO_DOCID,
-  REMOTE_COUCHDB,
-  type EntryNodeInfo,
-  type RemoteDBSettings,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { REMOTE_RESOURCE_KINDS, type JoinedDevicesSnapshot } from "@vrtmrz/livesync-commonlib/replication";
+import { NODEINFO_DOCID, REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { EntryNodeInfo, RemoteDBSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { REMOTE_RESOURCE_KINDS } from "@vrtmrz/livesync-commonlib/replication";
+import type { JoinedDevicesSnapshot } from "@vrtmrz/livesync-commonlib/replication";
 import type { ObsidianNoticeGroups } from "@/modules/services/ObsidianNoticeGroups";
 import type { App } from "@/deps";
 import { openJoinedDevicesModal } from "./joinedDevices/JoinedDevicesModal";
@@ -91,7 +88,7 @@ export function useJoinedDevicesFeature(host: JoinedDevicesHost, notices: Obsidi
         },
       },
     });
-    notices.finish(noticeGroup, { durationMs: 15000 });
+    notices.finish(noticeGroup, { durationMs: 15_000 });
   };
 
   const createOperations = (controller: AbortController): JoinedDevicesDialogOptions => {
@@ -190,7 +187,7 @@ export function useJoinedDevicesFeature(host: JoinedDevicesHost, notices: Obsidi
   const checkVersions = () => {
     if (!available() || checking) return;
     const identity = remoteIdentity(services.setting.currentSettings())!;
-    if (lastCheck?.identity === identity && Date.now() - lastCheck.at < 60000) return;
+    if (lastCheck?.identity === identity && Date.now() - lastCheck.at < 60_000) return;
     lastCheck = { identity, at: Date.now() };
     checking = true;
     const controller = new AbortController();

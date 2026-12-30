@@ -1,4 +1,5 @@
-import { App, ConfirmationModal } from "@/deps";
+import type { App } from "@/deps";
+import { ConfirmationModal } from "@/deps";
 
 export type InitialisationChoice = "fetch" | "rebuild" | "cancelled";
 

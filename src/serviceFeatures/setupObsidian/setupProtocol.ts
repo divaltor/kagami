@@ -5,7 +5,8 @@ import type { SetupFeatureHost } from "@/serviceFeatures/setupObsidian/types";
 import { configURIBase } from "@/common/types";
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
-import { type SetupManager, UserMode } from "@/modules/features/SetupManager";
+import { UserMode } from "@/modules/features/SetupManager";
+import type { SetupManager } from "@/modules/features/SetupManager";
 import { KAGAMI_SETUP_PROTOCOL, LEGACY_SETUP_PROTOCOL } from "./setupUriFormat";
 import { isOfficialLiveSyncEnabled } from "./legacyPluginCoexistence";
 
@@ -24,9 +25,12 @@ export function registerSetupProtocolHandler(host: SetupFeatureHost, log: LogFun
   const register = (action: string) => {
     try {
       host.services.API.registerProtocolHandler(action, handler);
-    } catch (e) {
-      log(`Failed to register protocol handler (${action}). This feature may not work in some environments.`, LOG_LEVEL_NOTICE);
-      log(e, LOG_LEVEL_VERBOSE);
+    } catch (error) {
+      log(
+        `Failed to register protocol handler (${action}). This feature may not work in some environments.`,
+        LOG_LEVEL_NOTICE,
+      );
+      log(error, LOG_LEVEL_VERBOSE);
     }
   };
 

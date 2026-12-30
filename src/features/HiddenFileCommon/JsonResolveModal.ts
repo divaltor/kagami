@@ -1,8 +1,10 @@
-import { App, Modal, type Diff, DIFF_DELETE, DIFF_INSERT, diff_match_patch } from "@/deps.ts";
-import { type FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { Modal, DIFF_DELETE, DIFF_INSERT, diff_match_patch } from "@/deps.ts";
+import type { App, Diff } from "@/deps.ts";
+import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { isObjectDifferent, mergeObject, waitForSignal } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { $msg as translateMessage } from "@/common/translation";
-import { readHiddenFileContentAsString, type HiddenFileRevision } from "./hiddenFileContent";
+import { readHiddenFileContentAsString } from "./hiddenFileContent";
+import type { HiddenFileRevision } from "./hiddenFileContent";
 
 type JSONData = Record<string | number | symbol, unknown> | [unknown];
 type SelectMode = "" | "A" | "B" | "AB" | "BA";
@@ -104,8 +106,7 @@ export class JsonResolveModal extends Modal {
     const nameB = this.nameB || "B";
     const modes: [SelectMode, string][] = [];
     if (!this.hideLocal) {
-      modes.push(["", translateMessage("Not now")]);
-      modes.push(["A", nameA]);
+      modes.push(["", translateMessage("Not now")], ["A", nameA]);
     }
     modes.push(["B", nameB], ["AB", `${nameA} + ${nameB}`], ["BA", `${nameB} + ${nameA}`]);
 
@@ -132,7 +133,7 @@ export class JsonResolveModal extends Modal {
       source.setCssStyles({ whiteSpace: "pre", overflow: "auto" });
       for (const [op, text] of getJsonDiff(objA, selectedObj)) {
         source.createSpan({
-          cls: op == DIFF_DELETE ? "deleted" : op == DIFF_INSERT ? "added" : "normal",
+          cls: op === DIFF_DELETE ? "deleted" : op === DIFF_INSERT ? "added" : "normal",
           text,
         });
       }
@@ -154,7 +155,7 @@ export class JsonResolveModal extends Modal {
     }
     renderPreview();
 
-    const sameDoc = docA._id == docB._id;
+    const sameDoc = docA._id === docB._id;
     const tbody = contentEl.createEl("table", { cls: "kagami-table" }).createEl("tbody");
     for (const [name, doc, content] of [
       [nameA, docA, docAContent],
@@ -182,14 +183,14 @@ export class JsonResolveModal extends Modal {
       .createEl("button", { cls: "mod-cta", text: translateMessage("Apply"), attr: { type: "button" } })
       .addEventListener("click", () => {
         if (sameDoc) {
-          if (mode == "A") return void this.UICallback(docA._rev!, undefined);
-          if (mode == "B") return void this.UICallback(docB._rev!, undefined);
+          if (mode === "A") return void this.UICallback(docA._rev!, undefined);
+          if (mode === "B") return void this.UICallback(docB._rev!, undefined);
         } else {
-          if (mode == "A") return void this.UICallback(undefined, docAContent);
-          if (mode == "B") return void this.UICallback(undefined, docBContent);
+          if (mode === "A") return void this.UICallback(undefined, docAContent);
+          if (mode === "B") return void this.UICallback(undefined, docBContent);
         }
-        if (mode == "BA") return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
-        if (mode == "AB") return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
+        if (mode === "BA") return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
+        if (mode === "AB") return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
         void this.UICallback(undefined, undefined);
       });
   }

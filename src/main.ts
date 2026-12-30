@@ -1,8 +1,9 @@
 import { useReflectionRecoveryReview } from "./serviceFeatures/replication/reflectionRecoveryReview";
 import type { ReplicationSchedulingViews } from "./serviceFeatures/replicationScheduling";
 import { LOG_LEVEL_URGENT } from "octagonal-wheels/common/logger";
-import { Notice, Plugin, type App, type PluginManifest } from "./deps";
-import { LiveSyncCommands } from "./features/LiveSyncCommands.ts";
+import { Notice, Plugin } from "./deps";
+import type { App, PluginManifest } from "./deps";
+import type { LiveSyncCommands } from "./features/LiveSyncCommands.ts";
 import { HiddenFileSync } from "./features/HiddenFileSync/CmdHiddenFileSync.ts";
 import { ConfigSync } from "./features/ConfigSync/CmdConfigSync.ts";
 
@@ -36,8 +37,8 @@ import { useSetupProtocolFeature } from "./serviceFeatures/setupObsidian/setupPr
 import { useSetupQRCodeFeature } from "@/serviceFeatures/setupObsidian/qrCode";
 import { useSetupURIFeature } from "@/serviceFeatures/setupObsidian/setupUri";
 import {
-    showOnboardingInvitation,
-    useSetupManagerHandlersFeature,
+  showOnboardingInvitation,
+  useSetupManagerHandlersFeature,
 } from "./serviceFeatures/setupObsidian/setupManagerHandlers.ts";
 import { useCompatibilityReview } from "./serviceFeatures/compatibilityReview.ts";
 import { createObsidianCompatibilityReviewUi } from "./serviceFeatures/compatibilityReviewObsidian.ts";
@@ -53,217 +54,214 @@ import { useJoinedDevicesFeature } from "./serviceFeatures/useJoinedDevices";
 import { useDatabaseDiagnosticsFeature } from "./serviceFeatures/useDatabaseDiagnostics";
 import { useDatabaseConnectionRecovery } from "./serviceFeatures/databaseConnectionRecovery";
 import { useLocalDatabaseIdentityFeature } from "./serviceFeatures/localDatabaseIdentity";
+
 export type LiveSyncCore = LiveSyncBaseCore<ObsidianServiceContext, LiveSyncCommands>;
 export default class ObsidianLiveSyncPlugin extends Plugin {
-    core: LiveSyncCore;
-    #readPendingContinuousStart?: ReplicationSchedulingViews["readPendingContinuousStart"];
+  core: LiveSyncCore;
+  #readPendingContinuousStart?: ReplicationSchedulingViews["readPendingContinuousStart"];
 
-    /** Network failure awaiting a CouchDB LiveSync start in this Vault, if any. */
-    get pendingContinuousStart() {
-        return this.#readPendingContinuousStart?.();
-    }
+  /** Network failure awaiting a CouchDB LiveSync start in this Vault, if any. */
+  get pendingContinuousStart() {
+    return this.#readPendingContinuousStart?.();
+  }
 
-    /**
-     * Initialise service modules.
-     */
-    private initialiseServiceModules(
-        core: LiveSyncBaseCore<ObsidianServiceContext, LiveSyncCommands>,
-        services: ObsidianServiceHub
-    ): ServiceModules {
-        const storageAccessManager = new StorageAccessManager();
-        // If we want to implement to the other platform, implement ObsidianXXXXXService.
-        const vaultAccess = new FileAccessObsidian(this.app, {
-            storageAccessManager: storageAccessManager,
-            vaultService: services.vault,
-            settingService: services.setting,
-            APIService: services.API,
-            pathService: services.path,
-        });
-        services.appLifecycle.onUnload.addHandler(() => {
-            vaultAccess.dispose();
-            return Promise.resolve(true);
-        });
-        const storageEventManager = new StorageEventManagerObsidian(this, core, {
-            pendingEventStore: services.pendingEventStore,
-            fileProcessing: services.fileProcessing,
-            setting: services.setting,
-            vaultService: services.vault,
-            storageAccessManager: storageAccessManager,
-            APIService: services.API,
-        });
-        useDatabaseConnectionRecovery(core, storageEventManager, () => services.context.isHostActive());
-        const storageAccess = new ServiceFileAccessObsidian({
-            API: services.API,
-            setting: services.setting,
-            fileProcessing: services.fileProcessing,
-            vault: services.vault,
-            appLifecycle: services.appLifecycle,
-            storageEventManager: storageEventManager,
-            storageAccessManager: storageAccessManager,
-            vaultAccess: vaultAccess,
-        });
+  /**
+   * Initialise service modules.
+   */
+  private initialiseServiceModules(
+    core: LiveSyncBaseCore<ObsidianServiceContext, LiveSyncCommands>,
+    services: ObsidianServiceHub,
+  ): ServiceModules {
+    const storageAccessManager = new StorageAccessManager();
+    // If we want to implement to the other platform, implement ObsidianXXXXXService.
+    const vaultAccess = new FileAccessObsidian(this.app, {
+      storageAccessManager,
+      vaultService: services.vault,
+      settingService: services.setting,
+      APIService: services.API,
+      pathService: services.path,
+    });
+    services.appLifecycle.onUnload.addHandler(() => {
+      vaultAccess.dispose();
+      return Promise.resolve(true);
+    });
+    const storageEventManager = new StorageEventManagerObsidian(this, core, {
+      pendingEventStore: services.pendingEventStore,
+      fileProcessing: services.fileProcessing,
+      setting: services.setting,
+      vaultService: services.vault,
+      storageAccessManager,
+      APIService: services.API,
+    });
+    useDatabaseConnectionRecovery(core, storageEventManager, () => services.context.isHostActive());
+    const storageAccess = new ServiceFileAccessObsidian({
+      API: services.API,
+      setting: services.setting,
+      fileProcessing: services.fileProcessing,
+      vault: services.vault,
+      appLifecycle: services.appLifecycle,
+      storageEventManager,
+      storageAccessManager,
+      vaultAccess,
+    });
 
-        const databaseFileAccess = new ServiceDatabaseFileAccess({
-            events: services.context.events,
-            API: services.API,
-            database: services.database,
-            path: services.path,
-            storageAccess: storageAccess,
-            vault: services.vault,
-        });
+    const databaseFileAccess = new ServiceDatabaseFileAccess({
+      events: services.context.events,
+      API: services.API,
+      database: services.database,
+      path: services.path,
+      storageAccess,
+      vault: services.vault,
+    });
 
-        const provenance = createFileReflectionProvenance(services.keyValueDB, true);
-        const fileHandler = new ServiceFileHandler({
-            events: services.context.events,
-            API: services.API,
-            databaseFileAccess: databaseFileAccess,
-            conflict: services.conflict,
-            setting: services.setting,
-            fileProcessing: services.fileProcessing,
-            vault: services.vault,
-            path: services.path,
-            replication: services.replication,
-            storageAccess: storageAccess,
-            fileReflectionProvenance: provenance,
-        });
-        const { context, API, appLifecycle, vault, database, path, UI } = services;
-        useDocumentHistory({
-            app: this.app,
-            services: { context, API, appLifecycle, vault, database, path, UI },
-            serviceModules: { databaseFileAccess, fileHandler, storageAccess, vaultAccess },
-        });
-        const rebuilder = new ObsidianRebuilder({
-            path: services.path,
-            events: services.context.events,
-            API: services.API,
-            database: services.database,
-            appLifecycle: services.appLifecycle,
-            setting: services.setting,
-            remote: services.remote,
-            databaseEvents: services.databaseEvents,
-            replication: services.replication,
-            replicator: services.replicator,
-            UI: services.UI,
-            vault: services.vault,
-            fileHandler: fileHandler,
-            fileProcessing: services.fileProcessing,
-            storageAccess: storageAccess,
-            control: services.control,
-        });
-        const replicateResultProcessor = createReplicateResultProcessor(
-            { services, serviceModules: { fileHandler, storageAccess } },
-            services.replicator.runBoundedLocalApplicationActivity.bind(services.replicator)
-        );
-        return {
-            replicateResultProcessor,
-            rebuilder,
-            fileHandler,
-            databaseFileAccess,
-            storageAccess,
-        };
-    }
+    const provenance = createFileReflectionProvenance(services.keyValueDB, true);
+    const fileHandler = new ServiceFileHandler({
+      events: services.context.events,
+      API: services.API,
+      databaseFileAccess,
+      conflict: services.conflict,
+      setting: services.setting,
+      fileProcessing: services.fileProcessing,
+      vault: services.vault,
+      path: services.path,
+      replication: services.replication,
+      storageAccess,
+      fileReflectionProvenance: provenance,
+    });
+    const { context, API, appLifecycle, vault, database, path, UI } = services;
+    useDocumentHistory({
+      app: this.app,
+      services: { context, API, appLifecycle, vault, database, path, UI },
+      serviceModules: { databaseFileAccess, fileHandler, storageAccess, vaultAccess },
+    });
+    const rebuilder = new ObsidianRebuilder({
+      path: services.path,
+      events: services.context.events,
+      API: services.API,
+      database: services.database,
+      appLifecycle: services.appLifecycle,
+      setting: services.setting,
+      remote: services.remote,
+      databaseEvents: services.databaseEvents,
+      replication: services.replication,
+      replicator: services.replicator,
+      UI: services.UI,
+      vault: services.vault,
+      fileHandler,
+      fileProcessing: services.fileProcessing,
+      storageAccess,
+      control: services.control,
+    });
+    const replicateResultProcessor = createReplicateResultProcessor(
+      { services, serviceModules: { fileHandler, storageAccess } },
+      services.replicator.runBoundedLocalApplicationActivity.bind(services.replicator),
+    );
+    return {
+      replicateResultProcessor,
+      rebuilder,
+      fileHandler,
+      databaseFileAccess,
+      storageAccess,
+    };
+  }
 
-    /**
-     * @obsolete Use services.setting.saveSettingData instead. Save the settings to the disk. This is usually called after changing the settings in the code, to persist the changes.
-     */
-    async saveSettings() {
-        await this.core.services.setting.saveSettingData();
-    }
+  /**
+   * @obsolete Use services.setting.saveSettingData instead. Save the settings to the disk. This is usually called after changing the settings in the code, to persist the changes.
+   */
+  async saveSettings() {
+    await this.core.services.setting.saveSettingData();
+  }
 
-    constructor(app: App, manifest: PluginManifest) {
-        super(app, manifest);
-        // Maybe no more need to setNoticeClass, but for safety, set it in the constructor of the main plugin class.
-        // TODO: remove this.
-        setNoticeClass(Notice);
+  constructor(app: App, manifest: PluginManifest) {
+    super(app, manifest);
+    // Maybe no more need to setNoticeClass, but for safety, set it in the constructor of the main plugin class.
+    // TODO: remove this.
+    setNoticeClass(Notice);
 
-        const serviceHub = new ObsidianServiceHub(this);
+    const serviceHub = new ObsidianServiceHub(this);
 
-        this.core = new LiveSyncBaseCore(
-            serviceHub,
-            (core) => this.initialiseServiceModules(core, serviceHub),
-            (core) => {
-                const extraModules = [
-                    new ModuleObsidianEvents(this, core),
-                    new ModuleObsidianSettingDialogue(this, core),
-                    new ModuleObsidianSettingsAsMarkdown(core),
-                    new ModuleLog(this, core),
-                    new ModuleObsidianGlobalHistory(this, core),
-                    new SetupManager(core), // this should be moved to core?
-                ];
-                return extraModules;
+    this.core = new LiveSyncBaseCore(
+      serviceHub,
+      (core) => this.initialiseServiceModules(core, serviceHub),
+      (core) => {
+        const extraModules = [
+          new ModuleObsidianEvents(this, core),
+          new ModuleObsidianSettingDialogue(this, core),
+          new ModuleObsidianSettingsAsMarkdown(core),
+          new ModuleLog(this, core),
+          new ModuleObsidianGlobalHistory(this, core),
+          new SetupManager(core), // this should be moved to core?
+        ];
+        return extraModules;
+      },
+      (core) => {
+        const addOns = [new ConfigSync(core), new HiddenFileSync(core), new LocalDatabaseMaintenance(core)];
+        return addOns;
+      },
+      (core, coreFeatureViews) => {
+        this.#readPendingContinuousStart = coreFeatureViews.readPendingContinuousStart;
+        useReflectionRecoveryReview(core, coreFeatureViews.reflectionRecovery, serviceHub.context.noticeGroups);
+        const setupManager = core.getModule(SetupManager);
+        useObsidianReplicationRibbonFeature(core);
+        useSyncGuardFeature(core, (onBypass) => new SyncGuardOverlay(this.app.workspace.containerEl, onBypass));
+        useDatabaseDiagnosticsFeature(core);
+        useJoinedDevicesFeature(core, serviceHub.context.noticeGroups);
+        const { context, API, appLifecycle, database, path, UI, conflict, replication, vault, setting } = serviceHub;
+        useRemoteConfiguration(core);
+
+        useSetupProtocolFeature(core, setupManager);
+        useSetupQRCodeFeature(core);
+        useSetupURIFeature(core);
+        useSetupManagerHandlersFeature(core, setupManager);
+        useOfflineScanner(core);
+        useRedFlagFeatures(core);
+        useLocalDatabaseIdentityFeature(core);
+        registerObsidianDatabaseOpen(core);
+        useCheckRemoteSize(core);
+        useInteractiveConflictResolutionFeature(
+          {
+            services: {
+              context,
+              API,
+              appLifecycle,
+              database,
+              path,
+              UI,
+              conflict,
+              replication,
+              vault,
+              setting,
             },
-            (core) => {
-                const addOns = [new ConfigSync(core), new HiddenFileSync(core), new LocalDatabaseMaintenance(core)];
-                return addOns;
-            },
-            (core, coreFeatureViews) => {
-                this.#readPendingContinuousStart = coreFeatureViews.readPendingContinuousStart;
-                useReflectionRecoveryReview(core, coreFeatureViews.reflectionRecovery, serviceHub.context.noticeGroups);
-                const setupManager = core.getModule(SetupManager);
-                useObsidianReplicationRibbonFeature(core);
-                useSyncGuardFeature(core, (onBypass) => new SyncGuardOverlay(this.app.workspace.containerEl, onBypass));
-                useDatabaseDiagnosticsFeature(core);
-                useJoinedDevicesFeature(core, serviceHub.context.noticeGroups);
-                const { context, API, appLifecycle, database, path, UI, conflict, replication, vault, setting } =
-                    serviceHub;
-                useRemoteConfiguration(core);
-
-                useSetupProtocolFeature(core, setupManager);
-                useSetupQRCodeFeature(core);
-                useSetupURIFeature(core);
-                useSetupManagerHandlersFeature(core, setupManager);
-                useOfflineScanner(core);
-                useRedFlagFeatures(core);
-                useLocalDatabaseIdentityFeature(core);
-                registerObsidianDatabaseOpen(core);
-                useCheckRemoteSize(core);
-                useInteractiveConflictResolutionFeature(
-                    {
-                        services: {
-                            context,
-                            API,
-                            appLifecycle,
-                            database,
-                            path,
-                            UI,
-                            conflict,
-                            replication,
-                            vault,
-                            setting,
-                        },
-                        serviceModules: { databaseFileAccess: core.serviceModules.databaseFileAccess },
-                    },
-                    createConflictResolveDialogueFactory(this.app, setting)
-                );
-                const compatibilityReview = useCompatibilityReview(
-                    core,
-                    createObsidianCompatibilityReviewUi(core.confirm)
-                );
-                useStartupLifecycleFeature(core, {
-                    inviteToOnboarding: () => showOnboardingInvitation(core, setupManager),
-                    waitForCompatibilityReview: () => compatibilityReview.openReview(),
-                });
-            }
+            serviceModules: { databaseFileAccess: core.serviceModules.databaseFileAccess },
+          },
+          createConflictResolveDialogueFactory(this.app, setting),
         );
-    }
+        const compatibilityReview = useCompatibilityReview(core, createObsidianCompatibilityReviewUi(core.confirm));
+        useStartupLifecycleFeature(core, {
+          inviteToOnboarding: () => showOnboardingInvitation(core, setupManager),
+          waitForCompatibilityReview: () => compatibilityReview.openReview(),
+        });
+      },
+    );
+  }
 
-    private async _startUp() {
-        if (!(await this.core.services.control.onLoad())) return;
-        const onReady = this.core.services.control.onReady.bind(this.core.services.control);
-        this.app.workspace.onLayoutReady(onReady);
-    }
-    override onload() {
-        void this._startUp();
-    }
-    override onunload(): void {
-        void withOwnedResource(this.core.getModule(ModuleLog).logResource, () =>
-            this.core.services.control.onUnload().catch((error) => {
-                this.core.services.API.addLog(
-                    "Failed to unload Self-hosted LiveSync: " + String(error),
-                    LOG_LEVEL_URGENT,
-                    "shutdown"
-                );
-            })
+  private async _startUp() {
+    if (!(await this.core.services.control.onLoad())) return;
+    const onReady = this.core.services.control.onReady.bind(this.core.services.control);
+    this.app.workspace.onLayoutReady(onReady);
+  }
+  override onload() {
+    void this._startUp();
+  }
+  override onunload(): void {
+    void withOwnedResource(this.core.getModule(ModuleLog).logResource, () =>
+      this.core.services.control.onUnload().catch((error) => {
+        this.core.services.API.addLog(
+          `Failed to unload Self-hosted LiveSync: ${String(error)}`,
+          LOG_LEVEL_URGENT,
+          "shutdown",
         );
-    }
+      }),
+    );
+  }
 }

@@ -29,14 +29,16 @@ import {
   MODE_PAUSED,
   MODE_SELECTIVE,
   MODE_SHINY,
-  type DocumentID,
-  type FilePath,
-  type FilePathWithPrefix,
-  type LoadedEntry,
-  type MetaEntry,
-  type ObsidianLiveSyncSettings,
-  type PluginSyncSettingEntry,
-  type UXFileInfo,
+} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type {
+  DocumentID,
+  FilePath,
+  FilePathWithPrefix,
+  LoadedEntry,
+  MetaEntry,
+  ObsidianLiveSyncSettings,
+  PluginSyncSettingEntry,
+  UXFileInfo,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { readContent } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { createOptionalFileSyncDatabase, optionalFileEntry } from "../../../test/fixtures/optionalFileSyncDatabase";

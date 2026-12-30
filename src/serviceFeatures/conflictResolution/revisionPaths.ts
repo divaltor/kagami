@@ -1,4 +1,5 @@
-import { getPathNormalizationVersion, type PathIdentitySettings } from "@vrtmrz/livesync-commonlib/settings";
+import { getPathNormalizationVersion } from "@vrtmrz/livesync-commonlib/settings";
+import type { PathIdentitySettings } from "@vrtmrz/livesync-commonlib/settings";
 import { haveMatchingRevisionPaths } from "@vrtmrz/livesync-commonlib/conflicts";
 
 /**
@@ -8,10 +9,10 @@ import { haveMatchingRevisionPaths } from "@vrtmrz/livesync-commonlib/conflicts"
  * Version 1 applies NFC and preserves case. Commonlib rejects unsupported versions.
  */
 export function areRecordedRevisionPathsEquivalent(
-    leftPath: string | undefined,
-    rightPath: string | undefined,
-    settings: Partial<PathIdentitySettings>
+  leftPath: string | undefined,
+  rightPath: string | undefined,
+  settings: Partial<PathIdentitySettings>,
 ): boolean {
-    const version = getPathNormalizationVersion(settings);
-    return haveMatchingRevisionPaths(leftPath, rightPath, version);
+  const version = getPathNormalizationVersion(settings);
+  return haveMatchingRevisionPaths(leftPath, rightPath, version);
 }

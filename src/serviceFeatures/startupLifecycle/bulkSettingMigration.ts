@@ -6,9 +6,9 @@ import type { LegacyBulkSendSettings } from "./types";
 
 /** Collaborators required to persist the obsolete bulk-send setting migration. */
 export interface BulkSettingMigrationDependencies {
-    readonly settings: LegacyBulkSendSettings;
-    readonly log: LogFunction;
-    readonly saveSettings: () => Promise<void>;
+  readonly settings: LegacyBulkSendSettings;
+  readonly log: LogFunction;
+  readonly saveSettings: () => Promise<void>;
 }
 
 /**
@@ -16,8 +16,8 @@ export interface BulkSettingMigrationDependencies {
  * former notice text and persistence boundary.
  */
 export async function migrateBulkSendSetting(dependencies: BulkSettingMigrationDependencies): Promise<void> {
-    if (disableLegacyBulkChunkPreSend(dependencies.settings)) {
-        dependencies.log($msg("moduleMigration.logBulkSendCorrupted"), LOG_LEVEL_NOTICE);
-        await dependencies.saveSettings();
-    }
+  if (disableLegacyBulkChunkPreSend(dependencies.settings)) {
+    dependencies.log($msg("moduleMigration.logBulkSendCorrupted"), LOG_LEVEL_NOTICE);
+    await dependencies.saveSettings();
+  }
 }

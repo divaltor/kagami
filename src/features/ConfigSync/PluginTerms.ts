@@ -1,8 +1,8 @@
 import type { IPluginDataExDisplay } from "./CmdConfigSync.ts";
 
 export type CanApplyFrom = (
-    local: IPluginDataExDisplay | undefined,
-    remote: IPluginDataExDisplay | undefined
+  local: IPluginDataExDisplay | undefined,
+  remote: IPluginDataExDisplay | undefined,
 ) => Promise<boolean>;
 
 /**
@@ -14,19 +14,19 @@ export type CanApplyFrom = (
  * up with no source and is shown as "All the same or non-existent".
  */
 export async function selectSourceTerms(
-    list: IPluginDataExDisplay[],
-    thisTerm: string,
-    options: { isMaintenanceMode: boolean; hideNotApplicable: boolean },
-    canApplyFrom: CanApplyFrom
+  list: IPluginDataExDisplay[],
+  thisTerm: string,
+  options: { isMaintenanceMode: boolean; hideNotApplicable: boolean },
+  canApplyFrom: CanApplyFrom,
 ): Promise<string[]> {
-    const terms = [...new Set(list.map((e) => e.term))];
-    if (options.isMaintenanceMode) return terms;
-    if (!options.hideNotApplicable) return terms.filter((term) => term != thisTerm);
-    const local = list.find((e) => e.term == thisTerm);
-    const applicable: string[] = [];
-    for (const term of terms) {
-        const remote = list.find((e) => e.term == term);
-        if (await canApplyFrom(local, remote)) applicable.push(term);
-    }
-    return applicable;
+  const terms = [...new Set(list.map((e) => e.term))];
+  if (options.isMaintenanceMode) return terms;
+  if (!options.hideNotApplicable) return terms.filter((term) => term !== thisTerm);
+  const local = list.find((e) => e.term === thisTerm);
+  const applicable: string[] = [];
+  for (const term of terms) {
+    const remote = list.find((e) => e.term === term);
+    if (await canApplyFrom(local, remote)) applicable.push(term);
+  }
+  return applicable;
 }

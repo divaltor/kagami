@@ -8,11 +8,11 @@ import type { TFile, TFolder } from "obsidian";
  */
 
 export class ObsidianConversionAdapter implements IConversionAdapter<TFile, TFolder> {
-    nativeFileToUXFileInfoStub(file: TFile): UXFileInfoStub {
-        return TFileToUXFileInfoStub(file);
-    }
+  nativeFileToUXFileInfoStub(file: TFile): UXFileInfoStub {
+    return TFileToUXFileInfoStub(file);
+  }
 
-    nativeFolderToUXFolder(folder: TFolder): UXFolderInfo {
-        return TFolderToUXFileInfoStub(folder);
-    }
+  nativeFolderToUXFolder(folder: TFolder): UXFolderInfo {
+    return TFolderToUXFileInfoStub(folder);
+  }
 }

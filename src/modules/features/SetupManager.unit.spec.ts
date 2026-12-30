@@ -1,9 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "bun:test";
-import {
-  DEFAULT_SETTINGS,
-  E2EEAlgorithms,
-  type ObsidianLiveSyncSettings,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { DEFAULT_SETTINGS, E2EEAlgorithms } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { SetupModalActions } from "./SetupWizard/modals/SetupModal";
 
 vi.mock("@/modules/AbstractModule", () => ({

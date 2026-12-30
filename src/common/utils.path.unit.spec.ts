@@ -5,7 +5,7 @@ const mocks = vi.hoisted(() => ({
   path2idBase: vi.fn(async (path: string) => path),
   id2pathBase: vi.fn((path: string) => path),
   expandFilePathPrefix: vi.fn((path: string): [string, string] => {
-    if (path.startsWith("i:")) return ["i:", path.substring(2)];
+    if (path.startsWith("i:")) return ["i:", path.slice(2)];
     return ["", path];
   }),
 }));

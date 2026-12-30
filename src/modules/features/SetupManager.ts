@@ -4,9 +4,8 @@ import {
   REMOTE_COUCHDB,
   PREFERRED_SETTING_CLOUDANT,
   PREFERRED_SETTING_SELF_HOSTED,
-  type EncryptionSettings,
-  type ObsidianLiveSyncSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { EncryptionSettings, ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { deriveIdKey, ID_DERIVATION_VERSION } from "@vrtmrz/livesync-commonlib/settings";
 import { decodeQRCodeSettingsInput } from "@vrtmrz/livesync-commonlib/setup-uri";
 import { isCloudantURI } from "@vrtmrz/livesync-commonlib/compat/pouchdb/utils_couchdb";
@@ -24,11 +23,10 @@ import { normaliseSetupImport } from "./SetupWizard/setupSettings";
 import { prepareWizardSettings } from "./SetupWizard/setupConfirmation";
 import { updateSingleCouchDBConnection } from "./SetupWizard/manualRemoteSettings";
 
-export const enum UserMode {
+export enum UserMode {
   NewUser = "new-user",
   ExistingUser = "existing-user",
   Unknown = "unknown",
-  Update = "unknown",
 }
 
 type SetupInitialisationMode = "fetch" | "rebuild";

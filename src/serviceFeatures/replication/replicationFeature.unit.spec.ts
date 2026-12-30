@@ -4,17 +4,11 @@ import {
   DEFAULT_SETTINGS,
   LOG_LEVEL_VERBOSE,
   REMOTE_COUCHDB,
-  type FilePathWithPrefix,
   VERSIONING_DOCID,
-  type EntryDoc,
-  type DocumentID,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import {
-  ContentReadError,
-  NO_INTERACTION,
-  REMOTE_FEATURE_GENERATION,
-  type ReplicationPreparationResult,
-} from "@vrtmrz/livesync-commonlib/replication";
+import type { FilePathWithPrefix, EntryDoc, DocumentID } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { ContentReadError, NO_INTERACTION, REMOTE_FEATURE_GENERATION } from "@vrtmrz/livesync-commonlib/replication";
+import type { ReplicationPreparationResult } from "@vrtmrz/livesync-commonlib/replication";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { EVENT_APPLICATION_READY, EVENT_FILE_SAVED, EVENT_SETTING_SAVED, eventHub } from "@/common/events";
 import * as syncParams from "@vrtmrz/livesync-commonlib/compat/replication/SyncParamsHandler";
@@ -91,7 +85,7 @@ function setup(options: SetupOptions = {}) {
     keyValueDB,
     path: {
       getPath: vi.fn((entry: { path: string }) => entry.path),
-      path2id: vi.fn(async (path: string) => ("id:" + path) as DocumentID),
+      path2id: vi.fn(async (path: string) => `id:${path}` as DocumentID),
     },
     replication: {
       replicationResultCount: { value: 0 },

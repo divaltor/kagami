@@ -1,14 +1,14 @@
 import { createCoalescingNotifier } from "octagonal-wheels/concurrency/coalescingNotifier";
 
 interface PerformBatchWithProgressCallbacks<T> {
-    /** Runs one item. Its resolved value is ignored. */
-    processItem: (item: T) => Promise<unknown>;
-    /** Receives the number of successfully completed items. */
-    onProgress: (completed: number) => void;
-    /** Handles an item or progress callback error. */
-    onItemError: (error: unknown, item: T) => void;
-    /** Runs once after all per-item promises resolve. */
-    onDone: () => void;
+  /** Runs one item. Its resolved value is ignored. */
+  processItem: (item: T) => Promise<unknown>;
+  /** Receives the number of successfully completed items. */
+  onProgress: (completed: number) => void;
+  /** Handles an item or progress callback error. */
+  onItemError: (error: unknown, item: T) => void;
+  /** Runs once after all per-item promises resolve. */
+  onDone: () => void;
 }
 
 /**
@@ -26,24 +26,24 @@ interface PerformBatchWithProgressCallbacks<T> {
  * processing ends.
  */
 export async function performBatchWithProgress<T>(
-    items: readonly T[],
-    eachCount: number,
-    callbacks: PerformBatchWithProgressCallbacks<T>
+  items: readonly T[],
+  eachCount: number,
+  callbacks: PerformBatchWithProgressCallbacks<T>,
 ): Promise<void> {
-    const notifier = createCoalescingNotifier<number>({
-        everyCount: eachCount,
-        leading: true,
-        onNotify: callbacks.onProgress,
-    });
-    let completed = 0;
-    const processes = items.map(async (item) => {
-        try {
-            await callbacks.processItem(item);
-            notifier.update(++completed);
-        } catch (error) {
-            callbacks.onItemError(error, item);
-        }
-    });
-    await Promise.all(processes);
-    callbacks.onDone();
+  const notifier = createCoalescingNotifier<number>({
+    everyCount: eachCount,
+    leading: true,
+    onNotify: callbacks.onProgress,
+  });
+  let completed = 0;
+  const processes = items.map(async (item) => {
+    try {
+      await callbacks.processItem(item);
+      notifier.update(++completed);
+    } catch (error) {
+      callbacks.onItemError(error, item);
+    }
+  });
+  await Promise.all(processes);
+  callbacks.onDone();
 }

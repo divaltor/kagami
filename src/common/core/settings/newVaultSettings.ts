@@ -3,8 +3,8 @@ import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat
 
 /** Create settings for a new LiveSync environment. */
 export function createNewVaultSettings(): ObsidianLiveSyncSettings {
-    return {
-        ...createCommonlibNewVaultSettings(),
-        pathNormalizationVersion: 1,
-    };
+  return {
+    ...createCommonlibNewVaultSettings(),
+    pathNormalizationVersion: 1,
+  };
 }

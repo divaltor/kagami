@@ -1,10 +1,10 @@
 type LegacyLocalDatabaseSelection = {
-    useIndexedDBAdapter: boolean;
+  useIndexedDBAdapter: boolean;
 };
 
 type LegacyBulkChunkPreSendSettings = {
-    sendChunksBulk: boolean;
-    sendChunksBulkMaxSize: number;
+  sendChunksBulk: boolean;
+  sendChunksBulkMaxSize: number;
 };
 
 /**
@@ -14,7 +14,7 @@ type LegacyBulkChunkPreSendSettings = {
  * been explicitly migrated, so compatibility code must not treat the setting as inert.
  */
 export function usesLegacyIndexedDBAdapter(settings: LegacyLocalDatabaseSelection): boolean {
-    return settings.useIndexedDBAdapter;
+  return settings.useIndexedDBAdapter;
 }
 
 /**
@@ -25,8 +25,8 @@ export function usesLegacyIndexedDBAdapter(settings: LegacyLocalDatabaseSelectio
  * @returns `true` when the legacy setting was enabled and has been changed.
  */
 export function disableLegacyBulkChunkPreSend(settings: LegacyBulkChunkPreSendSettings): boolean {
-    if (!settings.sendChunksBulk) return false;
-    settings.sendChunksBulk = false;
-    settings.sendChunksBulkMaxSize = 1;
-    return true;
+  if (!settings.sendChunksBulk) return false;
+  settings.sendChunksBulk = false;
+  settings.sendChunksBulkMaxSize = 1;
+  return true;
 }

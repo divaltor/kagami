@@ -4,10 +4,10 @@ import { readFile } from "node:fs/promises";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { requireObsidianBinary, requireObsidianCli } from "../runner/environment.ts";
 import {
-    createE2eCouchDbPluginData,
-    createE2eObsidianDeviceLocalState,
-    waitForLiveSyncCoreReady,
-    waitForLocalDatabaseEntry,
+  createE2eCouchDbPluginData,
+  createE2eObsidianDeviceLocalState,
+  waitForLiveSyncCoreReady,
+  waitForLocalDatabaseEntry,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -18,33 +18,33 @@ const filePath = "startup-integrity.md";
 const fileContent = "startup integrity remains healthy\n";
 
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cliBinary = requireObsidianCli();
-    const vault = await createTemporaryVault("obsidian-startup-integrity-");
-    let session: ObsidianLiveSyncSession | undefined;
-    const bundleHash = createHash("sha256")
-        .update(new Uint8Array(await readFile("main.js")))
-        .digest("hex");
-    const settings = createE2eCouchDbPluginData(
-        // No replication is enabled; this scenario uses only the local database.
-        { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName: "startup-integrity-local" },
-        {
-            deviceAndVaultName: "startup-integrity-device",
-            liveSync: false,
-            periodicReplication: false,
-            syncOnStart: false,
-            syncOnSave: false,
-            syncOnFileOpen: false,
-            syncOnEditorSave: false,
-            syncAfterMerge: false,
-        }
-    );
+  const binary = requireObsidianBinary();
+  const cliBinary = requireObsidianCli();
+  const vault = await createTemporaryVault("obsidian-startup-integrity-");
+  let session: ObsidianLiveSyncSession | undefined;
+  const bundleHash = createHash("sha256")
+    .update(new Uint8Array(await readFile("main.js")))
+    .digest("hex");
+  const settings = createE2eCouchDbPluginData(
+    // No replication is enabled; this scenario uses only the local database.
+    { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName: "startup-integrity-local" },
+    {
+      deviceAndVaultName: "startup-integrity-device",
+      liveSync: false,
+      periodicReplication: false,
+      syncOnStart: false,
+      syncOnSave: false,
+      syncOnFileOpen: false,
+      syncOnEditorSave: false,
+      syncAfterMerge: false,
+    },
+  );
 
-    async function evaluate<T>(body: string): Promise<T> {
-        if (!session) throw new Error("The Obsidian session is not running");
-        return await evalObsidianJson<T>(
-            cliBinary,
-            `(async()=>{
+  async function evaluate<T>(body: string): Promise<T> {
+    if (!session) throw new Error("The Obsidian session is not running");
+    return await evalObsidianJson<T>(
+      cliBinary,
+      `(async()=>{
                 const core=app.plugins.plugins['obsidian-livesync']?.core;
                 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
                 const require=(condition,message)=>{if(!condition)throw new Error(message);};
@@ -58,29 +58,29 @@ async function main(): Promise<void> {
                 };
                 ${body}
             })()`,
-            session.cliEnv
-        );
-    }
+      session.cliEnv,
+    );
+  }
 
-    try {
-        session = await startObsidianLiveSyncSession({
-            binary,
-            cliBinary,
-            vault,
-            pluginData: settings,
-            localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
-        });
-        await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-        await evaluate(`
+  try {
+    session = await startObsidianLiveSyncSession({
+      binary,
+      cliBinary,
+      vault,
+      pluginData: settings,
+      localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
+    });
+    await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+    await evaluate(`
             require(core, 'Self-hosted LiveSync did not load');
             require(app.vault.getAbstractFileByPath(${JSON.stringify(filePath)})===null,
                 'The integrity fixture already exists in the Vault');
             await app.vault.create(${JSON.stringify(filePath)},${JSON.stringify(fileContent)});
             return JSON.stringify({created:${JSON.stringify(filePath)}});
         `);
-        await waitForLocalDatabaseEntry(cliBinary, session.cliEnv, filePath);
+    await waitForLocalDatabaseEntry(cliBinary, session.cliEnv, filePath);
 
-        const observations = await evaluate<unknown[]>(`
+    const observations = await evaluate<unknown[]>(`
             require(await core.services.fileProcessing.commitPendingFileEvents(), 'Initial local flush failed');
             const path=${JSON.stringify(filePath)};
             const expectedContent=${JSON.stringify(fileContent)};
@@ -371,26 +371,26 @@ async function main(): Promise<void> {
             }
         `);
 
-        console.log(
-            JSON.stringify(
-                {
-                    ok: true,
-                    bundleHash,
-                    trigger: "registered-request-run-fix-incomplete-event",
-                    naturalRestart: false,
-                    observations,
-                },
-                null,
-                2
-            )
-        );
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          bundleHash,
+          trigger: "registered-request-run-fix-incomplete-event",
+          naturalRestart: false,
+          observations,
+        },
+        null,
+        2,
+      ),
+    );
+  } finally {
+    try {
+      await session?.app.stop();
     } finally {
-        try {
-            await session?.app.stop();
-        } finally {
-            await vault.dispose();
-        }
+      await vault.dispose();
     }
+  }
 }
 
 await main();

@@ -1,12 +1,8 @@
 import { describe, expect, it, vi } from "bun:test";
 import { POSTPONED, ConflictResolveModal, createConflictResolveDialogueFactory } from "./ConflictResolveModal.ts";
 import { App, Menu as ObsidianMenu, Platform as ObsidianPlatform } from "@/deps.ts";
-import {
-  CANCELLED,
-  LEAVE_TO_SUBSEQUENT,
-  type diff_result,
-  type FilePathWithPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { CANCELLED, LEAVE_TO_SUBSEQUENT } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { diff_result, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { EVENT_CONFLICT_CANCELLED, EVENT_PLUGIN_UNLOADED, eventHub } from "@/common/events.ts";
 
 type MockMenuItem = {
@@ -202,7 +198,7 @@ const conflict: diff_result = {
 };
 
 function ordinaryRevision(generation: number, prefix: string, fill = "0"): string {
-  return generation + "-" + prefix.padEnd(32, fill);
+  return `${generation}-${prefix.padEnd(32, fill)}`;
 }
 
 function filenameConflict(
@@ -426,9 +422,9 @@ describe("ConflictResolveModal result lifecycle", () => {
 
     modal.onOpen();
 
-    expect(ui.createdButtons).toContain("Use Rev " + leftRev);
-    expect(ui.createdButtons).toContain("Use Rev " + rightRev);
-    ui.buttonClicks.get("Use Rev " + rightRev)!();
+    expect(ui.createdButtons).toContain(`Use Rev ${leftRev}`);
+    expect(ui.createdButtons).toContain(`Use Rev ${rightRev}`);
+    ui.buttonClicks.get(`Use Rev ${rightRev}`)!();
     await expect(modal.waitForResult()).resolves.toBe(leftRev);
   });
 
@@ -468,22 +464,19 @@ describe("ConflictResolveModal result lifecycle", () => {
     const menuIndex = mockMenus.length;
 
     modal.onOpen();
-    expect(ui.createdButtons).toContain("Use Rev " + leftRev);
-    expect(ui.createdButtons).toContain("Use Rev " + rightRev);
+    expect(ui.createdButtons).toContain(`Use Rev ${leftRev}`);
+    expect(ui.createdButtons).toContain(`Use Rev ${rightRev}`);
     ui.buttonClicks.get("Concat both as…")!();
     const menu = mockMenus[menuIndex]!;
 
-    expect(menu.items.map((item) => item.title)).toEqual([
-      "Rev " + leftRev + " Name.md",
-      "Rev " + rightRev + " name.md",
-    ]);
+    expect(menu.items.map((item) => item.title)).toEqual([`Rev ${leftRev} Name.md`, `Rev ${rightRev} name.md`]);
     expect(menu.items.map((item) => item.parts)).toEqual([
       [
-        { className: "conflict-filename-menu-revision", textContent: "Rev " + leftRev },
+        { className: "conflict-filename-menu-revision", textContent: `Rev ${leftRev}` },
         { className: "conflict-filename-menu-basename", textContent: "Name.md" },
       ],
       [
-        { className: "conflict-filename-menu-revision", textContent: "Rev " + rightRev },
+        { className: "conflict-filename-menu-revision", textContent: `Rev ${rightRev}` },
         { className: "conflict-filename-menu-basename", textContent: "name.md" },
       ],
     ]);

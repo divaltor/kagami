@@ -1,12 +1,10 @@
-import { type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
   EVENT_REQUEST_RELOAD_SETTING_TAB,
   EVENT_SETTING_SAVED,
 } from "@vrtmrz/livesync-commonlib/compat/events/coreEvents";
-import {
-  SettingService,
-  type SettingServiceDependencies,
-} from "@vrtmrz/livesync-commonlib/compat/services/base/SettingService";
+import { SettingService } from "@vrtmrz/livesync-commonlib/compat/services/base/SettingService";
+import type { SettingServiceDependencies } from "@vrtmrz/livesync-commonlib/compat/services/base/SettingService";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
 import { EVENT_SYNC_GUARD_PREFERENCES_CHANGED } from "@/common/events.ts";
 
@@ -76,7 +74,7 @@ export class ObsidianSettingService<T extends ObsidianServiceContext> extends Se
       this.context.events.emitEvent(EVENT_SETTING_SAVED, settings);
       return Promise.resolve(true);
     });
-    this.onSettingLoaded.addHandler((settings) => {
+    this.onSettingLoaded.addHandler((_settings) => {
       this.context.events.emitEvent(EVENT_REQUEST_RELOAD_SETTING_TAB);
       return Promise.resolve(true);
     });

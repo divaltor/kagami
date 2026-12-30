@@ -1,26 +1,24 @@
-export { OnDialogSettingsDefault } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
-export type { OnDialogSettings } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
-
 import {
-    AllSettingDefault as CommonlibAllSettingDefault,
-    SettingInformation as CommonlibSettingInformation,
-    getConfig as getCommonlibConfig,
-    getConfName as getCommonlibConfName,
-    type AllSettings as CommonlibAllSettings,
-    type AllSettingItemKey as CommonlibAllSettingItemKey,
-    type AllStringItemKey as CommonlibAllStringItemKey,
-    type AllNumericItemKey as CommonlibAllNumericItemKey,
-    type AllBooleanItemKey as CommonlibAllBooleanItemKey,
+  AllSettingDefault as CommonlibAllSettingDefault,
+  SettingInformation as CommonlibSettingInformation,
+  getConfig as getCommonlibConfig,
+  getConfName as getCommonlibConfName,
+} from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
+import type {
+  AllSettings as CommonlibAllSettings,
+  AllSettingItemKey as CommonlibAllSettingItemKey,
+  AllStringItemKey as CommonlibAllStringItemKey,
+  AllNumericItemKey as CommonlibAllNumericItemKey,
+  AllBooleanItemKey as CommonlibAllBooleanItemKey,
 } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
 import type { ConfigurationItem } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { AllMessageKeys, LiveSyncMessageTranslator } from "@/common/translation";
 import { translateLiveSyncMessage } from "@/common/translation";
-import {
-    DEFAULT_SYNC_GUARD_SETTINGS,
-    isSyncGuardSettingKey,
-    type SyncGuardSettingKey,
-    type SyncGuardSettings,
-} from "@/modules/services/ObsidianSettingService";
+import { DEFAULT_SYNC_GUARD_SETTINGS, isSyncGuardSettingKey } from "@/modules/services/ObsidianSettingService";
+import type { SyncGuardSettingKey, SyncGuardSettings } from "@/modules/services/ObsidianSettingService";
+
+export { OnDialogSettingsDefault } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
+export type { OnDialogSettings } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
 
 export type AllSettings = Omit<CommonlibAllSettings, SyncGuardSettingKey> & SyncGuardSettings;
 export type AllStringItemKey = CommonlibAllStringItemKey;
@@ -30,20 +28,20 @@ export type AllSettingItemKey = Exclude<CommonlibAllSettingItemKey, SyncGuardSet
 export type ValueOf<T extends AllSettingItemKey> = AllSettings[T];
 
 const syncGuardSettingInformation: Record<SyncGuardSettingKey, ConfigurationItem> = {
-    syncGuardEnabled: {
-        name: "Enable SyncGuard",
-        desc: "Enable device-local SyncGuard protection during synchronisation.",
-    },
-    syncGuardMinimumFiles: {
-        name: "SyncGuard minimum files",
-        desc: "Minimum number of Vault files required for SyncGuard protection to apply.",
-    },
+  syncGuardEnabled: {
+    name: "Enable SyncGuard",
+    desc: "Enable device-local SyncGuard protection during synchronisation.",
+  },
+  syncGuardMinimumFiles: {
+    name: "SyncGuard minimum files",
+    desc: "Minimum number of Vault files required for SyncGuard protection to apply.",
+  },
 };
 
 export const AllSettingDefault = { ...CommonlibAllSettingDefault, ...DEFAULT_SYNC_GUARD_SETTINGS };
 export const SettingInformation: Partial<Record<AllSettingItemKey, ConfigurationItem>> = {
-    ...CommonlibSettingInformation,
-    ...syncGuardSettingInformation,
+  ...CommonlibSettingInformation,
+  ...syncGuardSettingInformation,
 };
 
 // Commonlib defaults `translate` to its English-only translator, so every caller which omits
@@ -53,18 +51,18 @@ export const SettingInformation: Partial<Record<AllSettingItemKey, Configuration
 
 /** `getConfig` with the LiveSync catalogue applied by default. */
 export function getConfig(key: AllSettingItemKey, translate: LiveSyncMessageTranslator = translateLiveSyncMessage) {
-    if (isSyncGuardSettingKey(key)) {
-        const info = syncGuardSettingInformation[key];
-        return {
-            name: translate(info.name as AllMessageKeys),
-            desc: info.desc ? translate(info.desc as AllMessageKeys) : undefined,
-        };
-    }
-    return getCommonlibConfig(key, translate);
+  if (isSyncGuardSettingKey(key)) {
+    const info = syncGuardSettingInformation[key];
+    return {
+      name: translate(info.name as AllMessageKeys),
+      desc: info.desc ? translate(info.desc as AllMessageKeys) : undefined,
+    };
+  }
+  return getCommonlibConfig(key, translate);
 }
 
 /** `getConfName` with the LiveSync catalogue applied by default. See `getConfig`. */
 export function getConfName(key: AllSettingItemKey, translate: LiveSyncMessageTranslator = translateLiveSyncMessage) {
-    if (isSyncGuardSettingKey(key)) return translate(syncGuardSettingInformation[key].name as AllMessageKeys);
-    return getCommonlibConfName(key, translate);
+  if (isSyncGuardSettingKey(key)) return translate(syncGuardSettingInformation[key].name as AllMessageKeys);
+  return getCommonlibConfName(key, translate);
 }

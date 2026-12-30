@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { requireObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {
-    createE2eCouchDbPluginData,
-    createE2eObsidianDeviceLocalState,
-    waitForLiveSyncCoreReady,
+  createE2eCouchDbPluginData,
+  createE2eObsidianDeviceLocalState,
+  waitForLiveSyncCoreReady,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -15,64 +15,64 @@ import { createTemporaryVault } from "../runner/vault.ts";
 process.env.E2E_OBSIDIAN_CLI_TIMEOUT_MS ??= "60000";
 
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cliBinary = requireObsidianCli();
-    const vault = await createTemporaryVault("obsidian-optional-save-");
-    let session: ObsidianLiveSyncSession | undefined;
-    const observations: unknown[] = [];
-    const bundleHash = createHash("sha256")
-        .update(new Uint8Array(await readFile("main.js")))
-        .digest("hex");
-    const settings = createE2eCouchDbPluginData(
-        // These scenarios use only the local database; every replication trigger is disabled.
-        { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName: "optional-save-local" },
-        {
-            syncInternalFiles: true,
-            usePluginSync: true,
-            usePluginSyncV2: true,
-            deviceAndVaultName: "optional-save-device",
-            watchInternalFileChanges: true,
-            syncInternalFilesTargetPatterns: "^\\.obsidian(?:$|/(?:optional-save|snippets)(?:/|$))",
-            syncInternalFilesIgnorePatterns: "",
-            autoSweepPlugins: false,
-            autoSweepPluginsPeriodic: false,
-            syncInternalFilesInterval: 0,
-            liveSync: false,
-            periodicReplication: false,
-            syncOnStart: false,
-            syncOnSave: false,
-            syncOnFileOpen: false,
-            syncOnEditorSave: false,
-            syncAfterMerge: false,
-            showVerboseLog: true,
-        }
-    );
+  const binary = requireObsidianBinary();
+  const cliBinary = requireObsidianCli();
+  const vault = await createTemporaryVault("obsidian-optional-save-");
+  let session: ObsidianLiveSyncSession | undefined;
+  const observations: unknown[] = [];
+  const bundleHash = createHash("sha256")
+    .update(new Uint8Array(await readFile("main.js")))
+    .digest("hex");
+  const settings = createE2eCouchDbPluginData(
+    // These scenarios use only the local database; every replication trigger is disabled.
+    { uri: "http://127.0.0.1:1", username: "unused", password: "unused", dbName: "optional-save-local" },
+    {
+      syncInternalFiles: true,
+      usePluginSync: true,
+      usePluginSyncV2: true,
+      deviceAndVaultName: "optional-save-device",
+      watchInternalFileChanges: true,
+      syncInternalFilesTargetPatterns: "^\\.obsidian(?:$|/(?:optional-save|snippets)(?:/|$))",
+      syncInternalFilesIgnorePatterns: "",
+      autoSweepPlugins: false,
+      autoSweepPluginsPeriodic: false,
+      syncInternalFilesInterval: 0,
+      liveSync: false,
+      periodicReplication: false,
+      syncOnStart: false,
+      syncOnSave: false,
+      syncOnFileOpen: false,
+      syncOnEditorSave: false,
+      syncAfterMerge: false,
+      showVerboseLog: true,
+    },
+  );
 
-    async function start(restart = false): Promise<void> {
-        session = await startObsidianLiveSyncSession({
-            binary,
-            cliBinary: cliBinary,
-            vault,
-            pluginStartup: restart ? "natural" : undefined,
-            pluginData: restart ? undefined : settings,
-            localStorageEntries: restart ? undefined : createE2eObsidianDeviceLocalState(vault.name),
-            lifecycle: {
-                beforeLaunch: async () => {
-                    const registryPath = join(vault.userDataPath, "obsidian.json");
-                    const registry = JSON.parse(await readFile(registryPath, "utf8"));
-                    registry.updateDisabled = true;
-                    await writeFile(registryPath, JSON.stringify(registry));
-                },
-            },
-        });
-        await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-    }
+  async function start(restart = false): Promise<void> {
+    session = await startObsidianLiveSyncSession({
+      binary,
+      cliBinary: cliBinary,
+      vault,
+      pluginStartup: restart ? "natural" : undefined,
+      pluginData: restart ? undefined : settings,
+      localStorageEntries: restart ? undefined : createE2eObsidianDeviceLocalState(vault.name),
+      lifecycle: {
+        beforeLaunch: async () => {
+          const registryPath = join(vault.userDataPath, "obsidian.json");
+          const registry = JSON.parse(await readFile(registryPath, "utf8"));
+          registry.updateDisabled = true;
+          await writeFile(registryPath, JSON.stringify(registry));
+        },
+      },
+    });
+    await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+  }
 
-    async function evaluate<T>(body: string): Promise<T> {
-        if (!session) throw new Error("The Obsidian session is not running");
-        return await evalObsidianJson<T>(
-            cliBinary,
-            `(async()=>{
+  async function evaluate<T>(body: string): Promise<T> {
+    if (!session) throw new Error("The Obsidian session is not running");
+    return await evalObsidianJson<T>(
+      cliBinary,
+      `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const manager=core.serviceModules.storageAccess.vaultManager;
             const config=core.getAddOn('ConfigSync');
@@ -97,13 +97,13 @@ async function main(): Promise<void> {
             };
             ${body}
         })()`,
-            session.cliEnv
-        );
-    }
+      session.cliEnv,
+    );
+  }
 
-    try {
-        await start();
-        await evaluate(`
+  try {
+    await start();
+    await evaluate(`
             require(core.services.fileProcessing.processOptionalFileEventWithResult?.hasHandlers,
                 'Typed optional providers were not registered');
             core.services.setting.setDeviceAndVaultName('optional-save-device');
@@ -114,9 +114,9 @@ async function main(): Promise<void> {
             return JSON.stringify({ready:true});
         `);
 
-        for (const mode of ["hidden", "config-v1", "config-v2"]) {
-            observations.push(
-                await evaluate(`
+    for (const mode of ["hidden", "config-v1", "config-v2"]) {
+      observations.push(
+        await evaluate(`
                 const mode=${JSON.stringify(mode)};
                 core.settings.usePluginSyncV2=mode!=='config-v1';
                 await core.services.setting.saveSettingData();
@@ -169,19 +169,19 @@ async function main(): Promise<void> {
                 require((await core.localDatabase.getDBEntryMeta(databasePath,undefined,true))._rev===deleted._rev,
                     'Repeated deletion added a revision: '+mode);
                 return JSON.stringify({mode,saveWaited:true,unchangedPreservedRevision:true,laterEditSaved:true,deletionReplayed:true});
-            `)
-            );
-        }
+            `),
+      );
+    }
 
-        const replay = [
-            { path: ".obsidian/optional-save/replay.json", content: "hidden save retained across restart" },
-            {
-                path: ".obsidian/snippets/optional-save-replay.css",
-                content: "customisation save retained across restart",
-            },
-        ];
-        observations.push(
-            await evaluate(`
+    const replay = [
+      { path: ".obsidian/optional-save/replay.json", content: "hidden save retained across restart" },
+      {
+        path: ".obsidian/snippets/optional-save-replay.css",
+        content: "customisation save retained across restart",
+      },
+    ];
+    observations.push(
+      await evaluate(`
             const fixtures=${JSON.stringify(replay)};
             core.settings.usePluginSyncV2=true;
             await core.services.setting.saveSettingData();
@@ -204,13 +204,13 @@ async function main(): Promise<void> {
                 core.localDatabase.putDBEntry=original;
             }
             return JSON.stringify({failedSavesRetained:failed});
-        `)
-        );
-        await session!.app.stop();
-        session = undefined;
-        await start(true);
-        observations.push(
-            await evaluate(`
+        `),
+    );
+    await session!.app.stop();
+    session = undefined;
+    await start(true);
+    observations.push(
+      await evaluate(`
             const fixtures=${JSON.stringify(replay)};
             for(const {path,content} of fixtures) {
                 const databasePath=path.endsWith('.json')?'i:'+path:config.filenameWithUnifiedKey(path);
@@ -218,13 +218,13 @@ async function main(): Promise<void> {
                 require(!(await pending(path)),'Recovered save is still pending: '+path);
             }
             return JSON.stringify({replayedBeforeReadiness:fixtures.length,ready:core.services.appLifecycle.isReady()});
-        `)
-        );
-        console.log(JSON.stringify({ ok: true, bundleHash, observations }, null, 2));
-    } finally {
-        await session?.app.stop();
-        await vault.dispose();
-    }
+        `),
+    );
+    console.log(JSON.stringify({ ok: true, bundleHash, observations }, null, 2));
+  } finally {
+    await session?.app.stop();
+    await vault.dispose();
+  }
 }
 
 await main();

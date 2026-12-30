@@ -1,14 +1,13 @@
 import { escapeStringToHTML } from "octagonal-wheels/string";
-import { E2EEAlgorithmNames, MILESTONE_DOCID, NODEINFO_DOCID, type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import {
-    pickCouchDBSyncSettings,
-    pickEncryptionSettings,
-} from "@vrtmrz/livesync-commonlib/compat/common/utils";
-import { getConfig, type AllSettingItemKey } from "./settingConstants";
+import { E2EEAlgorithmNames, MILESTONE_DOCID, NODEINFO_DOCID } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { pickCouchDBSyncSettings, pickEncryptionSettings } from "@vrtmrz/livesync-commonlib/compat/common/utils";
+import { getConfig } from "./settingConstants";
+import type { AllSettingItemKey } from "./settingConstants";
 import { LOG_LEVEL_NOTICE, Logger } from "octagonal-wheels/common/logger";
 import { isNotFoundError } from "@vrtmrz/livesync-commonlib/compat/common/utils.doc";
 import type PouchDB from "pouchdb-core";
-import type {} from "pouchdb-replication";
+
 import { $msg as translateMessage } from "@/common/translation";
 /**
  * Generates a summary of CouchDB configuration settings
@@ -17,8 +16,8 @@ import { $msg as translateMessage } from "@/common/translation";
  * @returns Summary object
  */
 export function getCouchDBConfigSummary(setting: ObsidianLiveSyncSettings, showAdvanced = false) {
-    const settingTable: Partial<ObsidianLiveSyncSettings> = pickCouchDBSyncSettings(setting);
-    return getSummaryFromPartialSettings(settingTable, showAdvanced || setting.useJWT);
+  const settingTable: Partial<ObsidianLiveSyncSettings> = pickCouchDBSyncSettings(setting);
+  return getSummaryFromPartialSettings(settingTable, showAdvanced || setting.useJWT);
 }
 
 /**
@@ -28,14 +27,14 @@ export function getCouchDBConfigSummary(setting: ObsidianLiveSyncSettings, showA
  * @returns Summary object
  */
 export function getE2EEConfigSummary(setting: ObsidianLiveSyncSettings, showAdvanced = false) {
-    const settingTable: Partial<ObsidianLiveSyncSettings> = pickEncryptionSettings(setting);
-    const summary = getSummaryFromPartialSettings(settingTable, showAdvanced);
-    if (setting.encrypt === true && setting.acceptUnencryptedContent === true) {
-        summary[translateMessage("Accept unencrypted content")] = translateMessage(
-            "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted."
-        );
-    }
-    return summary;
+  const settingTable: Partial<ObsidianLiveSyncSettings> = pickEncryptionSettings(setting);
+  const summary = getSummaryFromPartialSettings(settingTable, showAdvanced);
+  if (setting.encrypt === true && setting.acceptUnencryptedContent === true) {
+    summary[translateMessage("Accept unencrypted content")] = translateMessage(
+      "Enabled. Third-party tools can add content without the E2EE passphrase. Anyone with database write access can inject plaintext; content sent by this plug-in remains encrypted.",
+    );
+  }
+  return summary;
 }
 
 /**
@@ -45,20 +44,20 @@ export function getE2EEConfigSummary(setting: ObsidianLiveSyncSettings, showAdva
  * @returns Summary object
  */
 export function getSummaryFromPartialSettings(setting: Partial<ObsidianLiveSyncSettings>, showAdvanced = false) {
-    const outputSummary: Record<string, string> = {};
-    for (const key of Object.keys(setting) as (keyof ObsidianLiveSyncSettings)[]) {
-        if (key === "idDerivationKey" || key === "encryptedIdDerivationKey") continue;
-        const config = getConfig(key as AllSettingItemKey);
-        if (!config) continue;
-        if (config.isAdvanced && !showAdvanced) continue;
-        const value =
-            key != "E2EEAlgorithm"
-                ? `${setting[key] as string}`
-                : E2EEAlgorithmNames[`${setting[key]}` as keyof typeof E2EEAlgorithmNames];
-        const displayValue = config.isHidden ? "•".repeat(value.length) : escapeStringToHTML(value);
-        outputSummary[config.name] = displayValue;
-    }
-    return outputSummary;
+  const outputSummary: Record<string, string> = {};
+  for (const key of Object.keys(setting) as (keyof ObsidianLiveSyncSettings)[]) {
+    if (key === "idDerivationKey" || key === "encryptedIdDerivationKey") continue;
+    const config = getConfig(key as AllSettingItemKey);
+    if (!config) continue;
+    if (config.isAdvanced && !showAdvanced) continue;
+    const value =
+      key !== "E2EEAlgorithm"
+        ? `${setting[key] as string}`
+        : E2EEAlgorithmNames[`${setting[key]}` as keyof typeof E2EEAlgorithmNames];
+    const displayValue = config.isHidden ? "•".repeat(value.length) : escapeStringToHTML(value);
+    outputSummary[config.name] = displayValue;
+  }
+  return outputSummary;
 }
 
 // Migration or de-migration helper functions
@@ -71,16 +70,16 @@ export function getSummaryFromPartialSettings(setting: Partial<ObsidianLiveSyncS
  * @returns
  */
 export async function copyMigrationDocs(docName: string, dbFrom: PouchDB.Database, dbTo: PouchDB.Database) {
-    try {
-        const doc = await dbFrom.get(docName);
-        delete (doc as { _rev?: string })._rev;
-        await dbTo.put(doc);
-    } catch (e) {
-        if (isNotFoundError(e)) {
-            return;
-        }
-        throw e;
+  try {
+    const doc = await dbFrom.get(docName);
+    delete (doc as { _rev?: string })._rev;
+    await dbTo.put(doc);
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      return;
     }
+    throw error;
+  }
 }
 
 type PouchDBOpenFunction = () => Promise<PouchDB.Database> | PouchDB.Database;
@@ -93,39 +92,35 @@ type PouchDBOpenFunction = () => Promise<PouchDB.Database> | PouchDB.Database;
  * @returns True if migration succeeded
  */
 export async function migrateDatabases(operationName: string, from: PouchDB.Database, openTo: PouchDBOpenFunction) {
-    const dbTo = await openTo();
-    await dbTo.info(); // ensure created
-    Logger(`Opening destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
-    // destroy existing data
-    await dbTo.destroy();
-    Logger(`Destroyed existing destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
+  const dbTo = await openTo();
+  await dbTo.info(); // ensure created
+  Logger(`Opening destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
+  // destroy existing data
+  await dbTo.destroy();
+  Logger(`Destroyed existing destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
 
-    const dbTo2 = await openTo();
-    await dbTo2.info(); // ensure created
-    Logger(`Re-created destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
+  const dbTo2 = await openTo();
+  await dbTo2.info(); // ensure created
+  Logger(`Re-created destination database for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
 
-    const info = await from.info();
-    const totalDocs = info.doc_count || 0;
-    const result = await from.replicate
-        .to(dbTo2, {
-            //@ts-ignore Missing in typedefs
-            style: "all_docs",
-        })
-        .on("change", (info) => {
-            Logger(
-                `Replicating... Docs replicated: ${info.docs_written} / ${totalDocs}`,
-                LOG_LEVEL_NOTICE,
-                "migration"
-            );
-        });
-    if (result.ok) {
-        Logger(`Replication completed for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
-    } else {
-        throw new Error(`Replication failed for migration: ${operationName}.`);
-    }
-    await copyMigrationDocs(MILESTONE_DOCID, from, dbTo2);
-    await copyMigrationDocs(NODEINFO_DOCID, from, dbTo2);
-    Logger(`Copied migration documents for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
-    await dbTo2.close();
-    return true;
+  const info = await from.info();
+  const totalDocs = info.doc_count || 0;
+  const result = await from.replicate
+    .to(dbTo2, {
+      //@ts-expect-error Missing in typedefs
+      style: "all_docs",
+    })
+    .on("change", (info) => {
+      Logger(`Replicating... Docs replicated: ${info.docs_written} / ${totalDocs}`, LOG_LEVEL_NOTICE, "migration");
+    });
+  if (result.ok) {
+    Logger(`Replication completed for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
+  } else {
+    throw new Error(`Replication failed for migration: ${operationName}.`);
+  }
+  await copyMigrationDocs(MILESTONE_DOCID, from, dbTo2);
+  await copyMigrationDocs(NODEINFO_DOCID, from, dbTo2);
+  Logger(`Copied migration documents for migration: ${operationName}.`, LOG_LEVEL_NOTICE, "migration");
+  await dbTo2.close();
+  return true;
 }

@@ -1,10 +1,7 @@
 import { describe, expect, it, vi } from "bun:test";
 import { parse, stringify } from "yaml";
-import {
-  DEFAULT_SETTINGS,
-  REMOTE_COUCHDB,
-  type ObsidianLiveSyncSettings,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { DEFAULT_SETTINGS, REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { ConnectionStringParser } from "@vrtmrz/livesync-commonlib/compat/common/ConnectionString";
 import { ModuleObsidianSettingsAsMarkdown } from "./ModuleObsidianSettingAsMarkdown";
 
@@ -28,7 +25,7 @@ function createHarness(includeCredentials = false, existingFile = false) {
   if (existingFile) {
     files.set(
       settings.settingSyncFile,
-      "Synthetic note\n````yaml:livesync-setting\n" + stringify(settings) + "\n````\n",
+      `Synthetic note\n\`\`\`\`yaml:livesync-setting\n${stringify(settings)}\n\`\`\`\`\n`,
     );
   }
   const storageAccess = {
@@ -206,7 +203,7 @@ describe("ModuleObsidianSettingsAsMarkdown", () => {
       writeCredentialsForSettingSync: false,
       syncOnSave: true,
     };
-    const document = "Synthetic note\n````yaml:livesync-setting\n" + stringify(markdownSettings) + "\n````\n";
+    const document = `Synthetic note\n\`\`\`\`yaml:livesync-setting\n${stringify(markdownSettings)}\n\`\`\`\`\n`;
     const files = new Map([[filename, document]]);
     const storageAccess = {
       isExists: vi.fn(async (path: string) => files.has(path)),
@@ -276,7 +273,7 @@ describe("ModuleObsidianSettingsAsMarkdown", () => {
       acceptUnencryptedContent: false,
     });
     const markdownSettings = { encrypt: true, acceptUnencryptedContent: true };
-    const document = "Synthetic note\n````yaml:livesync-setting\n" + stringify(markdownSettings) + "\n````\n";
+    const document = `Synthetic note\n\`\`\`\`yaml:livesync-setting\n${stringify(markdownSettings)}\n\`\`\`\`\n`;
     const files = new Map([[filename, document]]);
     const storageAccess = {
       isExists: vi.fn(async (path: string) => files.has(path)),

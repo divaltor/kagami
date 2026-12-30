@@ -1,7 +1,7 @@
 import type {
-    CouchDBConnection,
-    EncryptionSettings,
-    ObsidianLiveSyncSettings,
+  CouchDBConnection,
+  EncryptionSettings,
+  ObsidianLiveSyncSettings,
 } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.type";
 
 export const TYPE_IDENTICAL = "identical";
@@ -42,45 +42,45 @@ export const TYPE_CLOSE = "close";
 export const TYPE_COUCHDB = "couchdb";
 
 export type ResultTypeVault =
-    | typeof TYPE_IDENTICAL
-    | typeof TYPE_INDEPENDENT
-    | typeof TYPE_UNBALANCED
-    | typeof TYPE_CANCEL;
+  | typeof TYPE_IDENTICAL
+  | typeof TYPE_INDEPENDENT
+  | typeof TYPE_UNBALANCED
+  | typeof TYPE_CANCEL;
 export type ResultTypeBackup =
-    | typeof TYPE_BACKUP_DONE
-    | typeof TYPE_BACKUP_SKIPPED
-    | typeof TYPE_UNABLE_TO_BACKUP
-    | typeof TYPE_CANCEL;
+  | typeof TYPE_BACKUP_DONE
+  | typeof TYPE_BACKUP_SKIPPED
+  | typeof TYPE_UNABLE_TO_BACKUP
+  | typeof TYPE_CANCEL;
 
 export type ResultTypeExtra = {
-    preventFetchingConfig: boolean;
+  preventFetchingConfig: boolean;
 };
 export type FetchEverythingResult =
-    | {
-          vault: ResultTypeVault;
-          backup: ResultTypeBackup;
-          extra: ResultTypeExtra;
-      }
-    | typeof TYPE_CANCEL;
+  | {
+      vault: ResultTypeVault;
+      backup: ResultTypeBackup;
+      extra: ResultTypeExtra;
+    }
+  | typeof TYPE_CANCEL;
 
 export type RebuildEverythingResult =
-    | {
-          backup: ResultTypeBackup;
-          extra: ResultTypeExtra;
-      }
-    | typeof TYPE_CANCEL;
+  | {
+      backup: ResultTypeBackup;
+      extra: ResultTypeExtra;
+    }
+  | typeof TYPE_CANCEL;
 
 export type IntroResultType = typeof TYPE_NEW_USER | typeof TYPE_EXISTING_USER | typeof TYPE_CANCELLED;
 
 export type OutroAskUserModeResultType =
-    | typeof TYPE_EXISTING
-    | typeof TYPE_NEW
-    | typeof TYPE_COMPATIBLE_EXISTING
-    | typeof TYPE_CANCELLED;
+  | typeof TYPE_EXISTING
+  | typeof TYPE_NEW
+  | typeof TYPE_COMPATIBLE_EXISTING
+  | typeof TYPE_CANCELLED;
 
 export type OutroExistingUserResultType = typeof TYPE_APPLY | typeof TYPE_CANCELLED;
 export type OutroApplyInitialData = {
-    enableUnencryptedContent: boolean;
+  enableUnencryptedContent: boolean;
 };
 
 export type OutroNewUserResultType = typeof TYPE_APPLY | typeof TYPE_CANCELLED;
@@ -88,15 +88,15 @@ export type OutroNewUserResultType = typeof TYPE_APPLY | typeof TYPE_CANCELLED;
 export type ApplySettingsInitialisationResultType = typeof TYPE_FETCH | typeof TYPE_REBUILD | typeof TYPE_CANCELLED;
 
 export type SelectMethodNewUserResultType =
-    | typeof TYPE_USE_SETUP_URI
-    | typeof TYPE_CONFIGURE_MANUALLY
-    | typeof TYPE_CANCELLED;
+  | typeof TYPE_USE_SETUP_URI
+  | typeof TYPE_CONFIGURE_MANUALLY
+  | typeof TYPE_CANCELLED;
 
 export type SelectMethodExistingResultType =
-    | typeof TYPE_USE_SETUP_URI
-    | typeof TYPE_SCAN_QR_CODE
-    | typeof TYPE_CONFIGURE_MANUALLY
-    | typeof TYPE_CANCELLED;
+  | typeof TYPE_USE_SETUP_URI
+  | typeof TYPE_SCAN_QR_CODE
+  | typeof TYPE_CONFIGURE_MANUALLY
+  | typeof TYPE_CANCELLED;
 
 export type SetupRemoteResultType = typeof TYPE_COUCHDB | typeof TYPE_CANCELLED;
 
@@ -104,15 +104,15 @@ export type UseSetupURIResultType = typeof TYPE_CANCELLED | Partial<ObsidianLive
 
 export type SetupRemoteE2EEResultType = typeof TYPE_CANCELLED | EncryptionSettings;
 export type SetupRemoteE2EEInitialData = {
-    settings: EncryptionSettings;
-    newVault: boolean;
+  settings: EncryptionSettings;
+  newVault: boolean;
 };
 
 export type SetupRemoteCouchDBResultType = typeof TYPE_CANCELLED | CouchDBConnection;
 export type CouchDBSetupMode = "create-or-connect" | "connect-existing" | "settings";
 export type SetupRemoteCouchDBInitialData = {
-    settings: CouchDBConnection;
-    mode: CouchDBSetupMode;
+  settings: CouchDBConnection;
+  mode: CouchDBSetupMode;
 };
 
 export type ScanQRCodeResultType = typeof TYPE_CLOSE;

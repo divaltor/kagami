@@ -257,7 +257,7 @@ describe("ModuleLog status displays", () => {
       );
     }
     await host.module.updateMessageArea();
-    expect(messageArea?.innerText).toBe("");
+    expect(messageArea?.textContent).toBe("");
 
     host.statusBarRenderer.render.mockClear();
     host.statusLineRenderer.render.mockClear();
@@ -277,8 +277,8 @@ describe("ModuleLog status displays", () => {
     host.services.context.events.emitEvent(host.EVENT_SETTING_SAVED, host.core.settings);
     host.module.activeFileStatus.value = excludedWithWarning;
     await host.module.updateMessageArea();
-    expect(messageArea?.innerText).toContain("Not synchronised:");
-    expect(messageArea?.innerText).toContain("Warning:");
+    expect(messageArea?.textContent).toContain("Not synchronised:");
+    expect(messageArea?.textContent).toContain("Warning:");
   });
 
   it("updates the file marker and detail area when its setting changes without changing the active file", async () => {
@@ -292,7 +292,7 @@ describe("ModuleLog status displays", () => {
     host.module.activeFileStatus.value = warning;
     await host.flushDisplay();
     await Promise.resolve();
-    expect(host.module.messageArea?.innerText).toContain("Warning:");
+    expect(host.module.messageArea?.textContent).toContain("Warning:");
     expect(host.module.statusBarLabels.value.statusBarParts.some((part) => part.key === "file-skip")).toBe(false);
 
     host.core.settings.hideFileWarningNotice = true;
@@ -303,7 +303,7 @@ describe("ModuleLog status displays", () => {
     expect(host.module.statusBarLabels.value.statusBarParts).toContainEqual(
       expect.objectContaining({ key: "file-skip", text: FILE_COMPATIBILITY_WARNING_ICON }),
     );
-    expect(host.module.messageArea?.innerText).not.toContain("Warning:");
+    expect(host.module.messageArea?.textContent).not.toContain("Warning:");
 
     host.core.settings.hideFileWarningNotice = false;
     host.services.context.events.emitEvent(host.EVENT_SETTING_SAVED, host.core.settings);
@@ -311,7 +311,7 @@ describe("ModuleLog status displays", () => {
     await Promise.resolve();
 
     expect(host.module.statusBarLabels.value.statusBarParts.some((part) => part.key === "file-skip")).toBe(false);
-    expect(host.module.messageArea?.innerText).toContain("Warning:");
+    expect(host.module.messageArea?.textContent).toContain("Warning:");
   });
 
   it("shows the distinct pending-file count instead of the queued-operation count for pending files", async () => {

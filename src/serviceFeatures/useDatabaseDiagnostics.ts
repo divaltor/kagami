@@ -1,14 +1,12 @@
 import { createCommandCheck } from "@vrtmrz/obsidian-plugin-kit/command";
-import {
-  createServiceFeature,
-  type NecessaryServices,
-} from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
+import { createServiceFeature } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
+import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
 import { EVENT_ANALYSE_DB_USAGE, EVENT_INSPECT_DB_INTEGRITY } from "@/common/events";
 import { $msg } from "@/common/translation";
 import type { App } from "@/deps";
 import { openDatabaseDiagnosticModal } from "@/modules/services/LiveSyncUI/dialogues/DatabaseDiagnosticModal";
-import { runDatabaseDiagnostic, type DatabaseDiagnosticKind } from "./databaseDiagnostics";
-import type { DatabaseDiagnosticDialogOptions } from "./databaseDiagnosticDialogTypes";
+import { runDatabaseDiagnostic } from "./databaseDiagnostics";
+import type { DatabaseDiagnosticKind } from "./databaseDiagnostics";
 
 type DatabaseDiagnosticsFeatureHost = NecessaryServices<
   "setting" | "database" | "path" | "API" | "UI" | "appLifecycle",

@@ -1,4 +1,5 @@
-import { App, Component, Modal, Notice, Platform, PluginSettingTab, setIcon } from "@/deps";
+import type { App } from "@/deps";
+import { Component, Modal, Notice, Platform, PluginSettingTab, setIcon } from "@/deps";
 import type {
   SettingDefinitionControl,
   SettingDefinitionGroup,
@@ -8,12 +9,8 @@ import type {
   SettingGroupItem,
 } from "obsidian";
 import type ObsidianLiveSyncPlugin from "@/main";
-import {
-  type CustomRegExpSource,
-  type ObsidianLiveSyncSettings,
-  REMOTE_COUCHDB,
-  FlagFilesOriginal,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { REMOTE_COUCHDB, FlagFilesOriginal } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { CustomRegExpSource, ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { constructCustomRegExpList, splitCustomRegExpList } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { formatIdRecoveryCode } from "@vrtmrz/livesync-commonlib/settings";
 import { REMOTE_RESOURCE_KINDS } from "@vrtmrz/livesync-commonlib/replication";
@@ -35,11 +32,8 @@ import {
   buildVaultPluginSyncPatch,
   formatVaultPluginSyncSummary,
 } from "@/features/VaultPluginSync/vaultPluginSync";
-import {
-  getSyncGuardSettings,
-  setSyncGuardSetting,
-  type ObsidianSettingService,
-} from "@/modules/services/ObsidianSettingService";
+import { getSyncGuardSettings, setSyncGuardSetting } from "@/modules/services/ObsidianSettingService";
+import type { ObsidianSettingService } from "@/modules/services/ObsidianSettingService";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
 import { OPEN_JOINED_DEVICES } from "@/serviceFeatures/joinedDevices/command";
 import { discardSettingsAndLocalDatabase } from "@/serviceFeatures/setupObsidian/settingsReset";

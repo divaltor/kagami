@@ -1,12 +1,14 @@
 import { LOG_LEVEL_INFO, LOG_LEVEL_NOTICE, LOG_LEVEL_VERBOSE } from "octagonal-wheels/common/logger";
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
-import { createInstanceLogFunction, type LogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/logUtils";
+import { createInstanceLogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/logUtils";
+import type { LogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/logUtils";
 import {
   FlagFilesHumanReadable,
   FlagFilesOriginal,
 } from "@vrtmrz/livesync-commonlib/compat/common/models/redflag.const";
 import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
-import { assessTweakCompatibility, type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
+import { assessTweakCompatibility } from "@vrtmrz/livesync-commonlib/settings";
+import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { RemotePreferredTweakStatuses } from "@vrtmrz/livesync-commonlib/compat/common/models/tweak.definition";
 import { askAndPerformFastSetupOnScheduledFetchAll } from "./redFlag.simpleFetch";
 import { deleteScheduledFlags, FlagCleanupError } from "./redFlag.cleanup";
@@ -52,10 +54,10 @@ async function askAndActivateRemoteDatabase(host: NecessaryServices<"UI" | "sett
     });
     const options = configurations.map(([id, config]) => {
       const parsed = ConnectionStringParser.parse(config.uri);
-      const displayURI = (config.uri.split("@").pop() || "").substring(0, 20) + "..."; // Show only the last part of URI for better readability and privacy.
+      const displayURI = `${(config.uri.split("@").pop() || "").substring(0, 20)}...`; // Show only the last part of URI for better readability and privacy.
       return {
         name: `${config.name} - ${parsed.type} (${displayURI})`,
-        id: id,
+        id,
       };
     });
     options.push({
@@ -89,14 +91,12 @@ async function askAndActivateRemoteDatabase(host: NecessaryServices<"UI" | "sett
         await host.services.setting.applyPartial(activated);
         log(`Activated remote configuration: ${selectedConfig.name}`, LOG_LEVEL_INFO);
         return true;
-      } else {
-        log(`Failed to activate remote configuration: ${selectedConfig.name}`, LOG_LEVEL_NOTICE);
-        return false;
       }
-    } else {
-      log(`No remote configuration selected.`, LOG_LEVEL_NOTICE);
+      log(`Failed to activate remote configuration: ${selectedConfig.name}`, LOG_LEVEL_NOTICE);
       return false;
     }
+    log(`No remote configuration selected.`, LOG_LEVEL_NOTICE);
+    return false;
   }
   return true; // If there is only one or no remote configuration, proceed without asking.
 }
@@ -191,12 +191,12 @@ export function createFetchAllFlagHandler(
       try {
         const res = await onScheduled();
         if (res) return await verifyAndUnlockSuspension(host, log);
-      } catch (ex) {
+      } catch (error) {
         log(
           "Could not prepare or finish the scheduled fetch. File and database reflection remain suspended.",
           LOG_LEVEL_NOTICE,
         );
-        log(ex, LOG_LEVEL_VERBOSE);
+        log(error, LOG_LEVEL_VERBOSE);
         await host.services.setting.applyPartial(
           {
             suspendFileWatching: true,
@@ -356,10 +356,10 @@ export async function cancelScheduledInitialisation(
   );
   try {
     await cleanupFlag();
-  } catch (ex) {
-    if (!(ex instanceof FlagCleanupError)) throw ex;
-    log(ex.message, LOG_LEVEL_NOTICE);
-    log(ex, LOG_LEVEL_VERBOSE);
+  } catch (error) {
+    if (!(error instanceof FlagCleanupError)) throw error;
+    log(error.message, LOG_LEVEL_NOTICE);
+    log(error, LOG_LEVEL_VERBOSE);
     return false;
   }
   host.services.appLifecycle.performRestart();
@@ -396,14 +396,17 @@ export async function processVaultInitialisation(
       const result = await proc();
       completed = result;
       return result;
-    } catch (ex) {
-      log(ex instanceof FlagCleanupError ? ex.message : "Error during vault initialisation process.", LOG_LEVEL_NOTICE);
-      log(ex, LOG_LEVEL_VERBOSE);
+    } catch (error) {
+      log(
+        error instanceof FlagCleanupError ? error.message : "Error during vault initialisation process.",
+        LOG_LEVEL_NOTICE,
+      );
+      log(error, LOG_LEVEL_VERBOSE);
       return false;
     }
-  } catch (ex) {
+  } catch (error) {
     log("Error during vault initialisation.", LOG_LEVEL_NOTICE);
-    log(ex, LOG_LEVEL_VERBOSE);
+    log(error, LOG_LEVEL_VERBOSE);
     return false;
   } finally {
     if (suspensionPolicy === "resume") {
@@ -433,7 +436,7 @@ export async function processVaultInitialisation(
 
 export async function verifyAndUnlockSuspension(
   host: NecessaryServices<"setting" | "appLifecycle" | "UI", never>,
-  log: LogFunction,
+  _log: LogFunction,
 ) {
   if (!host.services.setting.currentSettings().suspendFileWatching) {
     return true;
@@ -442,7 +445,7 @@ export async function verifyAndUnlockSuspension(
     (await host.services.UI.confirm.askYesNoDialog(
       "Do you want to resume file and database processing, and restart obsidian now?",
       { defaultOption: "Yes", timeout: 15 },
-    )) != "yes"
+    )) !== "yes"
   ) {
     // TODO: Confirm actually proceed to next process.
     return true;
@@ -526,7 +529,7 @@ export function createSuspendFlagHandler(
           LOG_LEVEL_NOTICE,
         );
         await host.services.setting.applyPartial({ writeLogToTheFile: true }, true);
-        return Promise.resolve(false);
+        return false;
       },
       "keep",
     );

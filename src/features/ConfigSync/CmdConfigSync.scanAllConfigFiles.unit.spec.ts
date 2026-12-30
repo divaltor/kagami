@@ -65,8 +65,8 @@ import {
   MODE_PAUSED,
   MODE_SELECTIVE,
   MODE_SHINY,
-  type FilePath,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import * as iterationModule from "octagonal-wheels/concurrency/scoped.iteration";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { ConfigSync } from "./CmdConfigSync";

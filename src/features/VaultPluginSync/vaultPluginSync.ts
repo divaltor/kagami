@@ -25,6 +25,7 @@ function escapeRegExp(literal: string): string {
 }
 
 function normaliseConfigDir(configDir: string): string {
+  // oxlint-disable-next-line obsidianmd/hardcoded-config-path -- Obsidian default when `Vault#configDir` is blank.
   return configDir.replace(/^\/+|\/+$/g, "") || ".obsidian";
 }
 

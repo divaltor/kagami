@@ -8,11 +8,7 @@ package-lock.json
 
 # build
 main.js
-main_org.js
-main_org_*.js
 *.js.map
-meta.json
-meta-*.json
 
 
 # obsidian
@@ -33,7 +29,6 @@ _cli-bundle/
 src/apps/webapp/playwright-report/
 src/apps/webapp/test-results/
 _testdata/**
-utils/bench/splitResults.csv
 .eslintcache
 
 # Amp orb portals

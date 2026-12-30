@@ -1,14 +1,15 @@
-import type { IConfigService } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
 import type { AppLifecycleService } from "@vrtmrz/livesync-commonlib/compat/services/base/AppLifecycleService";
 import type { ReplicatorService } from "@vrtmrz/livesync-commonlib/compat/services/base/ReplicatorService";
 import { UIService } from "@vrtmrz/livesync-commonlib/compat/services/implements/base/UIService";
-import {
-  SvelteDialogManagerBase,
-  type ComponentHasResult,
-} from "@vrtmrz/livesync-commonlib/compat/services/implements/base/SvelteDialog";
-import { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
+// Type-only: the runtime `SvelteDialog` module imports `svelte`, which this plug-in does not ship.
+import type { SvelteDialogManager } from "@vrtmrz/livesync-commonlib/compat/services/implements/base/SvelteDialog";
+import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
 import { openCopyToClipboardModal } from "@/modules/services/LiveSyncUI/dialogues/CopyToClipboardModal";
-import type { IAPIService, IControlService } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
+import type {
+  IAPIService,
+  IConfigService,
+  IControlService,
+} from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
 
 export type ObsidianUIServiceDependencies<T extends ObsidianServiceContext = ObsidianServiceContext> = {
   appLifecycle: AppLifecycleService<T>;
@@ -18,14 +19,13 @@ export type ObsidianUIServiceDependencies<T extends ObsidianServiceContext = Obs
   control: IControlService;
 };
 
-class NativeOnlyDialogManager<T extends ObsidianServiceContext> extends SvelteDialogManagerBase<T> {
-  override openSvelteDialog<TT, TU>(
-    _component: ComponentHasResult<TT, TU>,
-    _initialData?: TU,
-  ): Promise<TT | undefined> {
-    return Promise.reject(new Error("Svelte dialogues have been removed; open native Obsidian modals directly."));
-  }
-}
+const rejectSvelteDialog = (): Promise<never> =>
+  Promise.reject(new Error("Svelte dialogues have been removed; open native Obsidian modals directly."));
+
+const nativeOnlyDialogManager: SvelteDialogManager<ObsidianServiceContext> = {
+  open: rejectSvelteDialog,
+  openWithExplicitCancel: rejectSvelteDialog,
+};
 
 export class ObsidianUIService extends UIService<ObsidianServiceContext> {
   // The base class only reads this from promptCopyToClipboard, which is overridden below.
@@ -37,17 +37,9 @@ export class ObsidianUIService extends UIService<ObsidianServiceContext> {
     return openCopyToClipboardModal(this.context.app, title, value);
   }
 
-  constructor(context: ObsidianServiceContext, dependents: ObsidianUIServiceDependencies<ObsidianServiceContext>) {
-    const obsidianConfirm = dependents.APIService.confirm;
-    const dialogManager = new NativeOnlyDialogManager<ObsidianServiceContext>(context, {
-      appLifecycle: dependents.appLifecycle,
-      config: dependents.config,
-      replicator: dependents.replicator,
-      confirm: obsidianConfirm,
-      control: dependents.control,
-    });
+  constructor(context: ObsidianServiceContext, dependents: ObsidianUIServiceDependencies) {
     super(context, {
-      dialogManager,
+      dialogManager: nativeOnlyDialogManager,
       APIService: dependents.APIService,
     });
   }

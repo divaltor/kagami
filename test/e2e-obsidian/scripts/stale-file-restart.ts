@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {
-    assertEqual,
-    createE2eObsidianDeviceLocalState,
-    initialiseTemporaryDatabase,
-    waitForLiveSyncCoreReady,
-    waitForLocalDatabaseEntry,
+  assertEqual,
+  createE2eObsidianDeviceLocalState,
+  initialiseTemporaryDatabase,
+  waitForLiveSyncCoreReady,
+  waitForLocalDatabaseEntry,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -20,25 +20,25 @@ const movedTo = "external-after.md";
 const editedContent = "Edited after moving the note.\n";
 const oldContent = "# Note\nKeep\n\nTail\n\nFooter\n";
 const newContent = oldContent.replace(
-    "Footer\n",
-    Array.from({ length: 50 }, (_, index) => `Remote addition ${index}\n`).join("") + "Footer\n"
+  "Footer\n",
+  Array.from({ length: 50 }, (_, index) => `Remote addition ${index}\n`).join("") + "Footer\n",
 );
 
 type Branch = { rev: string; content: string; history: string[] };
 type FileState = {
-    path: string;
-    content: string;
-    rev: string;
-    branches: Branch[];
-    provenance: string | null;
-    contentHash: string | null;
-    contentSize: number | null;
+  path: string;
+  content: string;
+  rev: string;
+  branches: Branch[];
+  provenance: string | null;
+  contentHash: string | null;
+  contentSize: number | null;
 };
 
 async function readState(cliBinary: string, env: NodeJS.ProcessEnv): Promise<FileState[]> {
-    return await evalObsidianJson<FileState[]>(
-        cliBinary,
-        `(async()=>{
+  return await evalObsidianJson<FileState[]>(
+    cliBinary,
+    `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const store=core.services.keyValueDB.openSimpleStore('file-reflection-provenance-v1');
             const states=[];
@@ -58,15 +58,15 @@ async function readState(cliBinary: string, env: NodeJS.ProcessEnv): Promise<Fil
             }
             return JSON.stringify(states);
         })()`,
-        env
-    );
+    env,
+  );
 }
 
 /** Move through the filesystem while the original note is in the real read lock. */
 async function moveDuringRead(cli: string, env: NodeJS.ProcessEnv, root: string): Promise<void> {
-    const observed = await evalObsidianJson<string>(
-        cli,
-        `(async()=>{
+  const observed = await evalObsidianJson<string>(
+    cli,
+    `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const manager=core.serviceModules.storageAccess.vaultManager;
             const source=${JSON.stringify(movedFrom)}, target=${JSON.stringify(movedTo)};
@@ -105,16 +105,16 @@ async function moveDuringRead(cli: string, env: NodeJS.ProcessEnv, root: string)
             }
             return JSON.stringify(notification);
         })()`,
-        env
-    );
-    console.log(`Obsidian reported ${observed} during the read of the externally moved note.`);
+    env,
+  );
+  console.log(`Obsidian reported ${observed} during the read of the externally moved note.`);
 }
 
 /** Check both the visible Vault and its database before and after the same profile restarts. */
 async function verifyExternalMove(cli: string, env: NodeJS.ProcessEnv): Promise<void> {
-    const state = await evalObsidianJson<{ absent: boolean; deleted: boolean; file: string; database: string }>(
-        cli,
-        `(async()=>{
+  const state = await evalObsidianJson<{ absent: boolean; deleted: boolean; file: string; database: string }>(
+    cli,
+    `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const source=${JSON.stringify(movedFrom)}, target=${JSON.stringify(movedTo)};
             const old=await core.localDatabase.getDBEntryMeta(source,{},true);
@@ -123,72 +123,72 @@ async function verifyExternalMove(cli: string, env: NodeJS.ProcessEnv): Promise<
                 deleted:!!(old?.deleted||old?._deleted),file:await app.vault.adapter.read(target),
                 database:Array.isArray(moved.data)?moved.data.join(''):moved.data});
         })()`,
-        env
-    );
-    assertEqual(state.absent, true, "The original note reappeared in the Vault.");
-    assertEqual(state.deleted, true, "The original note has no database deletion.");
-    assertEqual(state.file, editedContent, "The moved note lost its edit.");
-    assertEqual(state.database, editedContent, "The database did not retain the moved note's edit.");
+    env,
+  );
+  assertEqual(state.absent, true, "The original note reappeared in the Vault.");
+  assertEqual(state.deleted, true, "The original note has no database deletion.");
+  assertEqual(state.file, editedContent, "The moved note lost its edit.");
+  assertEqual(state.database, editedContent, "The database did not retain the moved note's edit.");
 }
 
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cli = discoverObsidianCli();
-    if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
-    const cliBinary = cli.binary;
-    const vault = await createTemporaryVault("obsidian-livesync-stale-file-");
-    let session: ObsidianLiveSyncSession | undefined;
-    try {
-        session = await startObsidianLiveSyncSession({
-            binary,
-            cliBinary,
-            vault,
-            pluginData: {
-                doctorProcessedVersion: DoctorRegulation.version,
-                isConfigured: false,
-                liveSync: false,
-                remoteType: "",
-                couchDB_URI: "http://127.0.0.1:5984",
-                couchDB_DBNAME: "stale-file-restart",
-                notifyThresholdOfRemoteStorageSize: -1,
-                periodicReplication: false,
-                syncAfterMerge: false,
-                syncOnEditorSave: false,
-                syncOnFileOpen: false,
-                syncOnSave: false,
-                syncOnStart: false,
-                disableMarkdownAutoMerge: false,
-                resolveConflictsByNewerFile: false,
-                checkConflictOnlyOnOpen: true,
-                showMergeDialogOnlyOnActive: true,
-            },
-            localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
-        });
-        await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
-        await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-        await evalObsidianJson(
-            cliBinary,
-            `(async()=>{
+  const binary = requireObsidianBinary();
+  const cli = discoverObsidianCli();
+  if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
+  const cliBinary = cli.binary;
+  const vault = await createTemporaryVault("obsidian-livesync-stale-file-");
+  let session: ObsidianLiveSyncSession | undefined;
+  try {
+    session = await startObsidianLiveSyncSession({
+      binary,
+      cliBinary,
+      vault,
+      pluginData: {
+        doctorProcessedVersion: DoctorRegulation.version,
+        isConfigured: false,
+        liveSync: false,
+        remoteType: "",
+        couchDB_URI: "http://127.0.0.1:5984",
+        couchDB_DBNAME: "stale-file-restart",
+        notifyThresholdOfRemoteStorageSize: -1,
+        periodicReplication: false,
+        syncAfterMerge: false,
+        syncOnEditorSave: false,
+        syncOnFileOpen: false,
+        syncOnSave: false,
+        syncOnStart: false,
+        disableMarkdownAutoMerge: false,
+        resolveConflictsByNewerFile: false,
+        checkConflictOnlyOnOpen: true,
+        showMergeDialogOnlyOnActive: true,
+      },
+      localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
+    });
+    await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
+    await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+    await evalObsidianJson(
+      cliBinary,
+      `(async()=>{
             for(const path of ${JSON.stringify([...paths, recoveredPath, legacyPath, movedFrom])}) await app.vault.create(path,${JSON.stringify(oldContent)});
             return JSON.stringify(true);
         })()`,
-            session.cliEnv
-        );
-        for (const path of [...paths, recoveredPath, legacyPath, movedFrom])
-            await waitForLocalDatabaseEntry(cliBinary, session.cliEnv, path);
-        await moveDuringRead(cliBinary, session.cliEnv, vault.path);
-        await verifyExternalMove(cliBinary, session.cliEnv);
+      session.cliEnv,
+    );
+    for (const path of [...paths, recoveredPath, legacyPath, movedFrom])
+      await waitForLocalDatabaseEntry(cliBinary, session.cliEnv, path);
+    await moveDuringRead(cliBinary, session.cliEnv, vault.path);
+    await verifyExternalMove(cliBinary, session.cliEnv);
 
-        // Drain real Vault events before creating a persisted pending-event fixture.
-        // The DB advances without reflecting it in the Vault, as on an offline device.
-        const fixture = await evalObsidianJson<{
-            current: string[];
-            original: string[];
-            recovered: string;
-            legacy: string;
-        }>(
-            cliBinary,
-            `(async()=>{
+    // Drain real Vault events before creating a persisted pending-event fixture.
+    // The DB advances without reflecting it in the Vault, as on an offline device.
+    const fixture = await evalObsidianJson<{
+      current: string[];
+      original: string[];
+      recovered: string;
+      legacy: string;
+    }>(
+      cliBinary,
+      `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const store=core.services.keyValueDB.openSimpleStore('file-reflection-provenance-v1');
             await core.services.fileProcessing.commitPendingFileEvents();
@@ -227,46 +227,46 @@ async function main(): Promise<void> {
             await core.kvDB.set('storage-event-manager-snapshot',snapshot);
             return JSON.stringify({current,original,recovered:recoveredMeta._rev,legacy:legacyMeta._rev});
         })()`,
-            session.cliEnv
-        );
-        await session.app.stop();
-        session = undefined;
+      session.cliEnv,
+    );
+    await session.app.stop();
+    session = undefined;
 
-        session = await startObsidianLiveSyncSession({ binary, cliBinary, vault });
-        await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-        await verifyExternalMove(cliBinary, session.cliEnv);
-        const [known, unknown, recovered, legacy] = await readState(cliBinary, session.cliEnv);
-        assertEqual(known.rev, fixture.current[0], "An unchanged stale file created a revision during restart.");
-        assertEqual(known.branches.length, 1, "An unchanged stale file created a conflict.");
-        assertEqual(known.content, newContent, "The newer DB content was not reflected after suppressing the save.");
-        assertEqual(known.provenance, fixture.current[0], "The reflected revision was not recorded.");
-        assertEqual(unknown.branches.length, 2, "Unknown local content was not preserved as a conflict.");
-        assertEqual(unknown.content, oldContent, "Unknown local content was overwritten.");
-        const independent = unknown.branches.find((branch) => branch.content === oldContent);
-        if (!independent) throw new Error("The old local content is missing from the current branches.");
-        assertEqual(independent.history.length, 1, "Unknown content was attached to an inferred ancestor.");
-        if (independent.rev === fixture.original[1]) throw new Error("The historical root was reused.");
-        if (!unknown.branches.some((branch) => branch.content === newContent)) {
-            throw new Error("The remote additions were lost.");
-        }
-        assertEqual(recovered.rev, fixture.recovered, "Unchanged recovery added a database revision.");
-        assertEqual(recovered.branches.length, 1, "Unchanged recovery created a conflict.");
-        assertEqual(recovered.content, oldContent, "Unchanged recovery modified the Vault file.");
-        assertEqual(recovered.provenance, fixture.recovered, "Start-up did not recover missing file provenance.");
+    session = await startObsidianLiveSyncSession({ binary, cliBinary, vault });
+    await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+    await verifyExternalMove(cliBinary, session.cliEnv);
+    const [known, unknown, recovered, legacy] = await readState(cliBinary, session.cliEnv);
+    assertEqual(known.rev, fixture.current[0], "An unchanged stale file created a revision during restart.");
+    assertEqual(known.branches.length, 1, "An unchanged stale file created a conflict.");
+    assertEqual(known.content, newContent, "The newer DB content was not reflected after suppressing the save.");
+    assertEqual(known.provenance, fixture.current[0], "The reflected revision was not recorded.");
+    assertEqual(unknown.branches.length, 2, "Unknown local content was not preserved as a conflict.");
+    assertEqual(unknown.content, oldContent, "Unknown local content was overwritten.");
+    const independent = unknown.branches.find((branch) => branch.content === oldContent);
+    if (!independent) throw new Error("The old local content is missing from the current branches.");
+    assertEqual(independent.history.length, 1, "Unknown content was attached to an inferred ancestor.");
+    if (independent.rev === fixture.original[1]) throw new Error("The historical root was reused.");
+    if (!unknown.branches.some((branch) => branch.content === newContent)) {
+      throw new Error("The remote additions were lost.");
+    }
+    assertEqual(recovered.rev, fixture.recovered, "Unchanged recovery added a database revision.");
+    assertEqual(recovered.branches.length, 1, "Unchanged recovery created a conflict.");
+    assertEqual(recovered.content, oldContent, "Unchanged recovery modified the Vault file.");
+    assertEqual(recovered.provenance, fixture.recovered, "Start-up did not recover missing file provenance.");
 
-        const oldHash = `sha256:${createHash("sha256").update(oldContent).digest("hex")}`;
-        const newHash = `sha256:${createHash("sha256").update(newContent).digest("hex")}`;
-        assertEqual(known.contentHash, newHash, "Reflection did not record the incoming bytes.");
-        assertEqual(recovered.contentHash, oldHash, "Recovered provenance lacks verified content evidence.");
-        assertEqual(legacy.rev, fixture.legacy, "Legacy upgrade created a database revision.");
-        assertEqual(legacy.content, oldContent, "Legacy upgrade changed storage.");
-        assertEqual(legacy.contentHash, oldHash, "Legacy provenance was not upgraded after exact verification.");
-        assertEqual(legacy.contentSize, Buffer.byteLength(oldContent), "Legacy provenance has the wrong byte length.");
+    const oldHash = `sha256:${createHash("sha256").update(oldContent).digest("hex")}`;
+    const newHash = `sha256:${createHash("sha256").update(newContent).digest("hex")}`;
+    assertEqual(known.contentHash, newHash, "Reflection did not record the incoming bytes.");
+    assertEqual(recovered.contentHash, oldHash, "Recovered provenance lacks verified content evidence.");
+    assertEqual(legacy.rev, fixture.legacy, "Legacy upgrade created a database revision.");
+    assertEqual(legacy.content, oldContent, "Legacy upgrade changed storage.");
+    assertEqual(legacy.contentHash, oldHash, "Legacy provenance was not upgraded after exact verification.");
+    assertEqual(legacy.contentSize, Buffer.byteLength(oldContent), "Legacy provenance has the wrong byte length.");
 
-        const legacySnapshotTimeoutMs = Number(process.env.E2E_OBSIDIAN_LOCAL_DB_TIMEOUT_MS ?? 15000);
-        const legacySnapshotConsumed = await evalObsidianJson<boolean>(
-            cliBinary,
-            `(async()=>{
+    const legacySnapshotTimeoutMs = Number(process.env.E2E_OBSIDIAN_LOCAL_DB_TIMEOUT_MS ?? 15000);
+    const legacySnapshotConsumed = await evalObsidianJson<boolean>(
+      cliBinary,
+      `(async()=>{
                 const core=app.plugins.plugins['obsidian-livesync'].core;
                 const key='storage-event-manager-snapshot';
                 const deadline=Date.now()+${legacySnapshotTimeoutMs};
@@ -276,17 +276,17 @@ async function main(): Promise<void> {
                 }
                 return JSON.stringify(false);
             })()`,
-            session.cliEnv
-        );
-        assertEqual(
-            legacySnapshotConsumed,
-            true,
-            "The legacy storage-event snapshot was not consumed after restart recovery."
-        );
+      session.cliEnv,
+    );
+    assertEqual(
+      legacySnapshotConsumed,
+      true,
+      "The legacy storage-event snapshot was not consumed after restart recovery.",
+    );
 
-        const receivedRevision = await evalObsidianJson<string>(
-            cliBinary,
-            `(async()=>{
+    const receivedRevision = await evalObsidianJson<string>(
+      cliBinary,
+      `(async()=>{
                 const core=app.plugins.plugins['obsidian-livesync'].core;
                 const path=${JSON.stringify(recoveredPath)};
                 const meta=await core.localDatabase.getDBEntryMeta(path,{},true);
@@ -298,17 +298,17 @@ async function main(): Promise<void> {
                 if(!await core.fileHandler.dbToStorage(path,path,false)) throw new Error('Could not reflect '+path);
                 return JSON.stringify(result.rev);
             })()`,
-            session.cliEnv
-        );
-        const [, , received] = await readState(cliBinary, session.cliEnv);
-        assertEqual(received.rev, receivedRevision, "Incoming revision was not retained.");
-        assertEqual(received.branches.length, 1, "Incoming revision created a conflict after recovery.");
-        assertEqual(received.content, newContent, "Incoming revision was not reflected after recovery.");
-        assertEqual(received.provenance, receivedRevision, "Incoming reflection did not record its revision.");
+      session.cliEnv,
+    );
+    const [, , received] = await readState(cliBinary, session.cliEnv);
+    assertEqual(received.rev, receivedRevision, "Incoming revision was not retained.");
+    assertEqual(received.branches.length, 1, "Incoming revision created a conflict after recovery.");
+    assertEqual(received.content, newContent, "Incoming revision was not reflected after recovery.");
+    assertEqual(received.provenance, receivedRevision, "Incoming reflection did not record its revision.");
 
-        await evalObsidianJson(
-            cliBinary,
-            `(async()=>{
+    await evalObsidianJson(
+      cliBinary,
+      `(async()=>{
             const core=app.plugins.plugins['obsidian-livesync'].core;
             const path=${JSON.stringify(paths[1])};
             await core.services.keyValueDB.openSimpleStore('file-reflection-provenance-v1').delete(path);
@@ -317,43 +317,43 @@ async function main(): Promise<void> {
             await core.services.conflict.resolve(path);
             return JSON.stringify(true);
         })()`,
-            session.cliEnv
-        );
-        const [, repeated] = await readState(cliBinary, session.cliEnv);
-        assertEqual(
-            repeated.branches
-                .map((branch) => branch.rev)
-                .sort()
-                .join(","),
-            unknown.branches
-                .map((branch) => branch.rev)
-                .sort()
-                .join(","),
-            "Losing provenance and reprocessing added or auto-merged a branch."
-        );
-        await evalObsidianJson(
-            cliBinary,
-            `(async()=>{
+      session.cliEnv,
+    );
+    const [, repeated] = await readState(cliBinary, session.cliEnv);
+    assertEqual(
+      repeated.branches
+        .map((branch) => branch.rev)
+        .sort()
+        .join(","),
+      unknown.branches
+        .map((branch) => branch.rev)
+        .sort()
+        .join(","),
+      "Losing provenance and reprocessing added or auto-merged a branch.",
+    );
+    await evalObsidianJson(
+      cliBinary,
+      `(async()=>{
                 const core=app.plugins.plugins['obsidian-livesync'].core;
                 core.settings.resolveConflictsByNewerFile=true;
                 await core.services.conflict.resolve(${JSON.stringify(paths[1])});
                 return JSON.stringify(true);
             })()`,
-            session.cliEnv
-        );
-        const [, resolved] = await readState(cliBinary, session.cliEnv);
-        assertEqual(resolved.branches.length, 1, "The explicit newer-file option did not resolve the conflict.");
-        assertEqual(resolved.content, newContent, "The newer-file option did not reflect the newer DB version.");
-        console.log(
-            "Stale-file restart: pruned revision recognised from persisted content evidence; legacy provenance upgraded; missing unchanged provenance recovered; later update reflected; unknown content preserved; explicit newer-file resolution retained."
-        );
-    } finally {
-        if (session) await session.app.stop();
-        await vault.dispose();
-    }
+      session.cliEnv,
+    );
+    const [, resolved] = await readState(cliBinary, session.cliEnv);
+    assertEqual(resolved.branches.length, 1, "The explicit newer-file option did not resolve the conflict.");
+    assertEqual(resolved.content, newContent, "The newer-file option did not reflect the newer DB version.");
+    console.log(
+      "Stale-file restart: pruned revision recognised from persisted content evidence; legacy provenance upgraded; missing unchanged provenance recovered; later update reflected; unknown content preserved; explicit newer-file resolution retained.",
+    );
+  } finally {
+    if (session) await session.app.stop();
+    await vault.dispose();
+  }
 }
 
 main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.stack : error);
-    process.exitCode = 1;
+  console.error(error instanceof Error ? error.stack : error);
+  process.exitCode = 1;
 });

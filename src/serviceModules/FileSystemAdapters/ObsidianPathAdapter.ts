@@ -1,4 +1,5 @@
-import { type TAbstractFile, normalizePath } from "@/deps";
+import { normalizePath } from "@/deps";
+import type { TAbstractFile } from "@/deps";
 import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { IPathAdapter } from "@vrtmrz/livesync-commonlib/compat/serviceModules/adapters";
 
@@ -6,11 +7,11 @@ import type { IPathAdapter } from "@vrtmrz/livesync-commonlib/compat/serviceModu
  * Path adapter implementation for Obsidian
  */
 export class ObsidianPathAdapter implements IPathAdapter<TAbstractFile> {
-    getPath(file: string | TAbstractFile): FilePath {
-        return (typeof file === "string" ? file : file.path) as FilePath;
-    }
+  getPath(file: string | TAbstractFile): FilePath {
+    return (typeof file === "string" ? file : file.path) as FilePath;
+  }
 
-    normalisePath(path: string): string {
-        return normalizePath(path);
-    }
+  normalisePath(path: string): string {
+    return normalizePath(path);
+  }
 }

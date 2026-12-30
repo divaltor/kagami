@@ -109,7 +109,7 @@ describe("Obsidian plug-in unload logging", () => {
       expect(dispose).toHaveBeenCalledTimes(1);
 
       if (outcome === "fail") {
-        const message = "Failed to unload Self-hosted LiveSync: " + String(failure);
+        const message = `Failed to unload Self-hosted LiveSync: ${String(failure)}`;
         expect(sink).toHaveBeenCalledWith(message, LOG_LEVEL_URGENT, "shutdown");
         expect(events).toEqual(["during shutdown", message, "disposed"]);
       } else {

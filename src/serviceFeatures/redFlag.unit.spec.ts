@@ -27,8 +27,8 @@ import {
   TweakValuesRecommendedTemplate,
   TweakValuesShouldMatchedTemplate,
   TweakValuesTemplate,
-  type TweakValues,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { TweakValues } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
   ExtraOnLocal,
   FullScanModes,
@@ -47,6 +47,7 @@ import {
   askSimpleFetchMode,
 } from "./redFlag.simpleFetch";
 import { activateRemoteConfiguration } from "@vrtmrz/livesync-commonlib/remote-configurations";
+
 vi.mock("@/modules/features/SetupWizard/modals/RedFlagActionModals", () => ({
   FetchEverythingModal: {
     ask: (app: { openWithExplicitCancel: () => Promise<unknown> }) => app.openWithExplicitCancel(),
@@ -91,7 +92,7 @@ const createLoggerMock = (): LogFunction => {
 const availableRemoteTweaks = (values: Record<string, unknown>) => ({ status: "available", values }) as const;
 
 const createStorageAccessMock = () => {
-  const files: Set<string> = new Set();
+  const files = new Set<string>();
   const contents = new Map<string, string>();
   return {
     files,
@@ -117,7 +118,7 @@ const createStorageAccessMock = () => {
       contents.delete(path);
       return Promise.resolve();
     }),
-    getFileNames: vi.fn(() => Array.from(files)),
+    getFileNames: vi.fn(() => [...files]),
   };
 };
 
@@ -2140,7 +2141,7 @@ describe("Detailed Fetch cancellation regression", () => {
   it("preserves an existing parse suspension when Commonlib cancels restricted fetch", async () => {
     const host = createHostMock(true);
     Object.assign(host.mocks.setting.settings, {
-      maxMTimeForReflectEvents: 123456789,
+      maxMTimeForReflectEvents: 123_456_789,
       suspendParseReplicationResult: true,
     });
     host.mocks.tweakValue.fetchRemotePreferred.mockResolvedValue(availableRemoteTweaks({}));

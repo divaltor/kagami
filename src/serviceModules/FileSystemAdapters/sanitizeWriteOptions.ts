@@ -17,9 +17,9 @@ import type { UXDataWriteOptions } from "@vrtmrz/livesync-commonlib/compat/commo
  * `undefined` through unchanged.
  */
 export function toIntegerTimestamps(options?: UXDataWriteOptions): UXDataWriteOptions | undefined {
-    if (!options) return options;
-    const sanitized: UXDataWriteOptions = { ...options };
-    if (typeof sanitized.mtime === "number") sanitized.mtime = Math.floor(sanitized.mtime);
-    if (typeof sanitized.ctime === "number") sanitized.ctime = Math.floor(sanitized.ctime);
-    return sanitized;
+  if (!options) return options;
+  const sanitized: UXDataWriteOptions = { ...options };
+  if (typeof sanitized.mtime === "number") sanitized.mtime = Math.floor(sanitized.mtime);
+  if (typeof sanitized.ctime === "number") sanitized.ctime = Math.floor(sanitized.ctime);
+  return sanitized;
 }

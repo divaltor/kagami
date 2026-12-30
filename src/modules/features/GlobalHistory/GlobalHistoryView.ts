@@ -1,4 +1,5 @@
-import { ItemView, WorkspaceLeaf, diff_match_patch } from "@/deps.ts";
+import type { WorkspaceLeaf } from "@/deps.ts";
+import { ItemView, diff_match_patch } from "@/deps.ts";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
 import type { AnyEntry, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { getDocData, isAnyNote, isDocContentSame, readAsBlob } from "@vrtmrz/livesync-commonlib/compat/common/utils";
@@ -235,9 +236,9 @@ export class GlobalHistoryView extends ItemView {
       const revs = await db.getRaw(docA._id, { revs_info: true });
       let previous: string | undefined = undefined;
       for (const revInfo of (revs._revs_info ?? []).reverse()) {
-        if (revInfo.status != "available") continue;
+        if (revInfo.status !== "available") continue;
         const doc =
-          (!isPlain && opts.showDiffInfo) || (opts.checkStorageDiff && revInfo.rev == docA._rev)
+          (!isPlain && opts.showDiffInfo) || (opts.checkStorageDiff && revInfo.rev === docA._rev)
             ? await db.getDBEntry(path, { rev: revInfo.rev }, false, false, true)
             : await db.getDBEntryMeta(path, { rev: revInfo.rev }, true);
         if (doc === false) continue;
@@ -248,7 +249,7 @@ export class GlobalHistoryView extends ItemView {
         if (opts.showDiffInfo && !isPlain) {
           const data = getDocData(doc.data);
           if (previous === undefined) previous = data;
-          if (previous != data) {
+          if (previous !== data) {
             const dmp = new diff_match_patch();
             const diff = dmp.diff_main(previous, data);
             dmp.diff_cleanupSemantic(diff);
@@ -260,7 +261,7 @@ export class GlobalHistoryView extends ItemView {
         }
         const isDeleted = doc._deleted || ("deleted" in doc && doc.deleted) || false;
         if (isDeleted) details.push("Deleted");
-        if (revInfo.rev == docA._rev && opts.checkStorageDiff) {
+        if (revInfo.rev === docA._rev && opts.checkStorageDiff) {
           const storagePath = stripAllPrefixes(getPath(docA));
           if (await core.storageAccess.isExistsIncludeHidden(storagePath)) {
             const data = await core.storageAccess.readHiddenFileBinary(storagePath);
@@ -279,7 +280,7 @@ export class GlobalHistoryView extends ItemView {
           const errorCount = loadedChunks.rows.filter((e) => "error" in e).length;
           const chunkWord = totalCount === 1 ? "chunk" : "chunks";
           chunksStatus =
-            errorCount == 0 ? `${totalCount} ${chunkWord}` : `${errorCount} missing / ${totalCount} ${chunkWord}`;
+            errorCount === 0 ? `${totalCount} ${chunkWord}` : `${errorCount} missing / ${totalCount} ${chunkWord}`;
         }
 
         result.push({

@@ -1,8 +1,6 @@
 import type { SynchronisationInformationResourceFactory } from "@vrtmrz/livesync-commonlib/replication";
-import {
-    LiveSyncCouchDBReplicator,
-    type LiveSyncCouchDBReplicatorEnv,
-} from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
+import { LiveSyncCouchDBReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
+import type { LiveSyncCouchDBReplicatorEnv } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
 import { checkSyncInfo } from "@vrtmrz/livesync-commonlib/compat/pouchdb/negotiation";
 import { createReplicatorDisposer, snapshotRemoteSettings } from "./shared";
 
@@ -15,28 +13,24 @@ import { createReplicatorDisposer, snapshotRemoteSettings } from "./shared";
  * caller can report an operational failure separately.
  */
 export function createCouchDBSynchronisationInformationResourceFactory(
-    host: LiveSyncCouchDBReplicatorEnv
+  host: LiveSyncCouchDBReplicatorEnv,
 ): SynchronisationInformationResourceFactory {
-    return (setting) => {
-        const snapshot = snapshotRemoteSettings(setting);
-        const replicator = new LiveSyncCouchDBReplicator(host);
-        return Promise.resolve({
-            check: async () => {
-                const connection = await replicator.connectRemoteCouchDBWithSetting(
-                    snapshot,
-                    replicator.isMobile(),
-                    true
-                );
-                if (typeof connection === "string") {
-                    throw new Error(connection);
-                }
-                try {
-                    return await checkSyncInfo(connection.db);
-                } finally {
-                    await connection.close();
-                }
-            },
-            dispose: createReplicatorDisposer(replicator),
-        });
-    };
+  return (setting) => {
+    const snapshot = snapshotRemoteSettings(setting);
+    const replicator = new LiveSyncCouchDBReplicator(host);
+    return Promise.resolve({
+      check: async () => {
+        const connection = await replicator.connectRemoteCouchDBWithSetting(snapshot, replicator.isMobile(), true);
+        if (typeof connection === "string") {
+          throw new TypeError(connection);
+        }
+        try {
+          return await checkSyncInfo(connection.db);
+        } finally {
+          await connection.close();
+        }
+      },
+      dispose: createReplicatorDisposer(replicator),
+    });
+  };
 }

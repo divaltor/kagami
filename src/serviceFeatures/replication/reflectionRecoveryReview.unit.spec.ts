@@ -76,7 +76,7 @@ function fixture(options: { initial?: PendingReflection[]; reconcile?: () => Pro
           scanHandlers.push(handler);
           return () => {
             const index = scanHandlers.indexOf(handler);
-            if (index >= 0) {
+            if (index !== -1) {
               scanHandlers.splice(index, 1);
             }
           };
@@ -87,7 +87,7 @@ function fixture(options: { initial?: PendingReflection[]; reconcile?: () => Pro
           unloadHandlers.push(handler);
           return () => {
             const index = unloadHandlers.indexOf(handler);
-            if (index >= 0) {
+            if (index !== -1) {
               unloadHandlers.splice(index, 1);
             }
           };

@@ -1,4 +1,5 @@
-import { type App, Modal } from "@/deps.ts";
+import { Modal } from "@/deps.ts";
+import type { App } from "@/deps.ts";
 import { $msg as translate } from "@/common/translation";
 import { ProgressFragment } from "@vrtmrz/obsidian-plugin-kit/progress";
 import type { DatabaseDiagnosticDialogOptions } from "@/serviceFeatures/databaseDiagnosticDialogTypes";
@@ -125,7 +126,9 @@ export class DatabaseDiagnosticModal extends Modal {
           label.createSpan({ text: translate("Include remote database") });
         }
         const row = this.controls(el);
-        row.createEl("button", { text: translate("Cancel"), attr: { type: "button" } }).addEventListener("click", close);
+        row
+          .createEl("button", { text: translate("Cancel"), attr: { type: "button" } })
+          .addEventListener("click", close);
         row
           .createEl("button", { cls: "mod-cta", text: translate("Begin inspection"), attr: { type: "button" } })
           .addEventListener("click", () => void this.begin());
@@ -220,7 +223,9 @@ export class DatabaseDiagnosticModal extends Modal {
             link.remove();
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
             actionStatus.setText(
-              translate("Download requested. You can also copy the report if downloads are unavailable on this device."),
+              translate(
+                "Download requested. You can also copy the report if downloads are unavailable on this device.",
+              ),
             );
           });
         row.createEl("button", { text: translate("Close"), attr: { type: "button" } }).addEventListener("click", close);

@@ -2,9 +2,9 @@ import { discoverObsidianBinary } from "../runner/environment.ts";
 
 const result = discoverObsidianBinary();
 if (result.binary) {
-    console.log(`Obsidian executable: ${result.binary}`);
-    console.log(`Source: ${result.source}`);
-    process.exit(0);
+  console.log(`Obsidian executable: ${result.binary}`);
+  console.log(`Source: ${result.source}`);
+  process.exit(0);
 }
 
 console.error("Obsidian executable was not found.");

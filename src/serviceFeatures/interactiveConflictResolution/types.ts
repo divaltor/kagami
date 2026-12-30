@@ -1,10 +1,10 @@
-import {
-    CANCELLED,
-    EntryTypes,
-    LEAVE_TO_SUBSEQUENT,
-    type diff_result,
-    type diff_result_leaf,
-    type FilePathWithPrefix,
+import { EntryTypes } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type {
+  CANCELLED,
+  LEAVE_TO_SUBSEQUENT,
+  diff_result,
+  diff_result_leaf,
+  FilePathWithPrefix,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { PathNormalizationVersion } from "@vrtmrz/livesync-commonlib/settings";
 import { hasSameParentFilenameCaseConflict } from "@vrtmrz/livesync-commonlib/conflicts";
@@ -14,7 +14,7 @@ export const POSTPONED = Symbol("postponed");
 
 /** Use the filename recorded on this displayed revision and keep the displayed left revision as the parent. */
 export type ConcatFilenameConflictResult = {
-    readonly concatWithFilenameFrom: string;
+  readonly concatWithFilenameFrom: string;
 };
 
 /**
@@ -26,35 +26,35 @@ export type ConcatFilenameConflictResult = {
  * - A string identifies the displayed revision to retire.
  */
 export type MergeDialogResult =
-    | typeof CANCELLED
-    | typeof POSTPONED
-    | typeof LEAVE_TO_SUBSEQUENT
-    | ConcatFilenameConflictResult
-    | string;
+  | typeof CANCELLED
+  | typeof POSTPONED
+  | typeof LEAVE_TO_SUBSEQUENT
+  | ConcatFilenameConflictResult
+  | string;
 
 function isLivePlainTextLeaf(leaf: diff_result_leaf): boolean {
-    return !leaf.deleted && leaf.datatype === EntryTypes.NOTE_PLAIN;
+  return !leaf.deleted && leaf.datatype === EntryTypes.NOTE_PLAIN;
 }
 
 /** Whether two live plain-text leaves differ in content and in filename case within the same parent. */
 export function canConcatFilenameConflict(diff: diff_result, version: PathNormalizationVersion = 0): boolean {
-    const { left, right } = diff;
-    if (!hasSameParentFilenameCaseConflict(left.path, right.path, version)) {
-        return false;
-    }
-    if (!isLivePlainTextLeaf(left) || !isLivePlainTextLeaf(right)) {
-        return false;
-    }
-    return left.data !== right.data;
+  const { left, right } = diff;
+  if (!hasSameParentFilenameCaseConflict(left.path, right.path, version)) {
+    return false;
+  }
+  if (!isLivePlainTextLeaf(left) || !isLivePlainTextLeaf(right)) {
+    return false;
+  }
+  return left.data !== right.data;
 }
 
 export interface ConflictResolveDialogue {
-    open(): void;
-    /** Resolve when the dialogue produces a choice or closes. */
-    waitForResult(): Promise<MergeDialogResult>;
+  open(): void;
+  /** Resolve when the dialogue produces a choice or closes. */
+  waitForResult(): Promise<MergeDialogResult>;
 }
 
 export type ConflictResolveDialogueFactory = (
-    filename: FilePathWithPrefix,
-    conflictCheckResult: diff_result
+  filename: FilePathWithPrefix,
+  conflictCheckResult: diff_result,
 ) => ConflictResolveDialogue;

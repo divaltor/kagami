@@ -36,11 +36,8 @@ vi.mock("@/features/HiddenFileCommon/obsidianCommunityPlugins.ts", () => ({
 
 import { get } from "@/common/simpleStore.ts";
 import { getDocData } from "@vrtmrz/livesync-commonlib/compat/common/utils";
-import {
-  DEFAULT_SETTINGS,
-  type AnyEntry,
-  type FilePathWithPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { AnyEntry, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { createOptionalFileSyncDatabase, optionalFileEntry } from "../../../test/fixtures/optionalFileSyncDatabase";
 import { ConfigSync, pluginIsEnumerating, pluginList } from "./CmdConfigSync";
 
@@ -67,12 +64,12 @@ function queueEntry(path: string, data: unknown = {}): AnyEntry {
   return {
     _id: documentPath,
     path: documentPath,
-    mtime: 2_000,
+    mtime: 2000,
     data: [JSON.stringify(data)],
   } as unknown as AnyEntry;
 }
 
-function legacyCatalogueEntry(path: string, name: string, mtime = 2_000): AnyEntry {
+function legacyCatalogueEntry(path: string, name: string, mtime = 2000): AnyEntry {
   return queueEntry(path, {
     category: "PLUGIN_MAIN",
     name,
@@ -197,7 +194,7 @@ describe("ConfigSync legacy catalogue queue", () => {
     const oldPath = "ix:device/PLUGIN_MAIN/old" as FilePathWithPrefix;
     const newerPath = "ix:device/PLUGIN_MAIN/newer" as FilePathWithPrefix;
     const oldEntry = legacyCatalogueEntry(oldPath, "old");
-    const newerEntry = legacyCatalogueEntry(newerPath, "newer", 3_000);
+    const newerEntry = legacyCatalogueEntry(newerPath, "newer", 3000);
     const oldRead = deferred();
     let scanCount = 0;
     let oldReadStarted = false;
@@ -339,7 +336,7 @@ describe("ConfigSync legacy catalogue queue", () => {
       getDBEntry: vi.fn(async (path: FilePathWithPrefix) => {
         const index = paths.indexOf(path);
         started.push(path);
-        if (index >= 0 && index < gates.length) await gates[index].promise;
+        if (index !== -1 && index < gates.length) await gates[index].promise;
         return entries[index];
       }),
     };
@@ -370,12 +367,12 @@ describe("ConfigSync legacy catalogue queue", () => {
       category: "PLUGIN_MAIN",
       name: "migrate",
       term: "device",
-      mtime: 2_000,
+      mtime: 2000,
       files: [
         {
           filename: "plugins/migrate/main.js",
           data: [source],
-          mtime: 2_000,
+          mtime: 2000,
           size: source.length,
           hash: "migration-source-hash",
         },
@@ -472,8 +469,8 @@ describe("ConfigSync legacy catalogue queue", () => {
       category: "PLUGIN_MAIN",
       name: "native-timers",
       term: "device",
-      mtime: 2_000,
-      files: [{ filename: "main.js", data: ["stored content"], mtime: 2_000, size: 14, hash: "stored-hash" }],
+      mtime: 2000,
+      files: [{ filename: "main.js", data: ["stored content"], mtime: 2000, size: 14, hash: "stored-hash" }],
     };
     let configSync: ConfigSync | undefined;
     try {
@@ -520,10 +517,10 @@ describe("ConfigSync legacy catalogue queue", () => {
       category: "PLUGIN_MAIN",
       name: "example",
       term: "device",
-      mtime: 2_000,
-      files: [{ filename: "main.js", data: ["legacy plugin source"], mtime: 2_000, size: 20, hash: "legacy-hash" }],
+      mtime: 2000,
+      files: [{ filename: "main.js", data: ["legacy plugin source"], mtime: 2000, size: 20, hash: "legacy-hash" }],
     };
-    const entry = { _id: path, path, mtime: 2_000, data: [JSON.stringify(catalogueData)] };
+    const entry = { _id: path, path, mtime: 2000, data: [JSON.stringify(catalogueData)] };
     const readGate = deferred();
     let loadHasStarted = false;
     const localDatabase = {

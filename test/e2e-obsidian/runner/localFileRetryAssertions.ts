@@ -1,11 +1,11 @@
 /** Decoded database fields inspected by the plain-text local retry scenarios. */
 export interface DatabaseTextObservation {
-    /** Metadata type reported by the loaded revision. */
-    readonly type?: unknown;
-    /** Content datatype reported by the database reader. */
-    readonly datatype?: unknown;
-    /** Concatenated revision content, before any encoding assumption. */
-    readonly body?: unknown;
+  /** Metadata type reported by the loaded revision. */
+  readonly type?: unknown;
+  /** Content datatype reported by the database reader. */
+  readonly datatype?: unknown;
+  /** Concatenated revision content, before any encoding assumption. */
+  readonly body?: unknown;
 }
 
 /**
@@ -17,8 +17,8 @@ export interface DatabaseTextObservation {
  * Base64 characters stored as plain text are different bytes, even when they encode the expected text.
  */
 export function matchesPlainDatabaseText(
-    observation: DatabaseTextObservation | null | undefined,
-    expected: string
+  observation: DatabaseTextObservation | null | undefined,
+  expected: string,
 ): boolean {
-    return observation?.type === "plain" && observation.datatype === "plain" && observation.body === expected;
+  return observation?.type === "plain" && observation.datatype === "plain" && observation.body === expected;
 }

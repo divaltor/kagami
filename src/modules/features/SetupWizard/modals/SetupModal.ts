@@ -1,7 +1,9 @@
-import { App, Setting, setIcon } from "@/deps";
+import type { App } from "@/deps";
+import { Setting, setIcon } from "@/deps";
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { isValidCouchDBServerURL } from "@/modules/features/SetupWizard/connection/couchDBConnectionProbe";
-import { checkConfig, type ConfigCheckResult } from "@/modules/features/SetupWizard/connection/couchDBChecks";
+import { checkConfig } from "@/modules/features/SetupWizard/connection/couchDBChecks";
+import type { ConfigCheckResult } from "@/modules/features/SetupWizard/connection/couchDBChecks";
 import { confirmAction } from "./InitialisationConfirmModal";
 import { SetupFormModal } from "./SetupFormModal";
 

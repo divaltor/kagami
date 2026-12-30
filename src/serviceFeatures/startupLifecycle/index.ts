@@ -10,11 +10,11 @@ export type { CompromisedChunksDependencies } from "./compromisedChunks";
 export type { ConfigDoctorDependencies } from "./configDoctor";
 export type { IncompleteDocumentsDependencies } from "./incompleteDocuments";
 export type {
-    ConfiguredStartupLifecycleOperations,
-    LegacyBulkSendSettings,
-    StartupLifecycleContext,
-    StartupLifecycleFeatureOptions,
-    StartupLifecycleHost,
-    StartupLifecycleValue,
-    StartupPathReader,
+  ConfiguredStartupLifecycleOperations,
+  LegacyBulkSendSettings,
+  StartupLifecycleContext,
+  StartupLifecycleFeatureOptions,
+  StartupLifecycleHost,
+  StartupLifecycleValue,
+  StartupPathReader,
 } from "./types";

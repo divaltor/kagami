@@ -2,9 +2,9 @@ import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/confi
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {
-    createE2eObsidianDeviceLocalState,
-    initialiseTemporaryDatabase,
-    waitForLiveSyncCoreReady,
+  createE2eObsidianDeviceLocalState,
+  initialiseTemporaryDatabase,
+  waitForLiveSyncCoreReady,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -16,50 +16,55 @@ const outsidePath = "batch/outside.md";
 const missingColonPath = "batch/incoming/Poem: Example.md";
 const folders = ["alpha", "alpha/deep", "beta"];
 const notes = Array.from({ length: 24 }, (_, index) => ({
-    relativePath: `${folders[index % folders.length]}/note-${index}.md`,
-    body: `# Descendant ${index}\n\nThis body must survive a parent folder rename.\n`,
+  relativePath: `${folders[index % folders.length]}/note-${index}.md`,
+  body: `# Descendant ${index}\n\nThis body must survive a parent folder rename.\n`,
 }));
 notes.push(
-    { relativePath: "alpha/Poem: Example.md", body: "First poem\n" },
-    { relativePath: "beta/Poem: Example.md", body: "Second poem\n" },
-    { relativePath: "alpha/deep/Poem: Part: Example.md", body: "Poem with multiple colons\n" }
+  { relativePath: "alpha/Poem: Example.md", body: "First poem\n" },
+  { relativePath: "beta/Poem: Example.md", body: "Second poem\n" },
+  { relativePath: "alpha/deep/Poem: Part: Example.md", body: "Poem with multiple colons\n" },
 );
 
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cli = discoverObsidianCli();
-    if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
-    const cliBinary = cli.binary;
-    const vault = await createTemporaryVault("obsidian-livesync-folder-batch-");
-    let session: ObsidianLiveSyncSession | undefined;
-    try {
-        session = await startObsidianLiveSyncSession({
-            binary,
-            cliBinary,
-            vault,
-            pluginData: {
-                doctorProcessedVersion: DoctorRegulation.version,
-                isConfigured: false,
-                liveSync: false,
-                remoteType: "",
-                couchDB_URI: "http://127.0.0.1:5984",
-                couchDB_DBNAME: "folder-batch",
-                notifyThresholdOfRemoteStorageSize: -1,
-                periodicReplication: false,
-                syncOnStart: false,
-                syncOnSave: false,
-                syncOnFileOpen: false,
-                syncOnEditorSave: false,
-                syncAfterMerge: false,
-                useEden: false,
-            },
-            localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
-        });
-        await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
-        await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-        const result = await evalObsidianJson<{ descendants: number; renamed: number; deleted: number; missingRejected: boolean }>(
-            cliBinary,
-            `(async()=>{
+  const binary = requireObsidianBinary();
+  const cli = discoverObsidianCli();
+  if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
+  const cliBinary = cli.binary;
+  const vault = await createTemporaryVault("obsidian-livesync-folder-batch-");
+  let session: ObsidianLiveSyncSession | undefined;
+  try {
+    session = await startObsidianLiveSyncSession({
+      binary,
+      cliBinary,
+      vault,
+      pluginData: {
+        doctorProcessedVersion: DoctorRegulation.version,
+        isConfigured: false,
+        liveSync: false,
+        remoteType: "",
+        couchDB_URI: "http://127.0.0.1:5984",
+        couchDB_DBNAME: "folder-batch",
+        notifyThresholdOfRemoteStorageSize: -1,
+        periodicReplication: false,
+        syncOnStart: false,
+        syncOnSave: false,
+        syncOnFileOpen: false,
+        syncOnEditorSave: false,
+        syncAfterMerge: false,
+        useEden: false,
+      },
+      localStorageEntries: createE2eObsidianDeviceLocalState(vault.name),
+    });
+    await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
+    await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+    const result = await evalObsidianJson<{
+      descendants: number;
+      renamed: number;
+      deleted: number;
+      missingRejected: boolean;
+    }>(
+      cliBinary,
+      `(async()=>{
                 const core=app.plugins.plugins['obsidian-livesync'].core;
                 const provenance=core.services.keyValueDB.openSimpleStore('file-reflection-provenance-v1');
                 const notes=${JSON.stringify(notes)};
@@ -207,20 +212,20 @@ async function main(): Promise<void> {
                     for(const ref of refs) app.vault.offref(ref);
                 }
             })()`,
-            session.cliEnv
-        );
-        console.log(
-            `Folder batch: ${result.descendants} descendants persisted, renamed, and deleted; ` +
-                `${result.renamed} rename and ${result.deleted} delete events observed; outside note remained writable; ` +
-                `missing colon note rejected without an alternate file: ${result.missingRejected}.`
-        );
-    } finally {
-        if (session) await session.app.stop();
-        await vault.dispose();
-    }
+      session.cliEnv,
+    );
+    console.log(
+      `Folder batch: ${result.descendants} descendants persisted, renamed, and deleted; ` +
+        `${result.renamed} rename and ${result.deleted} delete events observed; outside note remained writable; ` +
+        `missing colon note rejected without an alternate file: ${result.missingRejected}.`,
+    );
+  } finally {
+    if (session) await session.app.stop();
+    await vault.dispose();
+  }
 }
 
 main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.stack : error);
-    process.exitCode = 1;
+  console.error(error instanceof Error ? error.stack : error);
+  process.exitCode = 1;
 });

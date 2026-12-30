@@ -3,10 +3,10 @@ import { matchesPlainDatabaseText } from "../runner/localFileRetryAssertions.ts"
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {
-    assertEqual,
-    createE2eObsidianDeviceLocalState,
-    initialiseTemporaryDatabase,
-    waitForLiveSyncCoreReady,
+  assertEqual,
+  createE2eObsidianDeviceLocalState,
+  initialiseTemporaryDatabase,
+  waitForLiveSyncCoreReady,
 } from "../runner/liveSyncWorkflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -14,17 +14,17 @@ import { createTemporaryVault } from "../runner/vault.ts";
 process.env.E2E_OBSIDIAN_CLI_TIMEOUT_MS ??= "60000";
 
 const paths = {
-    temporary: "retry-rename-temporary.md",
-    renamed: "retry-rename-final.md",
-    edited: "retry-same-path.md",
-    restarted: "retry-after-restart.md",
+  temporary: "retry-rename-temporary.md",
+  renamed: "retry-rename-final.md",
+  edited: "retry-same-path.md",
+  restarted: "retry-after-restart.md",
 };
 const content = {
-    renamed: "Rename recovery content\n",
-    initial: "Initial failed save\n",
-    firstEdit: "First later edit\n",
-    latestEdit: "Latest later edit\n",
-    restart: "Restart recovery content\n",
+  renamed: "Rename recovery content\n",
+  initial: "Initial failed save\n",
+  firstEdit: "First later edit\n",
+  latestEdit: "Latest later edit\n",
+  restart: "Restart recovery content\n",
 };
 const allowLegacyEventStore = process.env.E2E_OBSIDIAN_REQUIRE_ORDERED_EVENT_STORE === "false";
 
@@ -132,7 +132,7 @@ const evaluationHelpers = `
  * @returns The decoded scenario result; evaluation and transport failures reject the promise.
  */
 async function evaluate<T>(cliBinary: string, session: ObsidianLiveSyncSession, body: string): Promise<T> {
-    return await evalObsidianJson<T>(cliBinary, `(async()=>{${evaluationHelpers}\n${body}\n})()`, session.cliEnv);
+  return await evalObsidianJson<T>(cliBinary, `(async()=>{${evaluationHelpers}\n${body}\n})()`, session.cliEnv);
 }
 
 /**
@@ -144,67 +144,67 @@ async function evaluate<T>(cliBinary: string, session: ObsidianLiveSyncSession, 
  * ownership, and revision history are checked independently of remote replication.
  */
 async function main(): Promise<void> {
-    const binary = requireObsidianBinary();
-    const cli = discoverObsidianCli();
-    if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
-    const cliBinary = cli.binary;
-    const vault = await createTemporaryVault("obsidian-local-file-retry-");
-    let session: ObsidianLiveSyncSession | undefined;
+  const binary = requireObsidianBinary();
+  const cli = discoverObsidianCli();
+  if (!cli.binary) throw new Error(`Could not find obsidian-cli. Checked: ${cli.checked.join(", ")}`);
+  const cliBinary = cli.binary;
+  const vault = await createTemporaryVault("obsidian-local-file-retry-");
+  let session: ObsidianLiveSyncSession | undefined;
 
-    /**
-     * Start or reopen the same isolated Vault and profile.
-     *
-     * @param initial - Whether to seed the first run with local-only plug-in settings.
-     * @returns Completion when the session and LiveSync core are ready for the next scenario.
-     */
-    const start = async (initial = false): Promise<void> => {
-        session = await startObsidianLiveSyncSession({
-            binary,
-            cliBinary,
-            vault,
-            artifactRoot: process.env.E2E_OBSIDIAN_ARTIFACT_ROOT,
-            pluginStartup: initial ? undefined : "natural",
-            pluginData: initial
-                ? {
-                      doctorProcessedVersion: DoctorRegulation.version,
-                      isConfigured: false,
-                      liveSync: false,
-                      remoteType: "",
-                      couchDB_URI: "http://127.0.0.1:5984",
-                      couchDB_DBNAME: "local-file-retry",
-                      notifyThresholdOfRemoteStorageSize: -1,
-                      periodicReplication: false,
-                      syncAfterMerge: false,
-                      syncOnEditorSave: false,
-                      syncOnFileOpen: false,
-                      syncOnSave: false,
-                      syncOnStart: false,
-                      disableMarkdownAutoMerge: false,
-                      resolveConflictsByNewerFile: false,
-                      checkConflictOnlyOnOpen: true,
-                      showMergeDialogOnlyOnActive: true,
-                  }
-                : undefined,
-            localStorageEntries: initial ? createE2eObsidianDeviceLocalState(vault.name) : undefined,
-        });
-        if (initial) await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
-        const readiness = await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
-        assertEqual(readiness.configured, true, "Self-hosted LiveSync did not start configured.");
-    };
+  /**
+   * Start or reopen the same isolated Vault and profile.
+   *
+   * @param initial - Whether to seed the first run with local-only plug-in settings.
+   * @returns Completion when the session and LiveSync core are ready for the next scenario.
+   */
+  const start = async (initial = false): Promise<void> => {
+    session = await startObsidianLiveSyncSession({
+      binary,
+      cliBinary,
+      vault,
+      artifactRoot: process.env.E2E_OBSIDIAN_ARTIFACT_ROOT,
+      pluginStartup: initial ? undefined : "natural",
+      pluginData: initial
+        ? {
+            doctorProcessedVersion: DoctorRegulation.version,
+            isConfigured: false,
+            liveSync: false,
+            remoteType: "",
+            couchDB_URI: "http://127.0.0.1:5984",
+            couchDB_DBNAME: "local-file-retry",
+            notifyThresholdOfRemoteStorageSize: -1,
+            periodicReplication: false,
+            syncAfterMerge: false,
+            syncOnEditorSave: false,
+            syncOnFileOpen: false,
+            syncOnSave: false,
+            syncOnStart: false,
+            disableMarkdownAutoMerge: false,
+            resolveConflictsByNewerFile: false,
+            checkConflictOnlyOnOpen: true,
+            showMergeDialogOnlyOnActive: true,
+          }
+        : undefined,
+      localStorageEntries: initial ? createE2eObsidianDeviceLocalState(vault.name) : undefined,
+    });
+    if (initial) await initialiseTemporaryDatabase(cliBinary, session.cliEnv, vault.name);
+    const readiness = await waitForLiveSyncCoreReady(cliBinary, session.cliEnv);
+    assertEqual(readiness.configured, true, "Self-hosted LiveSync did not start configured.");
+  };
 
-    try {
-        await start(true);
+  try {
+    await start(true);
 
-        const renameObservation = await evaluate<{
-            firstFailureReads: number;
-            renameFailureReads: number;
-            finalRevision: string;
-            finalHistory: string[];
-            obsoleteTemporaryPathAbsent: boolean;
-        }>(
-            cliBinary,
-            session!,
-            `
+    const renameObservation = await evaluate<{
+      firstFailureReads: number;
+      renameFailureReads: number;
+      finalRevision: string;
+      finalHistory: string[];
+      obsoleteTemporaryPathAbsent: boolean;
+    }>(
+      cliBinary,
+      session!,
+      `
             const hook=installReadFailure([${JSON.stringify(paths.temporary)}]);
             try{
                 await app.vault.create(${JSON.stringify(paths.temporary)},${JSON.stringify(content.renamed)});
@@ -256,21 +256,21 @@ async function main(): Promise<void> {
                 return JSON.stringify({firstFailureReads,renameFailureReads,finalRevision:finalState.rev,
                     finalHistory:finalState.branches[0].history,obsoleteTemporaryPathAbsent:!oldState||oldState.deleted});
             }finally{hook.restore();}
-            `
-        );
+            `,
+    );
 
-        const samePathObservation = await evaluate<{
-            initialFailureReads: number;
-            earlierReadBody: string;
-            laterEditPendingWhileEarlierReadWasHeld: boolean;
-            newestEditObservedWhileReadWasHeld: boolean;
-            latestBody: string;
-            finalRevision: string;
-            finalHistory: string[];
-        }>(
-            cliBinary,
-            session!,
-            `
+    const samePathObservation = await evaluate<{
+      initialFailureReads: number;
+      earlierReadBody: string;
+      laterEditPendingWhileEarlierReadWasHeld: boolean;
+      newestEditObservedWhileReadWasHeld: boolean;
+      latestBody: string;
+      finalRevision: string;
+      finalHistory: string[];
+    }>(
+      cliBinary,
+      session!,
+      `
             const path=${JSON.stringify(paths.edited)};
             const hook=installReadFailure([path]);
             let releaseRead;
@@ -338,19 +338,19 @@ async function main(): Promise<void> {
                 if(!readReleased)releaseRead();
                 hook.restore();
             }
-            `
-        );
+            `,
+    );
 
-        const restartFailureObservation = await evaluate<{
-            failureReadsBeforeShutdown: number;
-            pendingBeforeShutdown: boolean;
-            databaseAbsentBeforeShutdown: boolean;
-            orderedStoreAvailable: boolean;
-            persistedBatchKey: string | null;
-        }>(
-            cliBinary,
-            session!,
-            `
+    const restartFailureObservation = await evaluate<{
+      failureReadsBeforeShutdown: number;
+      pendingBeforeShutdown: boolean;
+      databaseAbsentBeforeShutdown: boolean;
+      orderedStoreAvailable: boolean;
+      persistedBatchKey: string | null;
+    }>(
+      cliBinary,
+      session!,
+      `
             const hook=installReadFailure([${JSON.stringify(paths.restarted)}]);
             await app.vault.create(${JSON.stringify(paths.restarted)},${JSON.stringify(content.restart)});
             await waitFor(async()=>hook.failures[${JSON.stringify(paths.restarted)}]>0&&
@@ -368,22 +368,22 @@ async function main(): Promise<void> {
             return JSON.stringify({failureReadsBeforeShutdown:hook.failures[${JSON.stringify(paths.restarted)}],
                 pendingBeforeShutdown:await isPending(${JSON.stringify(paths.restarted)}),databaseAbsentBeforeShutdown:!state||state.deleted,
                 orderedStoreAvailable,persistedBatchKey});
-            `
-        );
+            `,
+    );
 
-        await session!.app.stop();
-        session = undefined;
-        await start();
+    await session!.app.stop();
+    session = undefined;
+    await start();
 
-        const restartObservation = await evaluate<{
-            currentBody: string;
-            revision: string;
-            history: string[];
-            pendingResolved: boolean;
-        }>(
-            cliBinary,
-            session!,
-            `
+    const restartObservation = await evaluate<{
+      currentBody: string;
+      revision: string;
+      history: string[];
+      pendingResolved: boolean;
+    }>(
+      cliBinary,
+      session!,
+      `
             await waitFor(async()=>{
                 const state=await databaseState(${JSON.stringify(paths.restarted)});
                 return !!state&&!state.deleted&&databaseBodyMatches(state.current,${JSON.stringify(content.restart)})&&
@@ -402,36 +402,36 @@ async function main(): Promise<void> {
                 'Startup recovery created an unexpected branch or revision.');
             return JSON.stringify({currentBody:state.currentBody,revision:state.rev,
                 history:state.branches[0].history,pendingResolved:!(await isPending(${JSON.stringify(paths.restarted)}))});
-            `
-        );
+            `,
+    );
 
-        console.log(
-            JSON.stringify(
-                {
-                    ok: true,
-                    rename: renameObservation,
-                    samePathEdit: samePathObservation,
-                    restartBeforeShutdown: restartFailureObservation,
-                    restartRecovery: restartObservation,
-                },
-                null,
-                2
-            )
-        );
-    } finally {
-        if (session) {
-            await evalObsidianJson(
-                cliBinary,
-                `(()=>{const state=globalThis['__livesyncLocalFileRetry'];state?.restore?.();return JSON.stringify(true);})()`,
-                session.cliEnv
-            ).catch(() => undefined);
-            await session.app.stop();
-        }
-        await vault.dispose();
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          rename: renameObservation,
+          samePathEdit: samePathObservation,
+          restartBeforeShutdown: restartFailureObservation,
+          restartRecovery: restartObservation,
+        },
+        null,
+        2,
+      ),
+    );
+  } finally {
+    if (session) {
+      await evalObsidianJson(
+        cliBinary,
+        `(()=>{const state=globalThis['__livesyncLocalFileRetry'];state?.restore?.();return JSON.stringify(true);})()`,
+        session.cliEnv,
+      ).catch(() => undefined);
+      await session.app.stop();
     }
+    await vault.dispose();
+  }
 }
 
 main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.stack : error);
-    process.exit(1);
+  console.error(error instanceof Error ? error.stack : error);
+  process.exit(1);
 });

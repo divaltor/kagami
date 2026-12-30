@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
-import {
-  AUTO_MERGED,
-  DEFAULT_SETTINGS,
-  REMOTE_COUCHDB,
-  type FilePathWithPrefix,
-  type ObsidianLiveSyncSettings,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { AUTO_MERGED, DEFAULT_SETTINGS, REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { FilePathWithPrefix, ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { NO_INTERACTION } from "@vrtmrz/livesync-commonlib/replication";
 import { EVENT_FILE_SAVED, EVENT_SETTING_SAVED, eventHub } from "@/common/events";
 
@@ -15,10 +10,8 @@ const taskMocks = vi.hoisted(() => ({
 
 vi.mock("octagonal-wheels/concurrency/task", () => taskMocks);
 
-import {
-  createConflictResolutionOperations,
-  type ConflictResolutionOperationsDependencies,
-} from "@/serviceFeatures/conflictResolution";
+import { createConflictResolutionOperations } from "@/serviceFeatures/conflictResolution";
+import type { ConflictResolutionOperationsDependencies } from "@/serviceFeatures/conflictResolution";
 import { ModuleObsidianEvents } from "@/modules/essentialObsidian/ModuleObsidianEvents";
 import {
   createReplicationSchedulingContext,

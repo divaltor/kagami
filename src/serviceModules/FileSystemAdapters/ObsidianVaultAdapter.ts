@@ -3,14 +3,15 @@ import type { IVaultAdapter } from "@vrtmrz/livesync-commonlib/compat/serviceMod
 import { toArrayBuffer } from "@vrtmrz/livesync-commonlib/compat/serviceModules/FileAccessBase";
 import type { TFile, App, TFolder } from "obsidian";
 import { toIntegerTimestamps } from "./sanitizeWriteOptions";
-import { createPathAliasGuard, type PathAliasGuard } from "./pathAliasGuard";
+import { createPathAliasGuard } from "./pathAliasGuard";
+import type { PathAliasGuard } from "./pathAliasGuard";
 
 /**
  * Vault adapter implementation for Obsidian
  */
 export class ObsidianVaultAdapter implements IVaultAdapter<TFile, TFolder> {
   constructor(
-    private app: App,
+    private readonly app: App,
     private readonly aliasGuard: PathAliasGuard = createPathAliasGuard(app),
   ) {}
 

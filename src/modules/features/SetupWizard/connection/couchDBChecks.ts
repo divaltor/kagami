@@ -50,11 +50,10 @@ async function updateRemoteSetting(
     undefined,
     customHeaders,
   );
-  if (res.status == 200) {
+  if (res.status === 200) {
     return true;
-  } else {
-    return res.text || "Unknown error";
   }
+  return res.text || "Unknown error";
 }
 
 /**
@@ -139,7 +138,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
     }
     if (isCouchDBVersionAtLeast(versionStr, "3.2.0")) {
       // HTTP user-authorization check
-      if (responseConfig?.chttpd?.require_valid_user != "true") {
+      if (responseConfig?.chttpd?.require_valid_user !== "true") {
         addError(
           $msg("obsidianLiveSyncSettingTab.errRequireValidUser"),
           $msg("obsidianLiveSyncSettingTab.msgSetRequireValidUser"),
@@ -150,7 +149,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
         addSuccess($msg("obsidianLiveSyncSettingTab.okRequireValidUser"));
       }
     } else {
-      if (responseConfig?.chttpd_auth?.require_valid_user != "true") {
+      if (responseConfig?.chttpd_auth?.require_valid_user !== "true") {
         addError(
           $msg("obsidianLiveSyncSettingTab.errRequireValidUserAuth"),
           $msg("obsidianLiveSyncSettingTab.msgSetRequireValidUserAuth"),
@@ -174,7 +173,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
       addSuccess($msg("obsidianLiveSyncSettingTab.okWwwAuth"));
     }
     if (isCouchDBVersionAtLeast(versionStr, "3.2.0")) {
-      if (responseConfig?.chttpd?.enable_cors != "true") {
+      if (responseConfig?.chttpd?.enable_cors !== "true") {
         addError(
           $msg("obsidianLiveSyncSettingTab.errEnableCorsChttpd"),
           $msg("obsidianLiveSyncSettingTab.msgEnableCorsChttpd"),
@@ -185,7 +184,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
         addSuccess($msg("obsidianLiveSyncSettingTab.okEnableCorsChttpd"));
       }
     } else {
-      if (responseConfig?.httpd?.enable_cors != "true") {
+      if (responseConfig?.httpd?.enable_cors !== "true") {
         addError(
           $msg("obsidianLiveSyncSettingTab.errEnableCors"),
           $msg("obsidianLiveSyncSettingTab.msgEnableCors"),
@@ -199,7 +198,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
     // If the server is not cloudant, configure request size
     if (!isCloudantURI(editingSettings.couchDB_URI)) {
       // REQUEST SIZE
-      if (Number(responseConfig?.chttpd?.max_http_request_size ?? 0) < 4294967296) {
+      if (Number(responseConfig?.chttpd?.max_http_request_size ?? 0) < 4_294_967_296) {
         addError(
           $msg("obsidianLiveSyncSettingTab.errMaxRequestSize"),
           $msg("obsidianLiveSyncSettingTab.msgSetMaxRequestSize"),
@@ -209,7 +208,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
       } else {
         addSuccess($msg("obsidianLiveSyncSettingTab.okMaxRequestSize"));
       }
-      if (Number(responseConfig?.couchdb?.max_document_size ?? 0) < 50000000) {
+      if (Number(responseConfig?.couchdb?.max_document_size ?? 0) < 50_000_000) {
         addError(
           $msg("obsidianLiveSyncSettingTab.errMaxDocumentSize"),
           $msg("obsidianLiveSyncSettingTab.msgSetMaxDocSize"),
@@ -222,7 +221,7 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
     }
     // CORS check
     //  checking connectivity for mobile
-    if (responseConfig?.cors?.credentials != "true") {
+    if (responseConfig?.cors?.credentials !== "true") {
       addError(
         $msg("obsidianLiveSyncSettingTab.errCorsCredentials"),
         $msg("obsidianLiveSyncSettingTab.msgSetCorsCredentials"),
@@ -232,12 +231,12 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
     } else {
       addSuccess($msg("obsidianLiveSyncSettingTab.okCorsCredentials"));
     }
-    const ConfiguredOrigins = ((responseConfig?.cors?.origins ?? "") + "").split(/[ \t\v\f]*,[ \t\v\f]*/);
+    const ConfiguredOrigins = `${responseConfig?.cors?.origins ?? ""}`.split(/[ \t\v\f]*,[ \t\v\f]*/);
     if (
-      ConfiguredOrigins.indexOf("*") !== -1 ||
-      (ConfiguredOrigins.indexOf("app://obsidian.md") !== -1 &&
-        ConfiguredOrigins.indexOf("capacitor://localhost") !== -1 &&
-        ConfiguredOrigins.indexOf("http://localhost") !== -1)
+      ConfiguredOrigins.includes("*") ||
+      (ConfiguredOrigins.includes("app://obsidian.md") &&
+        ConfiguredOrigins.includes("capacitor://localhost") &&
+        ConfiguredOrigins.includes("http://localhost"))
     ) {
       addSuccess($msg("obsidianLiveSyncSettingTab.okCorsOrigins"));
     } else {
@@ -273,12 +272,12 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
       );
       const responseHeaders = normaliseResponseHeaderKeys(rr.headers);
       addMessage($msg("obsidianLiveSyncSettingTab.msgOriginCheck", { org }));
-      if (responseHeaders["access-control-allow-credentials"] != "true") {
+      if (responseHeaders["access-control-allow-credentials"] !== "true") {
         addErrorMessage($msg("obsidianLiveSyncSettingTab.errCorsNotAllowingCredentials"));
       } else {
         addSuccess($msg("obsidianLiveSyncSettingTab.okCorsCredentialsForOrigin"));
       }
-      if (responseHeaders["access-control-allow-origin"] != org) {
+      if (responseHeaders["access-control-allow-origin"] !== org) {
         addErrorMessage(
           $msg("obsidianLiveSyncSettingTab.warnCorsOriginUnmatched", {
             from: origin,
@@ -292,14 +291,14 @@ export const checkConfig = async (editingSettings: ObsidianLiveSyncSettings) => 
     addMessage($msg("obsidianLiveSyncSettingTab.msgDone"), ["ob-btn-config-head"]);
     addMessage($msg("obsidianLiveSyncSettingTab.msgConnectionProxyNote"), ["ob-btn-config-info"]);
     addMessage($msg("obsidianLiveSyncSettingTab.logCheckingConfigDone"));
-  } catch (ex) {
-    if (isUnauthorizedError(ex)) {
+  } catch (error) {
+    if (isUnauthorizedError(error)) {
       addErrorMessage($msg("obsidianLiveSyncSettingTab.errAccessForbidden"));
       addErrorMessage($msg("obsidianLiveSyncSettingTab.errCannotContinueTest"));
       addMessage($msg("obsidianLiveSyncSettingTab.logCheckingConfigDone"));
     } else {
       addErrorMessage($msg("obsidianLiveSyncSettingTab.logCheckingConfigFailed"));
-      Logger(ex);
+      Logger(error);
     }
   }
   return result;

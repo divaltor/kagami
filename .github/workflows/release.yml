@@ -26,48 +26,53 @@ jobs:
       id-token: write
       attestations: write
     steps:
-    - uses: actions/checkout@v5
-      with:
-        fetch-depth: 0
-        ref: ${{ inputs.tag }}
-    - name: Use Node.js
-      uses: actions/setup-node@v5
-      with:
-        node-version: '24.x'
-    - name: Validate release
-      env:
-        TAG: ${{ inputs.tag }}
-      run: |
-        set -euo pipefail
-        node utils/release-notes.mjs validate "${TAG}"
-        HEAD_SHA="$(git rev-parse HEAD)"
-        TAG_SHA="$(git rev-parse "refs/tags/${TAG}^{commit}")"
-        if [[ "${HEAD_SHA}" != "${TAG_SHA}" ]]; then
-          echo "Checked-out commit is ${HEAD_SHA}, but tag ${TAG} points to ${TAG_SHA}." >&2
-          exit 1
-        fi
-    # Build the plugin
-    - name: Build
-      id: build
-      run: |
-        npm ci
-        npm run build --if-present
-    # Attest
-    - name: Attest Plugin Artifacts
-      uses: actions/attest-build-provenance@v4
-      with:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag }}
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Validate release
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="$(bun -e 'console.log((await Bun.file("manifest.json").json()).version)')"
+          PACKAGE_VERSION="$(bun -e 'console.log((await Bun.file("package.json").json()).version)')"
+          if [[ "${TAG#v}" != "${VERSION}" || "${VERSION}" != "${PACKAGE_VERSION}" ]]; then
+            echo "Release tag, manifest, and package versions must match." >&2
+            exit 1
+          fi
+          HEAD_SHA="$(git rev-parse HEAD)"
+          TAG_SHA="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          if [[ "${HEAD_SHA}" != "${TAG_SHA}" ]]; then
+            echo "Checked-out commit is ${HEAD_SHA}, but tag ${TAG} points to ${TAG_SHA}." >&2
+            exit 1
+          fi
+      # Build the plugin
+      - name: Build
+        id: build
+        run: |
+          bun install --frozen-lockfile
+          bun run check:compatibility
+      # Attest
+      - name: Attest Plugin Artifacts
+        uses: actions/attest-build-provenance@v4
+        with:
           subject-path: |
-              main.js
-              manifest.json
-              styles.css
-    - name: Create Release and Upload Assets
-      uses: softprops/action-gh-release@v3
-      with:
-        files: |
-          main.js
-          manifest.json
-          styles.css
-        name: ${{ inputs.tag }}
-        tag_name: ${{ inputs.tag }}
-        draft: ${{ inputs.draft }}
-        prerelease: ${{ inputs.prerelease }}
+            main.js
+            manifest.json
+            styles.css
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            main.js
+            manifest.json
+            styles.css
+          name: ${{ inputs.tag }}
+          tag_name: ${{ inputs.tag }}
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}

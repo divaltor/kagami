@@ -1,9 +1,12 @@
-import { ItemView, WorkspaceLeaf } from "@/deps.ts";
+import type { WorkspaceLeaf } from "@/deps.ts";
+import { ItemView } from "@/deps.ts";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
 import { $msg } from "@/common/translation";
 import { logMessages } from "@vrtmrz/livesync-commonlib/compat/mock_and_interop/stores";
-import { reactive, type ReactiveInstance } from "octagonal-wheels/dataobject/reactive";
+import { reactive } from "octagonal-wheels/dataobject/reactive";
+import type { ReactiveInstance } from "octagonal-wheels/dataobject/reactive";
 import { Logger } from "@vrtmrz/livesync-commonlib/compat/common/logger";
+
 export const VIEW_TYPE_LOG = "log-log";
 
 //Log view
