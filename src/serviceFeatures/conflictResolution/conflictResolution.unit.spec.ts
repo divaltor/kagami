@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "bun:test";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import { bailFirstFailureFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/HandlerUtils";
 import { InjectableConflictService } from "@vrtmrz/livesync-commonlib/compat/services/implements/injectable/InjectableConflictService";
@@ -30,6 +30,10 @@ import type { ConflictResolutionHost } from "./index";
 import { createConflictResolutionOperations, useConflictResolutionFeature } from "./index";
 import type { ConflictResolutionOperationsDependencies } from "./operations";
 import { areRecordedRevisionPathsEquivalent } from "./revisionPaths";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 type TryAutoMerge = ReturnType<ConflictResolutionOperationsDependencies["localDatabase"]>["tryAutoMerge"];
 type StoreWithBaseRevision = ConflictResolutionOperationsDependencies["databaseFileAccess"]["storeWithBaseRevision"];
@@ -888,10 +892,12 @@ describe("conflict resolution serviceFeature", () => {
         });
 
         const first = harness.operations.resolve(path);
-        await vi.waitFor(() => expect(harness.resolveByUserInteraction).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(harness.resolveByUserInteraction).toHaveBeenCalledOnce();
         const replacement = harness.operations.resolve(path);
 
-        await vi.waitFor(() => expect(harness.resolveByUserInteraction).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(harness.resolveByUserInteraction).toHaveBeenCalledTimes(2);
         expect(harness.events.emitEvent).toHaveBeenCalledWith(EVENT_CONFLICT_CANCELLED, path);
 
         finishDialogue?.(false);
@@ -922,7 +928,8 @@ describe("conflict resolution serviceFeature", () => {
         });
 
         const first = harness.operations.resolve(path);
-        await vi.waitFor(() => expect(harness.resolveByUserInteraction).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(harness.resolveByUserInteraction).toHaveBeenCalledOnce();
         const superseded = harness.operations.resolve(path);
         const replacement = harness.operations.resolve(path);
 
@@ -949,7 +956,8 @@ describe("conflict resolution serviceFeature", () => {
         harness.resolveByUserInteraction.mockResolvedValue(false);
 
         const superseded = harness.operations.resolve(path);
-        await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(harness.tryAutoMerge).toHaveBeenCalledOnce();
         const replacement = harness.operations.resolve(path);
         finishFirstInspection(manualConflict);
 
@@ -1052,11 +1060,13 @@ describe("conflict resolution serviceFeature", () => {
 
         try {
             await harness.conflict.queueCheckFor(path);
-            await vi.waitFor(() => expect(resolveByUserInteraction).toHaveBeenCalledOnce());
+            await flushMicrotasks();
+            expect(resolveByUserInteraction).toHaveBeenCalledOnce();
 
             await harness.conflict.queueCheckFor(path);
 
-            await vi.waitFor(() => expect(resolveByUserInteraction).toHaveBeenCalledTimes(2));
+            await flushMicrotasks();
+            expect(resolveByUserInteraction).toHaveBeenCalledTimes(2);
             await expect(harness.conflict.ensureAllProcessed()).resolves.toBe(true);
             expect(harness.conflict.conflictProcessQueueCount.value).toBe(0);
         } finally {
@@ -1089,7 +1099,8 @@ describe("conflict resolution serviceFeature", () => {
 
         try {
             await harness.conflict.queueCheckFor(path);
-            await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledOnce());
+            await flushMicrotasks();
+            expect(harness.tryAutoMerge).toHaveBeenCalledOnce();
 
             await harness.conflict.queueCheckFor(path);
             finishInspection(manualConflict);
@@ -1115,7 +1126,8 @@ describe("conflict resolution serviceFeature", () => {
         );
 
         await Promise.all(paths.map(async (path) => await harness.conflict.queueCheckFor(path)));
-        await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledTimes(10));
+        await flushMicrotasks();
+        expect(harness.tryAutoMerge).toHaveBeenCalledTimes(10);
 
         expect(harness.conflict.conflictProcessQueueCount.value).toBe(11);
         let allProcessed = false;
@@ -1129,7 +1141,8 @@ describe("conflict resolution serviceFeature", () => {
         const finishFirst = finishByPath.get(paths[0]);
         finishByPath.delete(paths[0]);
         finishFirst?.();
-        await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledTimes(11));
+        await flushMicrotasks();
+        expect(harness.tryAutoMerge).toHaveBeenCalledTimes(11);
         for (const finish of finishByPath.values()) finish();
 
         await expect(completion).resolves.toBe(true);
@@ -1149,13 +1162,15 @@ describe("conflict resolution serviceFeature", () => {
         );
 
         await Promise.all(occupiedPaths.map(async (path) => await harness.conflict.queueCheckFor(path)));
-        await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledTimes(10));
+        await flushMicrotasks();
+        expect(harness.tryAutoMerge).toHaveBeenCalledTimes(10);
 
         await harness.conflict.queueCheckFor(repeatedPath);
         await harness.conflict.queueCheckFor(repeatedPath);
         for (const { finish } of finishers.filter(({ path }) => path !== repeatedPath)) finish();
 
-        await vi.waitFor(() => expect(harness.conflict.conflictProcessQueueCount.value).toBe(1));
+        await flushMicrotasks();
+        expect(harness.conflict.conflictProcessQueueCount.value).toBe(1);
         expect(harness.tryAutoMerge.mock.calls.filter(([path]) => path === repeatedPath)).toHaveLength(1);
 
         finishers.find(({ path }) => path === repeatedPath)?.finish();
@@ -1176,7 +1191,8 @@ describe("conflict resolution serviceFeature", () => {
             .mockResolvedValueOnce({ ok: NOT_CONFLICTED });
 
         await harness.conflict.queueCheckFor(path);
-        await vi.waitFor(() => expect(harness.tryAutoMerge).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(harness.tryAutoMerge).toHaveBeenCalledOnce();
         const completion = harness.conflict.ensureAllProcessed();
 
         finishFirst({ ok: AUTO_MERGED });
@@ -1607,7 +1623,8 @@ describe("conflict resolution serviceFeature", () => {
         });
 
         await Promise.all(paths.map((path) => harness.conflict.queueCheckFor(path)));
-        await vi.waitFor(() => expect(finishers).toHaveLength(10));
+        await flushMicrotasks();
+        expect(finishers).toHaveLength(10);
         const completion = harness.conflict.ensureAllProcessed();
         for (const finish of finishers) finish();
 
@@ -1782,7 +1799,7 @@ describe("conflict resolution serviceFeature", () => {
         { description: "no conflicts remain", conflicts: [] as string[], expectedDeletes: [] as string[] },
         {
             description: "conflict metadata is unreadable",
-            conflicts: ["2-unreadable"],
+            conflicts: ["2-unreadable"] as string[],
             expectedDeletes: ["2-unreadable"],
         },
     ])("handles the case where $description while resolving by newest", async ({ conflicts, expectedDeletes }) => {

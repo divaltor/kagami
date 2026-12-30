@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
     DEFAULT_SETTINGS,
     REMOTE_COUCHDB,
@@ -9,7 +9,6 @@ import {
 import { extractObject } from "octagonal-wheels/object";
 import { assessTweakCompatibility, configuredIdKey } from "@vrtmrz/livesync-commonlib/settings";
 import { ModuleResolvingMismatchedTweaks } from "./ModuleResolveMismatchedTweaks";
-import { setLang } from "@/common/translation";
 import {
     CENTRAL_COMPATIBILITY_REJECTION_REASONS,
     REMOTE_RESOURCE_KINDS,
@@ -762,9 +761,7 @@ describe("ModuleResolvingMismatchedTweaks", () => {
 });
 
 describe("ModuleResolvingMismatchedTweaks setting labels", () => {
-    afterEach(() => setLang("def"));
-
-    async function renderMismatchTable() {
+    it("renders English setting names with their status suffix", async () => {
         const { module, askSelectStringDialogue } = createModule({
             autoAcceptCompatibleTweak: true,
             hashAlg: "xxhash64",
@@ -780,22 +777,7 @@ describe("ModuleResolvingMismatchedTweaks setting labels", () => {
 
         await module._checkAndAskResolvingMismatchedTweaks(preferred);
 
-        return String(askSelectStringDialogue.mock.calls[0]?.[0] ?? "");
-    }
-
-    it("localises the setting names and keeps the status suffix", async () => {
-        setLang("zh-tw");
-
-        const message = await renderMismatchTable();
-
-        expect(message).toContain("chunk ID 的雜湊演算法 (Experimental)");
-        expect(message).toContain("端對端加密");
-        expect(message).not.toContain("The Hash algorithm for chunk IDs");
-    });
-
-    it("leaves English unchanged", async () => {
-        const message = await renderMismatchTable();
-
+        const message = String(askSelectStringDialogue.mock.calls[0]?.[0] ?? "");
         expect(message).toContain("The Hash algorithm for chunk IDs (Experimental)");
         expect(message).toContain("End-to-End Encryption");
     });

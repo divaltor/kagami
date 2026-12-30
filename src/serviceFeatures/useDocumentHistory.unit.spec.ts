@@ -1,8 +1,12 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "bun:test";
 import type { DocumentID, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { EVENT_REQUEST_SHOW_HISTORY } from "@/modules/features/DocumentHistory/events";
 import { DocumentHistoryModal } from "@/modules/features/DocumentHistory/DocumentHistoryModal";
 import { registerDocumentHistoryCommands, useDocumentHistory } from "./useDocumentHistory";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 vi.mock("@/modules/features/DocumentHistory/DocumentHistoryModal", () => ({
     DocumentHistoryModal: vi.fn(
@@ -74,9 +78,10 @@ it("opens the requested revision and detaches the show-history listener on unloa
     expect(event).toBe(EVENT_REQUEST_SHOW_HISTORY);
     const file = "Notes/note.md" as FilePathWithPrefix;
     show({ file, initialRevision: "2-past" });
-    await vi.waitFor(() => expect(DocumentHistoryModal).toHaveBeenCalledOnce());
+    await flushMicrotasks();
+    expect(DocumentHistoryModal).toHaveBeenCalledOnce();
     const [modalApp, history, path, initialRevision] = vi.mocked(DocumentHistoryModal).mock.calls[0];
-    expect([modalApp, path, initialRevision]).toEqual([app, file, "2-past"]);
+    expect<unknown[]>([modalApp, path, initialRevision]).toEqual([app, file, "2-past"]);
     expect(path2id).toHaveBeenCalledWith(file);
     await history.read("4-other");
     expect(getDBEntry).toHaveBeenCalledWith(file, { rev: "4-other" }, false, false, true);
@@ -93,17 +98,18 @@ it("opens an active file and offers all files in modification order", async () =
     expect(DocumentHistoryModal).not.toHaveBeenCalled();
     f.getActiveFilePath.mockReturnValue("Active.md");
     active.callback();
-    await vi.waitFor(() => expect(DocumentHistoryModal).toHaveBeenCalledTimes(1));
+    await flushMicrotasks();
+    expect(DocumentHistoryModal).toHaveBeenCalledTimes(1);
 
     pick.callback();
-    await vi.waitFor(() =>
-        expect(f.askSelectString).toHaveBeenCalledWith("File to view History", ["New.md", "Old.md"])
-    );
+    await flushMicrotasks();
+    expect(f.askSelectString).toHaveBeenCalledWith("File to view History", ["New.md", "Old.md"]);
     expect(DocumentHistoryModal).toHaveBeenCalledTimes(1);
     f.askSelectString.mockResolvedValue("Old.md");
     pick.callback();
-    await vi.waitFor(() => expect(DocumentHistoryModal).toHaveBeenCalledTimes(2));
-    expect(vi.mocked(DocumentHistoryModal).mock.calls.map((call) => call[2])).toEqual(["Active.md", "Old.md"]);
+    await flushMicrotasks();
+    expect(DocumentHistoryModal).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(DocumentHistoryModal).mock.calls.map((call) => String(call[2]))).toEqual(["Active.md", "Old.md"]);
     expect(f.path2id).toHaveBeenCalledTimes(1);
 });
 
@@ -113,8 +119,9 @@ it("opens the supplied database identity from a Vault file or a missing path", a
     const fileOnDB = { _id: "existing-id" as DocumentID };
     show({ file: { path: "Vault.md" } as LSEvents[typeof EVENT_REQUEST_SHOW_HISTORY]["file"], fileOnDB });
     show({ file: "" as FilePathWithPrefix, fileOnDB });
-    await vi.waitFor(() => expect(DocumentHistoryModal).toHaveBeenCalledTimes(2));
-    expect(vi.mocked(DocumentHistoryModal).mock.calls.map((call) => call[2])).toEqual(["Vault.md", "From ID.md"]);
+    await flushMicrotasks();
+    expect(DocumentHistoryModal).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(DocumentHistoryModal).mock.calls.map((call) => String(call[2]))).toEqual(["Vault.md", "From ID.md"]);
     await vi.mocked(DocumentHistoryModal).mock.calls[0][1].branches();
     expect(f.getRaw).toHaveBeenCalledWith(fileOnDB._id, { conflicts: true, revs_info: true });
     expect(f.id2path).toHaveBeenCalledWith(fileOnDB._id);
@@ -128,6 +135,7 @@ it("passes the picked document ID and Vault spelling to the command opener", asy
     f.askSelectString.mockResolvedValue("New.md");
     const picker = f.addCommand.mock.calls.find(([command]) => command.id === "livesync-filehistory")!;
     picker[0].callback();
-    await vi.waitFor(() => expect(open).toHaveBeenCalledWith("New.md", "new"));
+    await flushMicrotasks();
+    expect(open).toHaveBeenCalledWith("New.md", "new");
     expect(DocumentHistoryModal).not.toHaveBeenCalled();
 });

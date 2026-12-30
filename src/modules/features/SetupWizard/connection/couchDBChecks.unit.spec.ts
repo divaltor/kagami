@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { $msg } from "@/common/translation";
 import { checkConfig } from "./couchDBChecks";
 

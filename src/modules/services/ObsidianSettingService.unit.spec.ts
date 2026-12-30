@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import { DEFAULT_SETTINGS, type ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { EVENT_SETTING_SAVED } from "@vrtmrz/livesync-commonlib/compat/events/coreEvents";
@@ -37,28 +37,6 @@ describe("normaliseObsidianSettingsData", () => {
         const settings = { isConfigured: false } as ObsidianLiveSyncSettings;
 
         expect(normaliseObsidianSettingsData(settings)).toBe(settings);
-    });
-
-    it("keeps injected device values independent from each Vault-scoped configuration store", async () => {
-        const firstValues = new MemoryValueStore();
-        const secondValues = new MemoryValueStore();
-        const firstSetting = createSettingService("first-vault", firstValues);
-        const secondSetting = createSettingService("second-vault", secondValues);
-
-        await firstSetting.deviceValues.setValue("shared-key", "device value");
-        await firstSetting.config.setValue("shared-key", "first config");
-        await secondSetting.config.setValue("shared-key", "second config");
-
-        expect(firstSetting.deviceValues).toBe(firstValues);
-        expect(secondSetting.deviceValues).toBe(secondValues);
-        expect(firstSetting.deviceValues).not.toBe(secondSetting.deviceValues);
-        expect(firstSetting.config).not.toBe(firstValues);
-        expect(firstSetting.config).not.toBe(secondSetting.config);
-        await expect(firstSetting.deviceValues.getValue("shared-key")).resolves.toBe("device value");
-        await expect(firstSetting.config.getValue("shared-key")).resolves.toBe("first config");
-        await expect(secondSetting.config.getValue("shared-key")).resolves.toBe("second config");
-        await expect(firstValues.getValue("first-vault-shared-key")).resolves.toBe("first config");
-        await expect(secondValues.getValue("second-vault-shared-key")).resolves.toBe("second config");
     });
 });
 

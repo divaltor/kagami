@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { UICommandRegistry } from "@vrtmrz/livesync-commonlib/ui-commands";
 import { createNewVaultSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { REMOTE_COUCHDB } from "@vrtmrz/livesync-commonlib/compat/common/types";
@@ -16,6 +16,10 @@ vi.mock("@/common/translation", () => ({
 }));
 import { useJoinedDevicesFeature } from "./useJoinedDevices";
 import { OPEN_JOINED_DEVICES } from "./joinedDevices/command";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 function fixture(preferences = new Map<string, unknown>()) {
   const settings = {
@@ -224,7 +228,8 @@ describe("joined devices service feature", () => {
     const data = fixture();
     data.config.getObject.mockRejectedValue(new Error("storage unavailable"));
     expect(await data.before[0]()).toBe(true);
-    await vi.waitFor(() => expect(data.dispose).toHaveBeenCalledOnce());
+    await flushMicrotasks();
+    expect(data.dispose).toHaveBeenCalledOnce();
     expect(data.notices.setItem).toHaveBeenCalled();
   });
   it("does not publish a Notice when the dialogue closes during a preference read", async () => {
@@ -238,7 +243,8 @@ describe("joined devices service feature", () => {
     );
     const { options, pending } = await open(data);
     const refreshing = options.refresh();
-    await vi.waitFor(() => expect(data.config.getObject).toHaveBeenCalledOnce());
+    await flushMicrotasks();
+    expect(data.config.getObject).toHaveBeenCalledOnce();
     options.cancel();
     const rejected = expect(refreshing).rejects.toThrow();
     completeRead([]);
@@ -303,7 +309,8 @@ describe("joined devices service feature", () => {
       },
     );
 
-    await vi.waitFor(() => expect(data.dispose).toHaveBeenCalledOnce());
+    await flushMicrotasks();
+    expect(data.dispose).toHaveBeenCalledOnce();
     expect(settled).toBe(false);
     finishDisposal();
     await expect(operation).resolves.toBeDefined();
@@ -350,7 +357,8 @@ describe("joined devices service feature", () => {
     );
     const { options, pending } = await open(data);
     const reading = options.refresh();
-    await vi.waitFor(() => expect(data.read).toHaveBeenCalled());
+    await flushMicrotasks();
+    expect(data.read).toHaveBeenCalled();
     data.settings.couchDB_DBNAME = "new-vault";
     resolve({ milestonePresent: true, locked: false, cleaned: false, devices: [] });
     await expect(reading).rejects.toThrow();
@@ -373,7 +381,8 @@ describe("joined devices service feature", () => {
       const { options, pending } = await open(data);
       const forgetting = options.forget("other");
       const rejected = expect(forgetting).rejects.toThrow();
-      await vi.waitFor(() => expect(data.createResource).toHaveBeenCalledOnce());
+      await flushMicrotasks();
+      expect(data.createResource).toHaveBeenCalledOnce();
 
       if (invalidation === "dialogue cancellation") options.cancel();
       if (invalidation === "remote switch") data.settings.couchDB_DBNAME = "new-vault";
@@ -398,7 +407,8 @@ describe("joined devices service feature", () => {
     const { options, pending } = await open(data);
     const forgetting = options.forget("other");
     const rejected = expect(forgetting).rejects.toThrow();
-    await vi.waitFor(() => expect(data.forget).toHaveBeenCalledWith("other"));
+    await flushMicrotasks();
+    expect(data.forget).toHaveBeenCalledWith("other");
     data.close();
     await pending;
     resolve("forgotten");
@@ -519,7 +529,8 @@ describe("joined devices service feature", () => {
     const data = fixture();
     data.read.mockRejectedValue(new Error("unavailable"));
     expect(await data.before[0]()).toBe(true);
-    await vi.waitFor(() => expect(data.dispose).toHaveBeenCalledOnce());
+    await flushMicrotasks();
+    expect(data.dispose).toHaveBeenCalledOnce();
     expect(await data.before[0]()).toBe(true);
     expect(data.read).toHaveBeenCalledTimes(1);
     for (const unload of data.unload) await unload();

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import {
     SECURITY_SEED_DOCUMENT_ID,
     changedSynchronisationParameterFields,

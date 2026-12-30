@@ -2,3 +2,16 @@
 linker = "isolated"
 # Pin newly added dependencies instead of caret ranges.
 exact = true
+
+[test]
+coverageDir = "coverage"
+coverageReporter = ["text", "lcov"]
+coveragePathIgnorePatterns = [
+  "**/*.spec.ts",
+  "**/*.test.ts",
+  "test/**",
+  "utils/**",
+  "_tools/**",
+  "src/deps.ts",
+  "src/serviceModules/FileSystemAdapters/ObsidianTypeGuardAdapter.ts",
+]

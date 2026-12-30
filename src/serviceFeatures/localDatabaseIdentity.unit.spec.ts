@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { MemoryValueStore } from "@vrtmrz/value-store";
 import { SettingService } from "@vrtmrz/livesync-commonlib/compat/services/base/SettingService";
@@ -12,6 +12,10 @@ import PouchDB from "pouchdb-core";
 import MemoryAdapter from "pouchdb-adapter-memory";
 import { useLocalDatabaseIdentityFeature } from "./localDatabaseIdentity";
 import { ObsidianRebuilder } from "@/serviceModules/ObsidianRebuilder";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 PouchDB.plugin(MemoryAdapter);
 
@@ -305,13 +309,14 @@ describe("localDatabaseIdentity admission", () => {
     });
 
     it("pauses on a different Pouch ID and offers explicit acceptance", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         const stored = encodeIdentity("vault-db", "pouch-1");
         const fixture = setup({ localDatabaseIdentity: stored }, dbMock(pouchMock("vault-db", "pouch-2", "node-1")));
         for (const handler of fixture.initHandlers()) {
             await expect(handler(fixture.services.database.localDatabaseDirect, "ordinary")).resolves.toBe(false);
         }
-        await vi.waitFor(() => expect(fixture.askSelectStringDialogue).toHaveBeenCalled());
+        await flushMicrotasks();
+        expect(fixture.askSelectStringDialogue).toHaveBeenCalled();
         expect(fixture.services.setting.currentSettings().suspendFileWatching).toBe(true);
         expect(fixture.services.setting.currentSettings().suspendParseReplicationResult).toBe(true);
         expect(fixture.askSelectStringDialogue).toHaveBeenCalledOnce();
@@ -343,7 +348,7 @@ describe("localDatabaseIdentity admission", () => {
     });
 
     it("adopts the checked database only through an explicit choice, then restarts", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         const stored = encodeIdentity("vault-db", "pouch-1");
         const fixture = setup({ localDatabaseIdentity: stored }, dbMock(pouchMock("vault-db", "pouch-2", "node-1")));
         const order: string[] = [];
@@ -363,8 +368,9 @@ describe("localDatabaseIdentity admission", () => {
         // The rejecting open has already rolled back the physical wrapper when the user answers.
         fixture.services.database.localDatabaseDirect = null;
         accept("Use this local database");
-        await vi.waitFor(() => expect(fixture.services.appLifecycle.performRestart).toHaveBeenCalled());
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
+        expect(fixture.services.appLifecycle.performRestart).toHaveBeenCalled();
+        await flushMicrotasks();
         expect(order).toEqual(["checkpoint", "save"]);
         expect(fixture.setting.settings.localDatabaseIdentity).toBe(encodeIdentity("vault-db", "pouch-2"));
         expect(fixture.services.appLifecycle.performRestart).toHaveBeenCalledOnce();
@@ -393,7 +399,7 @@ describe("localDatabaseIdentity admission", () => {
                     break;
             }
             accept("Use this local database");
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            await flushMicrotasks();
 
             expect(fixture.serviceModules.rebuilder.clearFastFetchCheckpoint).not.toHaveBeenCalled();
             expect(fixture.setting.settings.localDatabaseIdentity).toBe(
@@ -404,14 +410,15 @@ describe("localDatabaseIdentity admission", () => {
     );
 
     it("distinguishes an encoded pipe name boundary from its prefix", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         const stored = encodeIdentity("a|b", "pouch-1");
         const fixture = setup({ localDatabaseIdentity: stored }, dbMock(pouchMock("a", "pouch-1", "node-1")));
         for (const handler of fixture.initHandlers()) {
             await expect(handler(fixture.services.database.localDatabaseDirect, "ordinary")).resolves.toBe(false);
         }
-        await vi.waitFor(() => expect(fixture.askSelectStringDialogue).toHaveBeenCalled());
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
+        expect(fixture.askSelectStringDialogue).toHaveBeenCalled();
+        await flushMicrotasks();
         expect(fixture.askSelectStringDialogue).toHaveBeenCalledOnce();
         expect(fixture.services.API.addLog).toHaveBeenCalledWith(
             expect.stringContaining("No Match"),
@@ -421,7 +428,7 @@ describe("localDatabaseIdentity admission", () => {
     });
 
     it("never adopts a malformed record or an unreadable database", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         for (const saved of [null, 42, "not|enough|parts", "%%|bad"] as const) {
             const fixture = setup(
                 { localDatabaseIdentity: saved as never },
@@ -430,11 +437,12 @@ describe("localDatabaseIdentity admission", () => {
             for (const handler of fixture.initHandlers()) {
                 await expect(handler(fixture.services.database.localDatabaseDirect, "ordinary")).resolves.toBe(false);
             }
-            await vi.waitFor(() => expect(fixture.askSelectStringDialogue).toHaveBeenCalled());
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            await flushMicrotasks();
+            expect(fixture.askSelectStringDialogue).toHaveBeenCalled();
+            await flushMicrotasks();
             const options = (fixture.askSelectStringDialogue.mock.calls[0] as unknown as [string, string[], object])[1];
             expect(options).toEqual(["Close and stay paused", "Restart Obsidian"]);
-            expect(fixture.setting.settings.localDatabaseIdentity).toBe(saved);
+            expect<unknown>(fixture.setting.settings.localDatabaseIdentity).toBe(saved);
         }
         const unreadable = setup(
             { localDatabaseIdentity: encodeIdentity("vault-db", "pouch-1") },
@@ -443,8 +451,9 @@ describe("localDatabaseIdentity admission", () => {
         for (const handler of unreadable.initHandlers()) {
             await expect(handler(unreadable.services.database.localDatabaseDirect, "ordinary")).resolves.toBe(false);
         }
-        await vi.waitFor(() => expect(unreadable.askSelectStringDialogue).toHaveBeenCalled());
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
+        expect(unreadable.askSelectStringDialogue).toHaveBeenCalled();
+        await flushMicrotasks();
         const unreadableOptions = (unreadable.askSelectStringDialogue.mock.calls[0] as unknown as [string, string[], object])[1];
         expect(unreadableOptions).not.toContain("Use this local database");
     });
@@ -459,7 +468,8 @@ describe("localDatabaseIdentity admission", () => {
         }
         expect(read).not.toHaveBeenCalled();
         expect(fixture.setting.settings.localDatabaseIdentity).toBe("not|enough|parts");
-        await vi.waitFor(() => expect(fixture.askSelectStringDialogue).toHaveBeenCalled());
+        await flushMicrotasks();
+        expect(fixture.askSelectStringDialogue).toHaveBeenCalled();
     });
 
     it("registers an absent record only with an existing node ID", async () => {
@@ -473,20 +483,21 @@ describe("localDatabaseIdentity admission", () => {
     });
 
     it("pauses an absent empty database without adopting it", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         const fixture = setup({}, dbMock(pouchMock("vault-db", "pouch-9", null)));
         for (const handler of fixture.initHandlers()) {
             await expect(handler(fixture.services.database.localDatabaseDirect, "ordinary")).resolves.toBe(false);
         }
         expect(fixture.setting.settings.localDatabaseIdentity).toBeUndefined();
-        await vi.waitFor(() => expect(fixture.askSelectStringDialogue).toHaveBeenCalled());
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
+        expect(fixture.askSelectStringDialogue).toHaveBeenCalled();
+        await flushMicrotasks();
         const options = (fixture.askSelectStringDialogue.mock.calls[0] as unknown as [string, string[], object])[1];
         expect(options).not.toContain("Use this local database");
     });
 
     it("keeps a rejected identity out of later saves and fresh loads", async () => {
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         const fixture = setup({}, dbMock(pouchMock("vault-db", "pouch-9", "node-9")));
         await fixture.setting.saveSettingData();
         fixture.setting.failNextSave = true;

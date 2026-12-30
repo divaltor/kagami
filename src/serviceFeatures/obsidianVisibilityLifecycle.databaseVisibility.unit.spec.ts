@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import type { DatabaseUse } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
 import { DatabaseVisibilityController } from "./obsidianVisibilityLifecycle.databaseVisibility";

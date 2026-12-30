@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { comparePluginVersions, differentDeviceVersions, joinedDevicesView } from "./view";
 import type { JoinedDevicesSnapshot } from "@vrtmrz/livesync-commonlib/replication";
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { LiveSyncLocalDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/LiveSyncLocalDB";
 import {
     buildFileDatabaseInfoReport,
@@ -298,7 +298,7 @@ describe("file database information", () => {
                 revision: "4-selected",
             }),
         ]);
-        expect(info.databasePath).toBe("stored-name.md");
+        expect(String(info.databasePath)).toBe("stored-name.md");
         expect(info.database.documentId).toBe("f:selected");
         expect(core.services.path.path2id).not.toHaveBeenCalled();
     });
@@ -319,7 +319,7 @@ describe("file database information", () => {
 
         expect(info.database.exists).toBe(false);
         expect(info.database.revisions).toEqual([]);
-        expect(info.databasePath).toBe("requested-name.md");
+        expect(String(info.databasePath)).toBe("requested-name.md");
         expect(info.database.documentId).toBe("f:missing");
         expect(core.localDatabase.localDatabase.get.mock.calls.map(([id]) => id)).toEqual(["f:missing"]);
         expect(core.services.path.path2id).not.toHaveBeenCalled();

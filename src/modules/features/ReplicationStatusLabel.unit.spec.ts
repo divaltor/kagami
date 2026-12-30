@@ -1,5 +1,5 @@
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { ReplicationStatics } from "@vrtmrz/livesync-commonlib/replication";
 
 import {

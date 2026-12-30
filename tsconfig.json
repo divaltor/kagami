@@ -2,7 +2,7 @@
   "inlineSourceMap": true,
   "compilerOptions": {
     "module": "ESNext",
-    "target": "ES2018",
+    "target": "ESNext",
     "allowJs": true,
     "noImplicitAny": true,
     "moduleResolution": "bundler",
@@ -16,7 +16,7 @@
     "verbatimModuleSyntax": true,
     "noImplicitOverride": true,
     "noEmit": true,
-    "lib": ["es2018", "DOM", "ES5", "ES6", "ES7", "es2019.array", "ES2021.WeakRef", "ES2020.BigInt", "ESNext.Intl"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "strictBindCallApply": true,
     "strictFunctionTypes": true,
     "paths": {

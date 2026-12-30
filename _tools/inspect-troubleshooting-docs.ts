@@ -1,3 +1,5 @@
+import { englishMessages } from "../src/common/messages/en.ts";
+
 const fsPromises = process.getBuiltinModule("node:fs/promises");
 const path = process.getBuiltinModule("node:path");
 const url = process.getBuiltinModule("node:url");
@@ -16,7 +18,7 @@ export type TroubleshootingDocsInspection = {
 };
 
 const guidePaths = ["docs/troubleshooting.md", "docs/recovery.md"] as const;
-const messageCataloguePath = "src/common/messagesJson/en.json";
+const messageCataloguePath = "src/common/messages/en.ts";
 const markdownLinkPattern = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^)]*["'])?\)/gu;
 
 function repositoryRootFromThisFile(): string {
@@ -72,9 +74,7 @@ export async function inspectTroubleshootingDocs(
     }
 
     const troubleshooting = documents.get("docs/troubleshooting.md")!;
-    const catalogue = JSON.parse(
-        await fsPromises.readFile(path.resolve(repositoryRoot, messageCataloguePath), "utf8")
-    ) as Record<string, string>;
+    const catalogue: Record<string, string> = englishMessages;
     const requiredMessageKeys = [
         "TweakMismatchResolve.Action.UseConfigured",
         "TweakMismatchResolve.Action.UseMine",

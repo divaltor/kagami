@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { CompatibilityPause } from "./compatibilityReview.evaluation.ts";
 import { compatibilityReviewDetailsMarkdown } from "./compatibilityReviewMarkdown.ts";
 import { ObsidianCompatibilityReviewUi } from "./compatibilityReviewObsidian.ts";

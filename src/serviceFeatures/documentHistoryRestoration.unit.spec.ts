@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type {
     DocumentID,
     FilePath,
@@ -64,7 +64,7 @@ function createCore(source: LoadedEntry | false = createSource(), current: MetaE
 describe("restoreDocumentHistoryRevision", () => {
     it("writes the selected text as a Vault edit and leaves the parent to the ordinary watcher", async () => {
         const { restore, writeVaultEdit, fetchEntry, fetchEntryMeta } = createCore();
-        await expect(restore()).resolves.toEqual({ status: "restored", path: currentPath });
+        await expect<Promise<unknown>>(restore()).resolves.toEqual({ status: "restored", path: currentPath });
         expect(fetchEntry).toHaveBeenCalledWith(path, "2-source", true, true);
         expect(fetchEntryMeta).toHaveBeenCalledWith(path, undefined, true);
         expect(writeVaultEdit).toHaveBeenCalledExactlyOnceWith(currentPath, "historical content");
@@ -72,7 +72,7 @@ describe("restoreDocumentHistoryRevision", () => {
 
     it("restores retained empty text from a logical deletion", async () => {
         const { restore, writeVaultEdit } = createCore({ ...createSource(), size: 0, deleted: true, data: [] });
-        await expect(restore()).resolves.toEqual({ status: "restored", path: currentPath });
+        await expect<Promise<unknown>>(restore()).resolves.toEqual({ status: "restored", path: currentPath });
         expect(writeVaultEdit).toHaveBeenCalledExactlyOnceWith(currentPath, "");
     });
 

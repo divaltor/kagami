@@ -2,7 +2,7 @@ import PouchDB from "pouchdb-core";
 import MemoryAdapter from "pouchdb-adapter-memory";
 import type { LiveSyncLocalDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/LiveSyncLocalDB";
 import type { DocumentID } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 import { readHistoryBranches } from "./documentHistoryBranches";
 
 PouchDB.plugin(MemoryAdapter);

@@ -1,5 +1,5 @@
 import { ContentReadError } from "@vrtmrz/livesync-commonlib/replication";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import { bindableFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/HandlerUtils";
 import { createInstanceLogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/logUtils";
@@ -77,6 +77,11 @@ function createFilenameConflict(
             [1, "right\n"],
         ],
     };
+}
+
+/** Drain pending promise continuations without waiting on the wall clock. */
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
 }
 
 async function* documents(items: unknown[]) {
@@ -295,7 +300,7 @@ describe("storing concatenated text", () => {
                 log: fixture.log,
             };
 
-            await expect(
+            await expect<Promise<unknown>>(
                 storeConcatenatedText(
                     dependencies,
                     filename,
@@ -360,7 +365,8 @@ describe("interactive conflict resolution operations", () => {
             log: createInstanceLogFunction("Conflict shutdown", { addLog } as never),
         });
         const active = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(createDialogue).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(createDialogue).toHaveBeenCalledOnce();
         const waiting = fixture.operations.resolveByUserInteraction("waiting.md" as FilePathWithPrefix, conflict);
         const settled = Promise.allSettled([active, waiting]);
         const logsBeforeDisposal = sink.mock.calls.length;
@@ -400,7 +406,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.getDBEntry.mockReturnValue(pendingRead);
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.getDBEntry).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getDBEntry).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -433,7 +440,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.getDBEntry.mockReturnValue(pendingRead);
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.getDBEntry).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getDBEntry).toHaveBeenCalledOnce();
 
         fixture.abort();
         finishRead({ _rev: "2-left", _conflicts: ["2-right"] });
@@ -460,7 +468,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.storeWithBaseRevision.mockReturnValue(pendingStore);
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.storeWithBaseRevision).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.storeWithBaseRevision).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -495,7 +504,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.currentSettings.mockReturnValue({ syncAfterMerge: true });
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.storeWithBaseRevision).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.storeWithBaseRevision).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -527,7 +537,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.resolveByDeletingRevision.mockReturnValue(pendingDeletion);
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -561,7 +572,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.currentSettings.mockReturnValue({ syncAfterMerge: true });
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -591,7 +603,8 @@ describe("interactive conflict resolution operations", () => {
         const emitEvent = vi.spyOn(fixture.context.events, "emitEvent");
 
         const refreshing = fixture.operations.refreshConflictState(path);
-        await vi.waitFor(() => expect(fixture.getConflictedRevs).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getConflictedRevs).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -627,7 +640,8 @@ describe("interactive conflict resolution operations", () => {
         const emitEvent = vi.spyOn(fixture.context.events, "emitEvent");
 
         const refreshing = fixture.operations.refreshConflictState(path);
-        await vi.waitFor(() => expect(fixture.getConflictedRevs).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getConflictedRevs).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
 
         fixture.abort();
@@ -649,7 +663,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.getConflictedRevs.mockReturnValue(pendingInspection);
 
         const messages = fixture.operations.getActiveConflictMessages();
-        await vi.waitFor(() => expect(fixture.getConflictedRevs).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getConflictedRevs).toHaveBeenCalledOnce();
         fixture.abort();
         finishInspection(["2-right"]);
 
@@ -688,7 +703,8 @@ describe("interactive conflict resolution operations", () => {
         const emit = vi.spyOn(fixture.context.events, "emitEvent");
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.getConflictedRevs).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.getConflictedRevs).toHaveBeenCalledOnce();
         const logsBeforeDisposal = sink.mock.calls.length;
         fixture.abort();
         emit.mockClear();
@@ -721,7 +737,8 @@ describe("interactive conflict resolution operations", () => {
             fixture.currentSettings.mockReturnValue({ syncAfterMerge: true });
 
             const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-            await vi.waitFor(() => expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce());
+            await flushMicrotasks();
+            expect(fixture.resolveByDeletingRevision).toHaveBeenCalledOnce();
             expect(fixture.storeWithBaseRevision).toHaveBeenCalledOnce();
             const logsBeforeDisposal = sink.mock.calls.length;
             fixture.abort();
@@ -761,7 +778,8 @@ describe("interactive conflict resolution operations", () => {
         fixture.replicateUnattendedByEvent.mockReturnValue(pendingReplication);
 
         const resolving = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.replicateUnattendedByEvent).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.replicateUnattendedByEvent).toHaveBeenCalledOnce();
         fixture.abort();
         finishReplication({ status: "completed" });
 
@@ -775,11 +793,13 @@ describe("interactive conflict resolution operations", () => {
         const fixture = createDialogueConcurrencyHarness();
 
         const first = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(fixture.dialogues).toHaveLength(1);
         const superseded = fixture.operations.resolveByUserInteraction(path, conflict);
         const replacement = fixture.operations.resolveByUserInteraction(path, conflict);
 
-        await vi.waitFor(() => expect(fixture.dialogues).toHaveLength(2));
+        await flushMicrotasks();
+        expect(fixture.dialogues).toHaveLength(2);
         expect(fixture.emitEvent).toHaveBeenCalledWith(EVENT_CONFLICT_CANCELLED, path);
         expect(fixture.dialogues[1].filename).toBe(path);
         expect(fixture.createDialogue).toHaveBeenCalledTimes(2);
@@ -794,10 +814,12 @@ describe("interactive conflict resolution operations", () => {
         const resolveByUserInteraction = fixture.handlers.resolveByUserInteraction!;
 
         const first = resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(dialogues).toHaveLength(1);
         const replacement = resolveByUserInteraction(path, conflict);
 
-        await vi.waitFor(() => expect(dialogues).toHaveLength(2));
+        await flushMicrotasks();
+        expect(dialogues).toHaveLength(2);
         expect(dialogues[1]?.filename).toBe(path);
 
         dialogues[1]?.finish(CANCELLED);
@@ -809,7 +831,8 @@ describe("interactive conflict resolution operations", () => {
         const otherPath = "other.md" as FilePathWithPrefix;
 
         const first = fixture.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(fixture.dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(fixture.dialogues).toHaveLength(1);
         const waiting = fixture.operations.resolveByUserInteraction(otherPath, conflict);
         await Promise.resolve();
 
@@ -817,7 +840,8 @@ describe("interactive conflict resolution operations", () => {
         expect(fixture.emitEvent).not.toHaveBeenCalledWith(EVENT_CONFLICT_CANCELLED, otherPath);
 
         fixture.dialogues[0].finish(CANCELLED);
-        await vi.waitFor(() => expect(fixture.dialogues).toHaveLength(2));
+        await flushMicrotasks();
+        expect(fixture.dialogues).toHaveLength(2);
         expect(fixture.dialogues[1].filename).toBe(otherPath);
         fixture.dialogues[1].finish(CANCELLED);
         await Promise.all([first, waiting]);
@@ -828,14 +852,16 @@ describe("interactive conflict resolution operations", () => {
         const currentInstance = createDialogueConcurrencyHarness();
 
         const oldActive = oldInstance.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(oldInstance.dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(oldInstance.dialogues).toHaveLength(1);
         const oldWaiting = oldInstance.operations.resolveByUserInteraction(
             "old-waiting.md" as FilePathWithPrefix,
             conflict
         );
 
         const currentActive = currentInstance.operations.resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(currentInstance.dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(currentInstance.dialogues).toHaveLength(1);
         const currentWaiting = currentInstance.operations.resolveByUserInteraction(
             "current-waiting.md" as FilePathWithPrefix,
             conflict
@@ -851,8 +877,9 @@ describe("interactive conflict resolution operations", () => {
         expect(currentInstance.emitEvent).not.toHaveBeenCalledWith(EVENT_CONFLICT_CANCELLED, path);
 
         currentInstance.dialogues[0].finish(CANCELLED);
-        await vi.waitFor(() => expect(currentInstance.dialogues).toHaveLength(2));
-        expect(currentInstance.dialogues[1].filename).toBe("current-waiting.md");
+        await flushMicrotasks();
+        expect(currentInstance.dialogues).toHaveLength(2);
+        expect(String(currentInstance.dialogues[1].filename)).toBe("current-waiting.md");
         currentInstance.dialogues[1].finish(CANCELLED);
         await Promise.all([currentActive, currentWaiting]);
     });
@@ -1094,7 +1121,7 @@ describe("interactive conflict resolution operations", () => {
                 expect.objectContaining({ path: targetPath }),
                 diff.left.rev
             );
-            expect(fixture.path2id.mock.calls).toEqual(expectedIdLookups);
+            expect<unknown>(fixture.path2id.mock.calls).toEqual(expectedIdLookups);
             const [[file]] = fixture.storeWithLiveBaseRevision.mock.calls;
             expect(await file.body.text()).toBe("shared\nleft\nright\n");
             expect(file.stat.size).toBe(file.body.size);
@@ -1505,9 +1532,8 @@ describe("interactive conflict resolution operations", () => {
 
         const clickHandler = addEventListener.mock.calls[0]?.[1] as () => void;
         clickHandler();
-        await vi.waitFor(() =>
-            expect(fixture.askSelectString).toHaveBeenCalledWith("File to resolve conflict", ["second.md", "first.md"])
-        );
+        await flushMicrotasks();
+        expect(fixture.askSelectString).toHaveBeenCalledWith("File to resolve conflict", ["second.md", "first.md"]);
     });
 });
 
@@ -1585,7 +1611,8 @@ describe("unresolved conflict count", () => {
         const fixture = createCountFixture(() => gatedDocuments());
 
         const scanning = fixture.operations.scanStartupIssues();
-        await vi.waitFor(() => expect(scanReachedGate).toBe(true));
+        await flushMicrotasks();
+        expect(scanReachedGate).toBe(true);
         expect(fixture.owner.unresolvedConflictCount.value).toBeUndefined();
 
         fixture.owner.reportConflictStatus("c.md" as FilePathWithPrefix, true);
@@ -1619,7 +1646,8 @@ describe("unresolved conflict count", () => {
 
         failing = true;
         const rescanning = fixture.operations.scanStartupIssues();
-        await vi.waitFor(() => expect(scanReachedGate).toBe(true));
+        await flushMicrotasks();
+        expect(scanReachedGate).toBe(true);
         fixture.owner.reportConflictStatus("c.md" as FilePathWithPrefix, true);
         expect(fixture.owner.unresolvedConflictCount.value).toBe(3);
         releaseScan();
@@ -1833,7 +1861,8 @@ describe("interactive conflict resolution feature composition", () => {
         const resolveByUserInteraction = fixture.handlers.resolveByUserInteraction!;
 
         const active = resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(dialogues).toHaveLength(1);
         const waiting = resolveByUserInteraction("waiting.md" as FilePathWithPrefix, conflict);
         await Promise.resolve();
 
@@ -1842,17 +1871,11 @@ describe("interactive conflict resolution feature composition", () => {
         const allResolutions = Promise.all([active, waiting]).then(() => {
             completed = true;
         });
-        await new Promise<void>((resolve) => setTimeout(resolve, 25));
-        const completedOnUnload = completed;
+        await flushMicrotasks();
 
-        if (!completedOnUnload) {
-            dialogues[0]?.finish(CANCELLED);
-            await new Promise<void>((resolve) => setTimeout(resolve, 0));
-            dialogues[1]?.finish(CANCELLED);
-            await allResolutions;
-        }
-
-        expect(completedOnUnload).toBe(true);
+        // Unload alone must settle both requests; no dialogue is finished by the user here.
+        expect(completed).toBe(true);
+        await allResolutions;
         expect(dialogues).toHaveLength(1);
         expect(fixture.getConflictedRevs).not.toHaveBeenCalled();
         await fixture.handlers.onUnload?.();
@@ -1877,7 +1900,8 @@ describe("interactive conflict resolution feature composition", () => {
         const waitingPath = "resolved-while-waiting.md" as FilePathWithPrefix;
 
         const active = resolveByUserInteraction(path, conflict);
-        await vi.waitFor(() => expect(dialogues).toHaveLength(1));
+        await flushMicrotasks();
+        expect(dialogues).toHaveLength(1);
         const waiting = resolveByUserInteraction(waitingPath, conflict);
         await Promise.resolve();
 
@@ -1887,15 +1911,11 @@ describe("interactive conflict resolution feature composition", () => {
         const allResolutions = Promise.all([active, waiting]).then(() => {
             completed = true;
         });
-        await new Promise<void>((resolve) => setTimeout(resolve, 25));
-        const completedWithoutOpening = completed;
+        await flushMicrotasks();
 
-        if (!completedWithoutOpening) {
-            dialogues[1]?.finish(CANCELLED);
-            await allResolutions;
-        }
-
-        expect(completedWithoutOpening).toBe(true);
+        // The waiting request must settle without ever opening its own dialogue.
+        expect(completed).toBe(true);
+        await allResolutions;
         expect(dialogues).toHaveLength(1);
         await fixture.handlers.onUnload?.();
     });
@@ -1934,7 +1954,8 @@ describe("interactive conflict resolution feature composition", () => {
         );
 
         (commands[0].editorCallback as (editor: unknown, view: unknown) => void)({}, { file: { path } });
-        await vi.waitFor(() => expect(fixture.services.conflict.ensureAllProcessed).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(fixture.services.conflict.ensureAllProcessed).toHaveBeenCalledOnce();
         await (commands[1].callback as () => Promise<void>)();
         await (commands[2].callback as () => Promise<void>)();
 

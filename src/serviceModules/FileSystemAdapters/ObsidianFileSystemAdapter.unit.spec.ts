@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { App, TAbstractFile, TFile, TFolder } from "obsidian";
 import { FilePathIndex, type FilePath, type PathComparisonSettings } from "@vrtmrz/livesync-commonlib/storage";
 import { ObsidianFileSystemAdapter } from "./ObsidianFileSystemAdapter";
@@ -29,8 +29,8 @@ function getLookup(adapter: ObsidianFileSystemAdapter): TestFileNameLookup | und
     return (adapter as unknown as { fileNameLookup?: TestFileNameLookup }).fileNameLookup;
 }
 
-async function sortedFileNames(lookup: TestFileNameLookup): Promise<FilePath[]> {
-    return (await lookup.getFileNames()).sort();
+async function sortedFileNames(lookup: TestFileNameLookup): Promise<string[]> {
+    return (await lookup.getFileNames()).map(String).sort();
 }
 
 function makeApp(initialFiles: TFile[]) {
@@ -145,7 +145,7 @@ describe("ObsidianFileSystemAdapter file-name lookup", () => {
 
         expect(lookup).toBeDefined();
         mock.files.push(makeFile("notes/second.md"));
-        expect([...(await lookup!.getFileNames({ fresh: true }))].sort()).toEqual([
+        expect((await lookup!.getFileNames({ fresh: true })).map(String).sort()).toEqual([
             "notes/first.md",
             "notes/second.md",
         ]);
@@ -211,7 +211,7 @@ describe("ObsidianFileSystemAdapter file-name lookup", () => {
 
         for (const [policy, expected] of policies) {
             const matches = await lookup.findPathIdentityCandidates(path, policy);
-            expect([...matches].sort()).toEqual([...expected].sort());
+            expect(matches.map(String).sort()).toEqual([...expected].sort());
         }
     });
 

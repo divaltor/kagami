@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
+import { promiseWithResolvers } from "octagonal-wheels/promises";
 import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { sendSignal } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import { JsonResolveModal } from "./JsonResolveModal.ts";
@@ -27,11 +28,14 @@ describe("JsonResolveModal completion", () => {
 
   it("ignores a late selection after cancellation", async () => {
     const filename = ".obsidian/cancelled-once.json" as FilePath;
-    const callback = vi.fn(async () => {});
+    const called = promiseWithResolvers<void>();
+    const callback = vi.fn(async () => {
+      called.resolve();
+    });
     const modal = new JsonResolveModal({} as never, filename, [], callback);
 
     sendSignal(`cancel-internal-conflict:${filename}`);
-    await vi.waitFor(() => expect(callback).toHaveBeenCalledOnce());
+    await called.promise;
     await modal.UICallback("2-stale");
 
     expect(callback).toHaveBeenCalledExactlyOnceWith(undefined);
@@ -45,7 +49,12 @@ describe("JsonResolveModal completion", () => {
     });
     const callback = vi.fn(async () => await gate);
     const modal = new JsonResolveModal({} as never, filename, [], callback);
-    const close = vi.spyOn(modal, "close");
+    const closed = promiseWithResolvers<void>();
+    const close = modal.close.bind(modal);
+    const closeSpy = vi.spyOn(modal, "close").mockImplementation(() => {
+      close();
+      closed.resolve();
+    });
     let completed = false;
     const selected = modal.UICallback("2-kept").then(() => {
       completed = true;
@@ -53,7 +62,8 @@ describe("JsonResolveModal completion", () => {
 
     try {
       sendSignal(`cancel-internal-conflict:${filename}`);
-      await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+      await closed.promise;
+      expect(closeSpy).toHaveBeenCalledOnce();
 
       expect(callback).toHaveBeenCalledExactlyOnceWith("2-kept", undefined);
       expect(completed).toBe(false);

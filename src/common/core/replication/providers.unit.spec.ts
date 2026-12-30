@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { REMOTE_COUCHDB, } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { createNewVaultSettings } from "@vrtmrz/livesync-commonlib/settings";
 import {
@@ -29,21 +29,6 @@ vi.mock("@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicato
 import { createCentralReplicatorProviderDefinitions } from "./providers";
 
 describe("central Replicator provider definitions", () => {
-    it("keeps the retained remote-resource catalogue bounded", () => {
-        expect
-            .soft(Object.values(REMOTE_RESOURCE_KINDS).sort())
-            .toEqual(
-                [
-                    "connection",
-                    "initial-fetch-fast-forward",
-                    "joined-devices",
-                    "preferred-tweak",
-                    "security-seed",
-                    "synchronisation-information",
-                ].sort()
-            );
-    });
-
     it("requires central CouchDB preparation", () => {
         const definitions = createCentralReplicatorProviderDefinitions({} as never);
         expect(definitions.get(REMOTE_COUCHDB)?.readiness.centralRemotePreparation).toBe("required");

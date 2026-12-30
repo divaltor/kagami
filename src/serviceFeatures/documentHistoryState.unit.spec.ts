@@ -5,7 +5,7 @@ import {
     type UXFolderInfo,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "bun:test";
 import { applyHistoryLeaf } from "./documentHistoryState";
 
 vi.mock("@/common/utils", () => ({ isValidPath: () => true }));

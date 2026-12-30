@@ -1,75 +1,27 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
+import { describe, expect, it } from "bun:test";
 import { englishMessageTranslator } from "@vrtmrz/livesync-commonlib/context";
-import { $msg, setLang, translateLiveSyncMessage } from "@/common/translation";
-import { SUPPORTED_I18N_LANGS } from "@/common/rosetta";
-import * as provisional from "@/common/messages/LiveSyncProvisionalMessages";
+import { $msg, translateLiveSyncMessage } from "@/common/translation";
 
-describe("LiveSync-owned translation catalogue", () => {
-    afterEach(() => setLang("def"));
-
-    it("selects a translated language without delegating catalogue ownership to Commonlib", () => {
-        setLang("es");
-
-        expect(translateLiveSyncMessage("moduleCheckRemoteSize.optionIncreaseLimit", { newMax: "800" })).toBe(
-            "aumentar a 800MB"
-        );
-        expect(SUPPORTED_I18N_LANGS).toContain("es");
-    });
-
+describe("English message catalogue", () => {
     it("retains typed placeholder substitution", () => {
-        expect($msg("moduleCheckRemoteSize.optionIncreaseLimit", { newMax: "800" }, "def")).toBe("Increase to 800 MB");
-    });
-
-    it("uses the Simplified Chinese provisional map after switching from English", () => {
-        expect($msg("File identity", {}, "def")).toBe("File identity");
-        setLang("zh");
-        expect($msg("File identity")).toBe("文件标识");
-        expect($msg("Batch database updates in LiveSync mode")).toBe("在 LiveSync 模式下批量更新数据库");
-        expect($msg("More actions for ${DEVICE}", { DEVICE: "phone $&" })).toBe("phone $& 的更多操作");
-        expect($msg("More actions for ${DEVICE}", { DEVICE: "phone" }, "ja")).toBe("phone のその他の操作");
-        setLang("def");
-        expect($msg("File identity")).toBe("File identity");
-    });
-
-    it("falls back to English when a provisional Simplified Chinese translation is missing", () => {
-        const translations = vi.spyOn(provisional, "liveSyncProvisionalChineseMessages", "get").mockReturnValue({});
-        try {
-            setLang("zh");
-            expect($msg("More actions for ${DEVICE}", { DEVICE: "phone" })).toBe("More actions for phone");
-        } finally {
-            translations.mockRestore();
-        }
-    });
-
-    it("selects Traditional Chinese and preserves the English fallback for provisional messages", () => {
-        setLang("zh-tw");
-
-        expect($msg("Display Language")).toBe("顯示語言");
-        expect(translateLiveSyncMessage("Active Remote Type")).toBe("目前使用的遠端類型");
-        expect($msg("This file has unresolved conflicts.")).toBe("This file has unresolved conflicts.");
+        expect($msg("moduleCheckRemoteSize.optionIncreaseLimit", { newMax: "800" })).toBe("Increase to 800 MB");
+        expect($msg("More actions for ${DEVICE}", { DEVICE: "phone $&" })).toBe("More actions for phone $&");
     });
 
     it("keeps the active-file path compatibility warning concise", () => {
         const oversizedComponent = `${"界".repeat(86)} (258 bytes)`;
 
         expect(
-            $msg(
-                "moduleLog.pathComponentTooLong",
-                {
-                    maxBytes: "255",
-                    components: oversizedComponent,
-                },
-                "def"
-            )
+            $msg("moduleLog.pathComponentTooLong", {
+                maxBytes: "255",
+                components: oversizedComponent,
+            })
         ).toBe(
             "This path contains a file or folder name longer than 255 UTF-8 bytes. It may not work on some Android and Linux file systems."
         );
     });
 
-    it("uses Commonlib's canonical English when the application catalogue has no translation", () => {
-        setLang("es");
-
+    it("falls back to Commonlib English when the application catalogue does not override a key", () => {
         expect(translateLiveSyncMessage("Active Remote Type")).toBe(englishMessageTranslator("Active Remote Type"));
     });
 
@@ -79,9 +31,8 @@ describe("LiveSync-owned translation catalogue", () => {
         );
     });
 
-    it("uses LiveSync-owned provisional English without extending Commonlib's message contract", () => {
+    it("resolves application-owned English messages without extending Commonlib", () => {
         expect($msg("This file has unresolved conflicts.")).toBe("This file has unresolved conflicts.");
-        expect($msg("More actions for ${DEVICE}", { DEVICE: "phone" })).toBe("More actions for phone");
         expect($msg("Connection settings")).toBe("Connection settings");
         expect($msg("Saved connections")).toBe("Saved connections");
         expect(

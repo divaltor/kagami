@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { App } from "@/deps";
 import { KAGAMI_SETUP_URI_BASE, normaliseSetupURIForDecode, toKagamiSetupURI } from "./setupUriFormat";
 import { disableOfficialLiveSync, isOfficialLiveSyncEnabled } from "./legacyPluginCoexistence";

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 vi.mock("@/deps.ts", () => ({
   addIcon: vi.fn(),
@@ -110,13 +110,16 @@ function createQueueConfigSync(
 }
 
 afterEach(async () => {
-  for (const configSync of queueOwners.splice(0)) {
-    await configSync.pluginScanProcessor.stop();
+  try {
+    for (const configSync of queueOwners.splice(0)) {
+      await configSync.pluginScanProcessor.stop();
+    }
+    vi.restoreAllMocks();
+    pluginList.set([]);
+    pluginIsEnumerating.set(false);
+  } finally {
+    vi.useRealTimers();
   }
-  vi.restoreAllMocks();
-  pluginList.set([]);
-  pluginIsEnumerating.set(false);
-  vi.useRealTimers();
 });
 
 describe("ConfigSync legacy catalogue queue", () => {
@@ -462,7 +465,7 @@ describe("ConfigSync legacy catalogue queue", () => {
     }
   });
 
-  it("loads legacy catalogue contents through the database with native timers", async () => {
+  it("loads stored legacy catalogue contents through the database after the queue delay", async () => {
     const fixture = await createOptionalFileSyncDatabase();
     const path = "ix:device/PLUGIN_MAIN/native-timers" as FilePathWithPrefix;
     const data = {
@@ -488,7 +491,9 @@ describe("ConfigSync legacy catalogue queue", () => {
         },
       } as unknown as ConstructorParameters<typeof ConfigSync>[0]);
       queueOwners.push(configSync);
+      vi.useFakeTimers();
       await configSync.updatePluginList(false);
+      await vi.advanceTimersByTimeAsync(100);
       await expect(configSync.pluginScanProcessor.waitForIdle()).resolves.toBeUndefined();
       expect(configSync.pluginList).toEqual([
         {
@@ -542,7 +547,6 @@ describe("ConfigSync legacy catalogue queue", () => {
     } as unknown as ConstructorParameters<typeof ConfigSync>[0]);
     queueOwners.push(configSync);
 
-    let drained = false;
     try {
       await configSync.updatePluginList(false);
 
@@ -557,13 +561,9 @@ describe("ConfigSync legacy catalogue queue", () => {
       expect(loadHasStarted).toBe(true);
       expect(configSync.pluginScanProcessor.remaining).toBe(1);
       const drain = configSync.pluginScanProcessor.waitForIdle();
-      void drain.then(() => {
-        drained = true;
-      });
 
       readGate.resolve();
-      await vi.advanceTimersByTimeAsync(1_000);
-      await waitForCondition(() => drained, "The legacy catalogue queue did not drain");
+      await drain;
 
       expect(configSync.pluginList).toEqual([
         {
@@ -577,7 +577,7 @@ describe("ConfigSync legacy catalogue queue", () => {
       expect(get(pluginIsEnumerating)).toBe(false);
     } finally {
       readGate.resolve();
-      await vi.advanceTimersByTimeAsync(1_000);
+      await configSync.pluginScanProcessor.waitForIdle();
     }
   });
 });

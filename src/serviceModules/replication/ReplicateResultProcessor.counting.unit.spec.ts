@@ -1,6 +1,6 @@
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { ReplicateResultProcessor } from "./ReplicateResultProcessor";
 
 describe("ReplicateResultProcessor.withCounting", () => {

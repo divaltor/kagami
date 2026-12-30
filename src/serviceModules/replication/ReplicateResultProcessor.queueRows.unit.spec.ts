@@ -1,6 +1,6 @@
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import type { EntryDoc } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
     createReplicationResultQueueStore,
@@ -10,6 +10,13 @@ import {
 } from "@vrtmrz/livesync-commonlib/replication";
 import { ReplicateResultProcessor } from "./ReplicateResultProcessor";
 import type { ReplicationResultQueue } from "./replicationResultQueueRows";
+
+/** Settles queued work, including the throttled 50 ms queue save, on the fake clock. */
+async function settleQueue(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(50);
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 const LEGACY_KEY = "replicationResultProcessorSnapshot";
 const ROW_PREFIX = "replication-result-queue:v1:";
@@ -145,6 +152,9 @@ const written = (batch: ReplicationResultQueueWrite[]) =>
     );
 
 describe("ReplicateResultProcessor with a row store", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
     it("writes only the rows which changed as items are queued, processed, and completed", async () => {
         const storage = memoryStorage();
         const { processor, save, becomeReady, reflection, reflected, replicationResultCount, setSnapshot } =
@@ -169,7 +179,8 @@ describe("ReplicateResultProcessor with a row store", () => {
         expect(storage.batches[1][0]).toMatchObject({ kind: "upsert", value: { kind: "queued", payload: note("d") } });
 
         becomeReady();
-        await vi.waitFor(() => expect(storage.rows().every((row) => row.kind === "processing")).toBe(true));
+        await settleQueue();
+        expect(storage.rows().every((row) => row.kind === "processing")).toBe(true);
         // Each item moved by rewriting its own row, which kept its ID and order.
         expect(
             storage
@@ -181,7 +192,8 @@ describe("ReplicateResultProcessor with a row store", () => {
         expect(upserts).toHaveLength(8);
 
         release.resolve();
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await settleQueue();
+        expect(replicationResultCount.value).toBe(0);
         await save();
         expect(reflected.sort()).toEqual(["a", "b", "c", "d"]);
         expect(storage.entries.size).toBe(0);
@@ -245,7 +257,8 @@ describe("ReplicateResultProcessor with a row store", () => {
 
         await processor.restoreFromSnapshotOnce();
 
-        await vi.waitFor(() => expect(storage.entries.size).toBe(0));
+        await settleQueue();
+        expect(storage.entries.size).toBe(0);
     });
 
     it("writes a row again after a failed write, and deletes one whose write had an unknown outcome", async () => {
@@ -258,15 +271,16 @@ describe("ReplicateResultProcessor with a row store", () => {
         expect(storage.rows()).toEqual([]);
         storage.failWrites(undefined);
         await save();
-        expect(storage.rows().map((row) => row.payload._id)).toEqual(["a"]);
+        expect(storage.rows().map((row) => String(row.payload._id))).toEqual(["a"]);
 
         // Rows are committed although their writes report a failure, and the items complete before the next save.
         storage.failWrites("after");
         processor.enqueueAll([note("b")]);
         await expect(save()).rejects.toThrow("commit outcome unknown");
-        expect(storage.rows().map((row) => row.payload._id)).toEqual(["a", "b"]);
+        expect(storage.rows().map((row) => String(row.payload._id))).toEqual(["a", "b"]);
         becomeReady();
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await settleQueue();
+        expect(replicationResultCount.value).toBe(0);
         storage.failWrites(undefined);
         await save();
 
@@ -290,7 +304,8 @@ describe("ReplicateResultProcessor with a row store", () => {
         expect(storage.entries.size).toBe(0);
 
         processor.enqueueAll([note("new")]);
-        await vi.waitFor(() => expect(reflected).toEqual(["new"]));
+        await settleQueue();
+        expect(reflected).toEqual(["new"]);
     });
 
     it("leaves the stored queue in place when discarding it fails, and discards it on the next reset", async () => {
@@ -319,7 +334,7 @@ describe("ReplicateResultProcessor with a row store", () => {
         await save();
 
         expect(storage.batches.map(written)).toEqual([[expect.stringMatching(/^queued /)]]);
-        expect(storage.rows().map((row) => row.payload._id)).toEqual(["a", "b", "c"]);
+        expect(storage.rows().map((row) => String(row.payload._id))).toEqual(["a", "b", "c"]);
     });
 
     it("gives a second occurrence of the same document revision a row of its own", async () => {
@@ -331,14 +346,17 @@ describe("ReplicateResultProcessor with a row store", () => {
 
         processor.enqueueAll([document]);
         becomeReady();
-        await vi.waitFor(() => expect(storage.rows().map((row) => row.kind)).toEqual(["processing"]));
+        await settleQueue();
+        expect(storage.rows().map((row) => row.kind)).toEqual(["processing"]);
         processor.enqueueAll([document]);
-        await vi.waitFor(() => expect(storage.rows().map((row) => row.kind)).toEqual(["processing", "processing"]));
+        await settleQueue();
+        expect(storage.rows().map((row) => row.kind)).toEqual(["processing", "processing"]);
 
         expect(new Set(storage.rows().map((row) => row.id)).size).toBe(2);
 
         release.resolve();
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await settleQueue();
+        expect(replicationResultCount.value).toBe(0);
         await save();
         expect(storage.entries.size).toBe(0);
     });

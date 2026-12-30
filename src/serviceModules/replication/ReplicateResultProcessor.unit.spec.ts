@@ -2,7 +2,7 @@ import type { ReflectionRecoveryCapability } from "@vrtmrz/livesync-commonlib/co
 import * as semaphoreModule from "octagonal-wheels/concurrency/semaphore_v2";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
     VERSIONING_DOCID,
     type EntryDoc,
@@ -34,6 +34,11 @@ import { ReplicateResultProcessor } from "./ReplicateResultProcessor";
 vi.mock("octagonal-wheels/concurrency/semaphore_v2", async (importOriginal) => ({
     ...(await importOriginal<typeof import("octagonal-wheels/concurrency/semaphore_v2")>()),
 }));
+
+/** Drain pending promise continuations without waiting on the wall clock. */
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 function note(id: string): PouchDB.Core.ExistingDocument<EntryDoc> {
     return {
@@ -271,7 +276,8 @@ describe("bounded reflection recovery", () => {
         expect(processSynchroniseResult).not.toHaveBeenCalled();
         unavailable = false;
         await processor.retryWaitingReflections("local-database");
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
     });
 
     it("propagates cleanup failure without retaining a completed reflection", async () => {
@@ -384,7 +390,8 @@ describe("bounded reflection recovery", () => {
         expect(processSynchroniseResult).not.toHaveBeenCalled();
         remoteRetryable = true;
         await processor.retryWaitingReflections("remote");
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
     });
 
     it("retains a scan failure before the application is ready", async () => {
@@ -432,7 +439,7 @@ describe("bounded reflection recovery", () => {
         const stopping = processor.stop().then(() => {
             stopped = true;
         });
-        await new Promise((resolve) => setTimeout(resolve, 10));
+        await flushMicrotasks();
         expect(stopped).toBe(false);
         release.resolve();
         await Promise.all([applying, stopping]);
@@ -467,10 +474,9 @@ describe("bounded reflection recovery", () => {
         options.databaseReady = true;
         processor.resumeAfterDatabaseRecovery();
         await processor.retryWaitingReflections("local-database");
-        await vi.waitFor(() => {
-            expect(processSynchroniseResult).toHaveBeenCalledOnce();
-            expect(processor.recovery.list()).toEqual([]);
-        });
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
+        expect(processor.recovery.list()).toEqual([]);
     });
 
     it("does not extend local database recovery to Hidden File Metadata", async () => {
@@ -624,16 +630,15 @@ describe("bounded reflection recovery", () => {
             expect(processor.recovery.list()[0]).toMatchObject({ state: "waiting", reason: "local-database" });
             databaseAvailable = true;
             await processor.retryWaitingReflections("local-database");
-            await vi.waitFor(() => {
-                expect(processSynchroniseResult).toHaveBeenCalledExactlyOnceWith(
-                    expect.objectContaining({ deleted: true, data: "" }),
-                    expect.objectContaining({
-                        target: { documentId: entry._id, revision: entry._rev },
-                        source: "received",
-                    })
-                );
-                expect(processor.recovery.list().some((target) => target.running)).toBe(false);
-            });
+            await flushMicrotasks();
+            expect(processSynchroniseResult).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ deleted: true, data: "" }),
+                expect.objectContaining({
+                    target: { documentId: entry._id, revision: entry._rev },
+                    source: "received",
+                })
+            );
+            expect(processor.recovery.list().some((target) => target.running)).toBe(false);
             expect(readDBEntryFromMeta).not.toHaveBeenCalled();
             if (allowed) {
                 expect(processor.recovery.list()).toEqual([]);
@@ -698,14 +703,15 @@ describe("bounded reflection recovery", () => {
         await checking.promise;
         const manual = processor.recovery.retry([entry._id]);
         try {
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            await flushMicrotasks();
             expect(localDatabase.getRaw).toHaveBeenCalledOnce();
         } finally {
             holdChecks = false;
             releaseCheck.resolve();
             await Promise.all([automatic, manual]);
         }
-        await vi.waitFor(() => expect(processor.recovery.list().every((target) => !target.running)).toBe(true));
+        await flushMicrotasks();
+        expect(processor.recovery.list().every((target) => !target.running)).toBe(true);
     });
 
     it("does not replace a restored different target with a scan failure observed before restoration", async () => {
@@ -759,7 +765,8 @@ describe("bounded reflection recovery", () => {
         expect(processor.recovery.list()).toEqual([]);
         processor.resumeAfterDatabaseRecovery();
         await processor.retryWaitingReflections("local-database");
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(processor.recovery.list()).toEqual([]);
     });
 
@@ -877,16 +884,15 @@ describe("bounded reflection recovery", () => {
             resources: ["remote"],
         });
         await processor.retryWaitingReflections("remote");
-        await vi.waitFor(() => {
-            expect(fail).toHaveBeenCalledTimes(2);
-            expect(replicationResultCount.value).toBe(0);
-            expect(processor.recovery.list()[0]).toMatchObject({
-                reason: "remote",
-                resources: ["remote"],
-                state: "review",
-                automaticAttempted: true,
-                running: false,
-            });
+        await flushMicrotasks();
+        expect(fail).toHaveBeenCalledTimes(2);
+        expect(replicationResultCount.value).toBe(0);
+        expect(processor.recovery.list()[0]).toMatchObject({
+            reason: "remote",
+            resources: ["remote"],
+            state: "review",
+            automaticAttempted: true,
+            running: false,
         });
         await processor.retryWaitingReflections();
         await processor.pauseForDatabaseRecovery();
@@ -917,7 +923,8 @@ describe("bounded reflection recovery", () => {
         });
         try {
             await firstInspection.promise;
-            await vi.waitFor(() => expect(admitted).toBe(true));
+            await flushMicrotasks();
+            expect(admitted).toBe(true);
             expect(processor.recovery.list()).toEqual([
                 expect.objectContaining({ documentId: "admitted-first", automaticAttempted: true, running: true }),
                 expect.objectContaining({ documentId: "admitted-second", automaticAttempted: true, running: true }),
@@ -927,7 +934,8 @@ describe("bounded reflection recovery", () => {
             releaseInspection.resolve();
             await admission;
         }
-        await vi.waitFor(() => expect(processor.recovery.list().every((target) => !target.running)).toBe(true));
+        await flushMicrotasks();
+        expect(processor.recovery.list().every((target) => !target.running)).toBe(true);
     });
 
     it("retains the newer target when an older ordinary read reports its failure late", async () => {
@@ -1029,11 +1037,13 @@ describe("bounded reflection recovery", () => {
         const registration = registerFailure(processor, { _id: entry._id, _rev: entry._rev }, ["remote"], "scan");
         await firstWriteStarted.promise;
         const scheduling = processor.retryWaitingReflections();
-        await vi.waitFor(() => expect(processor.recovery.list()[0]?.automaticAttempted).toBe(true));
+        await flushMicrotasks();
+        expect(processor.recovery.list()[0]?.automaticAttempted).toBe(true);
         expect(read).not.toHaveBeenCalled();
         releaseFirstWrite.resolve();
         await Promise.all([registration, scheduling]);
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await flushMicrotasks();
+        expect(replicationResultCount.value).toBe(0);
         expect(maximumWrites).toBe(1);
         expect(persisted?.pendingReflections?.[0]?.automaticAttempted).toBe(true);
     });
@@ -1063,14 +1073,13 @@ describe("bounded reflection recovery", () => {
         await processor.parseDocumentChange(note("retry-once"));
 
         await Promise.all([processor.retryWaitingReflections(), processor.retryWaitingReflections()]);
-        await vi.waitFor(() => {
-            expect(read).toHaveBeenCalledTimes(2);
-            expect(replicationResultCount.value).toBe(0);
-            expect(processor.recovery.list()[0]).toMatchObject({
-                state: "review",
-                automaticAttempted: true,
-                running: false,
-            });
+        await flushMicrotasks();
+        expect(read).toHaveBeenCalledTimes(2);
+        expect(replicationResultCount.value).toBe(0);
+        expect(processor.recovery.list()[0]).toMatchObject({
+            state: "review",
+            automaticAttempted: true,
+            running: false,
         });
         await processor.retryWaitingReflections();
         await processor.retryWaitingReflections();
@@ -1100,17 +1109,16 @@ describe("bounded reflection recovery", () => {
         await processor.parseDocumentChange(note("recover"));
         await processor.retryWaitingReflections("remote");
 
-        await vi.waitFor(() => {
-            expect(processSynchroniseResult).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({ _id: "recover", _rev: "1-test", data: "x" }),
-                expect.objectContaining({
-                    target: { documentId: "recover", revision: "1-test" },
-                    source: "received",
-                })
-            );
-            expect(processor.recovery.list()).toEqual([]);
-            expect(replicationResultCount.value).toBe(0);
-        });
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ _id: "recover", _rev: "1-test", data: "x" }),
+            expect.objectContaining({
+                target: { documentId: "recover", revision: "1-test" },
+                source: "received",
+            })
+        );
+        expect(processor.recovery.list()).toEqual([]);
+        expect(replicationResultCount.value).toBe(0);
     });
 
     it("does not equate a true file-handler result with confirmed reflection", async () => {
@@ -1122,13 +1130,12 @@ describe("bounded reflection recovery", () => {
         await registerFailure(processor, { _id: entry._id, _rev: entry._rev }, ["remote"], "received");
         await processor.retryWaitingReflections();
 
-        await vi.waitFor(() => {
-            expect(processSynchroniseResult).toHaveBeenCalledOnce();
-            expect(processor.recovery.list()[0]).toMatchObject({
-                state: "review",
-                automaticAttempted: true,
-                running: false,
-            });
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
+        expect(processor.recovery.list()[0]).toMatchObject({
+            state: "review",
+            automaticAttempted: true,
+            running: false,
         });
     });
 
@@ -1158,7 +1165,8 @@ describe("bounded reflection recovery", () => {
         await processor.restoreFromSnapshotOnce();
         await processor.retryWaitingReflections();
 
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await flushMicrotasks();
+        expect(replicationResultCount.value).toBe(0);
         expect(read).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ _id: ordinary._id }), false, true);
         expect(processor.recovery.list()).toEqual([
             expect.objectContaining({
@@ -1188,10 +1196,9 @@ describe("bounded reflection recovery", () => {
         });
         await registerFailure(initial.processor, entry, ["remote"], "received");
         await initial.processor.retryWaitingReflections();
-        await vi.waitFor(() => {
-            expect(initial.processSynchroniseResult).toHaveBeenCalledOnce();
-            expect(initial.replicationResultCount.value).toBe(0);
-        });
+        await flushMicrotasks();
+        expect(initial.processSynchroniseResult).toHaveBeenCalledOnce();
+        expect(initial.replicationResultCount.value).toBe(0);
 
         const inspectReflection = vi.fn(async () => "reflected" as const);
         const restarted = setup({ getSnapshot: async () => atWrite, inspectReflection });
@@ -1230,8 +1237,10 @@ describe("bounded reflection recovery", () => {
         expect(read).toHaveBeenCalledTimes(1);
         allowSave.resolve();
         await scheduling;
-        await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2));
-        await vi.waitFor(() => expect(processor.recovery.list()[0]?.running).toBe(false));
+        await flushMicrotasks();
+        expect(read).toHaveBeenCalledTimes(2);
+        await flushMicrotasks();
+        expect(processor.recovery.list()[0]?.running).toBe(false);
     });
 
     it("retains review work without making an unrecorded automatic request when saving fails", async () => {
@@ -1273,7 +1282,8 @@ describe("bounded reflection recovery", () => {
         await registerFailure(processor, { _id: entry._id, _rev: entry._rev }, ["remote"], "scan");
         await processor.retryWaitingReflections();
 
-        await vi.waitFor(() => expect(processor.recovery.list()).toEqual([]));
+        await flushMicrotasks();
+        expect(processor.recovery.list()).toEqual([]);
         expect(reconcileScannedDocument).toHaveBeenCalledOnce();
         expect(readDBEntryFromMeta).not.toHaveBeenCalled();
         expect(processSynchroniseResult).not.toHaveBeenCalled();
@@ -1304,14 +1314,16 @@ describe("bounded reflection recovery", () => {
         await registerFailure(processor, { _id: current._id, _rev: current._rev }, ["remote"], "received");
         finishOldRead.resolve();
 
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await flushMicrotasks();
+        expect(replicationResultCount.value).toBe(0);
         expect(processor.recovery.list()[0]).toMatchObject({
             revision: current._rev,
             state: "waiting",
             automaticAttempted: false,
             running: false,
         });
-        await vi.waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(read).toHaveBeenCalledTimes(2);
     });
 
     it("allows explicit manual retry without replenishing an exhausted allowance", async () => {
@@ -1320,15 +1332,15 @@ describe("bounded reflection recovery", () => {
         const entry = note("manual");
         await processor.parseDocumentChange(entry);
         await processor.retryWaitingReflections();
-        await vi.waitFor(() => expect(processor.recovery.list()[0]?.running).toBe(false));
+        await flushMicrotasks();
+        expect(processor.recovery.list()[0]?.running).toBe(false);
         await processor.recovery.retry([entry._id]);
-        await vi.waitFor(() => {
-            expect(read).toHaveBeenCalledTimes(3);
-            expect(processor.recovery.list()[0]).toMatchObject({
-                state: "review",
-                automaticAttempted: true,
-                running: false,
-            });
+        await flushMicrotasks();
+        expect(read).toHaveBeenCalledTimes(3);
+        expect(processor.recovery.list()[0]).toMatchObject({
+            state: "review",
+            automaticAttempted: true,
+            running: false,
         });
         await processor.retryWaitingReflections();
         expect(read).toHaveBeenCalledTimes(3);
@@ -1404,7 +1416,8 @@ describe("ReplicateResultProcessor", () => {
             },
         });
         const applying = processor.parseDocumentChange(note("running"));
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         let paused = false;
         const pause = processor.pauseForDatabaseRecovery().then(() => {
             paused = true;
@@ -1418,7 +1431,8 @@ describe("ReplicateResultProcessor", () => {
         await pause;
         expect(processSynchroniseResult).toHaveBeenCalledOnce();
         processor.resumeAfterDatabaseRecovery();
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledTimes(2);
     });
 
     it("retains a terminal transport read failure outside the active queue", async () => {
@@ -1491,7 +1505,8 @@ describe("ReplicateResultProcessor", () => {
         await processor.restoreFromSnapshotOnce();
         expect(getSnapshot).not.toHaveBeenCalled();
         processor.enqueueAll([note("new")]);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(processSynchroniseResult).toHaveBeenCalledWith(
             expect.objectContaining({ path: "new.md" }),
             expect.objectContaining({ target: { documentId: "new", revision: "1-test" }, source: "received" })
@@ -1511,7 +1526,8 @@ describe("ReplicateResultProcessor", () => {
 
         await processor.completeStartupDatabaseReset();
         processor.enqueueAll([note("after-retry")]);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(processSynchroniseResult).toHaveBeenCalledWith(
             expect.objectContaining({ path: "after-retry.md" }),
             expect.objectContaining({
@@ -1530,7 +1546,8 @@ describe("ReplicateResultProcessor", () => {
             },
         });
         processor.enqueueAll([note("unreadable")]);
-        await vi.waitFor(() => expect(onVaultReflectionFailure).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(onVaultReflectionFailure).toHaveBeenCalledOnce();
         expect(processSynchroniseResult).not.toHaveBeenCalled();
     });
 
@@ -1543,7 +1560,8 @@ describe("ReplicateResultProcessor", () => {
             },
         });
         processor.enqueueAll([note("missing-chunks")]);
-        await vi.waitFor(() => expect(onVaultReflectionFailure).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(onVaultReflectionFailure).toHaveBeenCalledOnce();
     });
 
     it("publishes pending received documents synchronously even if snapshot persistence stalls", () => {
@@ -1562,8 +1580,10 @@ describe("ReplicateResultProcessor", () => {
         });
         processor.enqueueAll([note("pending")]);
         expect(replicationResultCount.value).toBe(1);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
-        await vi.waitFor(() => expect(replicationResultCount.value).toBe(0));
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
+        await flushMicrotasks();
+        expect(replicationResultCount.value).toBe(0);
     });
 
     it("reports a failed Vault reflection instead of treating an empty queue as success", async () => {
@@ -1575,8 +1595,10 @@ describe("ReplicateResultProcessor", () => {
             },
         });
         processor.enqueueAll([note("unreflected")]);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledTimes(1));
-        await vi.waitFor(() => expect(onVaultReflectionFailure).toHaveBeenCalledTimes(1));
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledTimes(1);
+        await flushMicrotasks();
+        expect(onVaultReflectionFailure).toHaveBeenCalledTimes(1);
     });
     it("does not add a permanent application block when snapshot recovery fails", async () => {
         const { processor } = setup({
@@ -1602,7 +1624,8 @@ describe("ReplicateResultProcessor", () => {
         });
         await processor.restoreFromSnapshotOnce();
         expect(processor.isSuspended).toBe(false);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(onCloseActiveReplication).not.toHaveBeenCalled();
     });
 
@@ -1612,21 +1635,23 @@ describe("ReplicateResultProcessor", () => {
     ])("does not reflect a replicated colon path into the %s Vault", async (_platform, validatePath) => {
         const path = "Folder/Poem: Example.md" as FilePathWithPrefix;
         const document = { ...note("colon-path"), path };
-        const { readDBEntryFromMeta, isValidPath, processor, processSynchroniseResult } = setup({
-            isValidPath: validatePath,
-        });
+        const { readDBEntryFromMeta, isValidPath, processor, processSynchroniseResult, replicationResultCount } =
+            setup({
+                isValidPath: validatePath,
+            });
 
         processor.enqueueAll([document]);
 
-        await vi.waitFor(() => expect(isValidPath).toHaveBeenCalledWith(path));
-        await vi.waitFor(() => expect(processor["_processingChanges"]).toHaveLength(0));
+        await flushMicrotasks();
+        expect(isValidPath).toHaveBeenCalledWith(path);
+        expect(replicationResultCount.value).toBe(0);
         expect(readDBEntryFromMeta).toHaveBeenCalledWith(expect.objectContaining({ path }), false, true);
         expect(processSynchroniseResult).not.toHaveBeenCalled();
     });
 
     it("resumes another document after in-flight updates to one document fill the application slots", async () => {
         const hotGate = promiseWithResolvers<FileReflectionResult>();
-        const { processor, processSynchroniseResult } = setup({
+        const { processor, processSynchroniseResult, replicationResultCount } = setup({
             processSynchroniseResult: async (entry) => {
                 if ((entry as { _id: string })._id === "hot-queue") return await hotGate.promise;
                 return { status: "completed" };
@@ -1637,20 +1662,18 @@ describe("ReplicateResultProcessor", () => {
                 // A queued duplicate is coalesced; a new notification for a document
                 // already being processed can occupy another application slot.
                 processor.enqueueAll([note("hot-queue")]);
-                await vi.waitFor(() => expect(processor["_processingChanges"]).toHaveLength(index));
+                await flushMicrotasks();
+                expect(replicationResultCount.value).toBe(index);
             }
             processor.enqueueAll([note("unrelated-queue")]);
-            await vi.waitFor(() => {
-                expect(processor["_semaphore"].waiting).toBeGreaterThan(0);
-                expect(processSynchroniseResult).toHaveBeenCalledTimes(1);
-            });
-            expect(processor["_queuedChanges"].map((entry) => entry._id)).toEqual(["unrelated-queue"]);
+            await flushMicrotasks();
+            // All 10 slots are held by the hot document, so the unrelated one is still pending.
+            expect(replicationResultCount.value).toBe(11);
+            expect(processSynchroniseResult).toHaveBeenCalledTimes(1);
         } finally {
             hotGate.resolve({ status: "completed" });
-            await vi.waitFor(() => {
-                expect(processor["_processingChanges"]).toHaveLength(0);
-                expect(processor["_queuedChanges"]).toHaveLength(0);
-            });
+            await flushMicrotasks();
+            expect(replicationResultCount.value).toBe(0);
         }
         expect(processSynchroniseResult).toHaveBeenCalledTimes(11);
         expect(
@@ -1666,32 +1689,38 @@ describe("ReplicateResultProcessor", () => {
     });
 
     it("applies documents held before readiness once the application becomes ready", async () => {
-        const { isReady, processor, processSynchroniseResult } = setup({ applicationReady: false });
+        const { isReady, processor, processSynchroniseResult, replicationResultCount } = setup({
+            applicationReady: false,
+        });
         processor.enqueueAll([note("held")]);
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         expect(processSynchroniseResult).not.toHaveBeenCalled();
-        expect(processor["_queuedChanges"]).toHaveLength(1);
+        expect(replicationResultCount.value).toBe(1);
 
         isReady.mockReturnValue(true);
         processor.continueHeldDocuments();
 
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
-        expect(processor["_queuedChanges"]).toHaveLength(0);
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
+        expect(replicationResultCount.value).toBe(0);
     });
 
     it("keeps an explicit suspension when the application becomes ready", async () => {
-        const { isReady, processor, processSynchroniseResult } = setup({ applicationReady: false });
+        const { isReady, processor, processSynchroniseResult, replicationResultCount } = setup({
+            applicationReady: false,
+        });
         processor.suspend();
         processor.enqueueAll([note("held")]);
 
         isReady.mockReturnValue(true);
         processor.continueHeldDocuments();
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         expect(processSynchroniseResult).not.toHaveBeenCalled();
-        expect(processor["_queuedChanges"]).toHaveLength(1);
+        expect(replicationResultCount.value).toBe(1);
 
         processor.resume();
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
     });
 
     it("applies results in remediation mode, which never reports readiness", () => {
@@ -1718,7 +1747,7 @@ describe("ReplicateResultProcessor", () => {
         setGlobalLogFunction(logger);
         try {
             const maxMTimeForReflectEvents = Date.parse("2026-09-01T00:00:00Z");
-            const { processor, processSynchroniseResult } = setup({
+            const { processor, processSynchroniseResult, replicationResultCount } = setup({
                 applicationReady: false,
                 maxMTimeForReflectEvents,
             });
@@ -1729,10 +1758,8 @@ describe("ReplicateResultProcessor", () => {
             } as PouchDB.Core.ExistingDocument<EntryDoc>;
             processor.enqueueAll([tooRecent]);
 
-            await vi.waitFor(() => {
-                expect(processor["_queuedChanges"]).toHaveLength(0);
-                expect(processor["_processingChanges"]).toHaveLength(0);
-            });
+            await flushMicrotasks();
+            expect(replicationResultCount.value).toBe(0);
             expect(processSynchroniseResult).not.toHaveBeenCalled();
             expect(logger).toHaveBeenCalledWith(
                 expect.stringContaining("modification time (2026-09-01T00:00:00.001Z) exceeding the limit"),
@@ -1755,7 +1782,8 @@ describe("ReplicateResultProcessor", () => {
 
         processor.enqueueAll([versionInfo]);
 
-        await vi.waitFor(() => expect(onCloseActiveReplication).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(onCloseActiveReplication).toHaveBeenCalledOnce();
     });
 
     it("continues applying documents after restoring a legacy local version document", async () => {
@@ -1770,7 +1798,8 @@ describe("ReplicateResultProcessor", () => {
         await processor.restoreFromSnapshotOnce();
         processor.enqueueAll([note("legacy-database-note")]);
 
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(processor.isSuspended).toBe(false);
         expect(onCloseActiveReplication).not.toHaveBeenCalled();
     });
@@ -1787,7 +1816,8 @@ describe("ReplicateResultProcessor", () => {
 
         processor.enqueueAll([versionInfo, note("supported-update")]);
 
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
         expect(onCloseActiveReplication).not.toHaveBeenCalled();
     });
 
@@ -1918,7 +1948,8 @@ describe("ReplicateResultProcessor", () => {
 
         processor.enqueueAll([note("one"), note("two")]);
 
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledTimes(2);
         expect(runBoundedLocalApplicationActivity).toHaveBeenCalledTimes(1);
         expect(runBoundedLocalApplicationActivity).toHaveBeenCalledWith(expect.any(Function), {
             label: "replicated-document-application",
@@ -1927,7 +1958,8 @@ describe("ReplicateResultProcessor", () => {
 
         applying.resolve({ status: "completed" });
 
-        await vi.waitFor(() => expect(activityFinished).toBe(true));
+        await flushMicrotasks();
+        expect(activityFinished).toBe(true);
     });
 
     it("settles local application activity when the final recovery snapshot fails", async () => {
@@ -1942,7 +1974,8 @@ describe("ReplicateResultProcessor", () => {
 
         processor.enqueueAll([note("one")]);
 
-        await vi.waitFor(() => expect(activityFinished).toBe(true));
+        await flushMicrotasks();
+        expect(activityFinished).toBe(true);
     });
 
     it("releases and reacquires local application activity around processing suspension", async () => {
@@ -1956,16 +1989,20 @@ describe("ReplicateResultProcessor", () => {
             completedActivities++;
         });
         processor.enqueueAll([note("one")]);
-        await vi.waitFor(() => expect(processSynchroniseResult).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(processSynchroniseResult).toHaveBeenCalledOnce();
 
         processor.suspend();
-        await vi.waitFor(() => expect(completedActivities).toBe(1));
+        await flushMicrotasks();
+        expect(completedActivities).toBe(1);
 
         processor.resume();
-        await vi.waitFor(() => expect(runBoundedLocalApplicationActivity).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(runBoundedLocalApplicationActivity).toHaveBeenCalledTimes(2);
 
         applying.resolve({ status: "completed" });
-        await vi.waitFor(() => expect(completedActivities).toBe(2));
+        await flushMicrotasks();
+        expect(completedActivities).toBe(2);
     });
 
     it("reports a thrown Vault reflection failure", async () => {
@@ -1980,12 +2017,11 @@ describe("ReplicateResultProcessor", () => {
 
             processor.enqueueAll([note("unreflectable")]);
 
-            await vi.waitFor(() =>
-                expect(log).toHaveBeenCalledWith(
-                    "Not all files could be synchronised. Check the affected files. Generate a report to review the detailed log.",
-                    LOG_LEVEL_NOTICE,
-                    undefined
-                )
+            await flushMicrotasks();
+            expect(log).toHaveBeenCalledWith(
+                "Not all files could be synchronised. Check the affected files. Generate a report to review the detailed log.",
+                LOG_LEVEL_NOTICE,
+                undefined
             );
             expect(log).toHaveBeenCalledWith(
                 "[ReplicateResultProcessor] Live replication could not reflect unreflectable.md from the local database to the Vault; this path remains eligible for a later Vault scan.",

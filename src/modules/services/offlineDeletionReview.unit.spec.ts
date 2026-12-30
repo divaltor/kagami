@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { OfflineDeletionLimitReport } from "@vrtmrz/livesync-commonlib/compat/serviceFeatures/offlineScanner";
-import { setLang } from "@/common/translation";
 import { asInlineCode, askToRecordOfflineDeletionsOnce, listOfflineDeletionPaths } from "./offlineDeletionReview.ts";
 
 type Asked = { message: string; buttons: string[]; options: { defaultAction: string; title: string } };
@@ -23,55 +22,28 @@ const notes = (count: number) => Array.from({ length: count }, (_, i) => `Folder
 const twelve = notes(12);
 
 describe("the dialogue about a stopped start-up scan", () => {
-    afterEach(() => setLang("def"));
-
-    it.each([
-        {
-            lang: "def",
-            title: "Many files are missing from this Vault",
-            keep: "Keep Self-hosted LiveSync stopped",
-            record: "Record the deletions this once",
-            count: "12 files are in the local database but missing from this Vault.",
-            limit: "more than the 10 deletions which Self-hosted LiveSync records without confirmation",
-            more: "…and 2 more",
-            all: "All 12 paths",
-            after: "If the Vault folder is incomplete",
-        },
-        {
-            lang: "ko",
-            title: "이 보관함에서 없어진 파일이 많습니다",
-            keep: "Self-hosted LiveSync를 멈춘 채로 두기",
-            record: "이번만 삭제로 기록",
-            count: "이 보관함에 없는 파일이 12개입니다.",
-            limit: "확인 없이 기록하는 삭제 한도(10개)보다",
-            more: "…외 2개",
-            all: "전체 경로 12개",
-            after: "백업 복원이나 클라우드 폴더 동기화가 덜 끝나서",
-        },
-    ] as const)("gives the number, the limit, and every path ($lang)", async (expected) => {
-        setLang(expected.lang);
-
+    it("gives the number, the limit, and every path", async () => {
         const { message, buttons, options } = await ask(twelve);
 
-        expect(options.title).toBe(expected.title);
-        expect(buttons).toEqual([expected.keep, expected.record]);
+        expect(options.title).toBe("Many files are missing from this Vault");
+        expect(buttons).toEqual(["Keep Self-hosted LiveSync stopped", "Record the deletions this once"]);
         expect(message).not.toMatch(/\$\{[^}]*\}/);
-        expect(message).toContain(expected.count);
-        expect(message).toContain(expected.limit);
+        expect(message).toContain("12 files are in the local database but missing from this Vault.");
+        expect(message).toContain("more than the 10 deletions which Self-hosted LiveSync records without confirmation");
         // The first ten paths, how many more there are, and a folded list of all twelve, in this order.
         const lines = message.split("\n");
         const first = lines.indexOf("- `Folder/note-1.md`");
         expect(lines.slice(first, first + 14)).toEqual([
             ...twelve.slice(0, 10).map((path) => `- \`${path}\``),
             "",
-            expected.more,
+            "…and 2 more",
             "",
-            `> [!DETAILS]- ${expected.all}`,
+            "> [!DETAILS]- All 12 paths",
         ]);
         expect(lines.slice(first + 14, first + 26)).toEqual(twelve.map((path) => `> - \`${path}\``));
         // An empty line ends the folded list, so the text which follows is not part of it.
         expect(lines[first + 26]).toBe("");
-        expect(lines[first + 27].startsWith(expected.after)).toBe(true);
+        expect(lines[first + 27].startsWith("If the Vault folder is incomplete")).toBe(true);
     });
 
     it("shows all 1000 paths when the folded list is exactly full", async () => {

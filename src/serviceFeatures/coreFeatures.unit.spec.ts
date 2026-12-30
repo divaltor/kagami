@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { ServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import { LiveSyncBaseCore, type LiveSyncCoreFeatureViews } from "@/LiveSyncBaseCore";
 import type { InjectableServiceHub } from "@vrtmrz/livesync-commonlib/compat/services/implements/injectable/InjectableServiceHub";
@@ -128,7 +128,7 @@ describe("core feature composition", () => {
     expect(preparedHost.services.replication).toBe(fixture.hub.replication);
     expect(preparedHost.services).not.toHaveProperty("keyValueDB");
     expect(preparedHost.services).not.toHaveProperty("conflict");
-    expect(preparedHost.serviceModules.replicateResultProcessor).toBe(
+    expect<unknown>(preparedHost.serviceModules.replicateResultProcessor).toBe(
       fixture.holder.serviceModules?.replicateResultProcessor,
     );
     expect(Object.keys(preparedHost.serviceModules).sort()).toEqual(["rebuilder", "replicateResultProcessor"]);

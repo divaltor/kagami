@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 
 vi.mock("octagonal-wheels/number", () => ({
     sizeToHumanReadable: vi.fn((value: number) => `${value} B`),
@@ -166,26 +166,6 @@ describe("LocalDatabaseMaintenance prerequisites", () => {
             applyPartial,
         });
 
-        expect(askSelectStringDialogue).not.toHaveBeenCalled();
-        expect(applyPartial).not.toHaveBeenCalled();
-    });
-
-    it("retirement guard: ignores the obsolete fixed-revision key as a maintenance prerequisite", async () => {
-        const { settings, askSelectStringDialogue, applyPartial } = createPrerequisites({
-            doNotUseFixedRevisionForChunks: false,
-            readChunksOnline: false,
-        });
-
-        const result = await ensureLocalDatabaseMaintenancePrerequisites({
-            operationName: "Garbage Collection",
-            settings: {
-                readChunksOnline: settings.readChunksOnline,
-            },
-            askSelectStringDialogue,
-            applyPartial,
-        });
-
-        expect(result).toBe(true);
         expect(askSelectStringDialogue).not.toHaveBeenCalled();
         expect(applyPartial).not.toHaveBeenCalled();
     });

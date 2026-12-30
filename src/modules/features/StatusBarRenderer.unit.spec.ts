@@ -1,5 +1,5 @@
 import { SENT_ARROW_ICON } from "./statusIcons.ts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { createStatusBarRenderer, createStatusLineRenderer, type StatusBarPart } from "./StatusBarRenderer.ts";
 

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { createLiveSyncEventHub } from "@vrtmrz/livesync-commonlib/context";
 import type { DatabaseUse } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import type { FilePath } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
     StorageEventManagerBase,

@@ -11,7 +11,7 @@ export abstract class AbstractModule<
         IMinimumLiveSyncCommands
     >,
 > {
-    _log = createInstanceLogFunction(this.constructor.name, this.services.API);
+    _log: ReturnType<typeof createInstanceLogFunction>;
     get services() {
         if (!this.core._services) {
             throw new Error("Services are not ready yet.");
@@ -19,10 +19,10 @@ export abstract class AbstractModule<
         return this.core._services;
     }
 
-    addCommand = this.services.API.addCommand.bind(this.services.API);
-    registerView = this.services.API.registerWindow.bind(this.services.API);
-    addRibbonIcon = this.services.API.addRibbonIcon.bind(this.services.API);
-    registerObsidianProtocolHandler = this.services.API.registerProtocolHandler.bind(this.services.API);
+    addCommand: T["services"]["API"]["addCommand"];
+    registerView: T["services"]["API"]["registerWindow"];
+    addRibbonIcon: T["services"]["API"]["addRibbonIcon"];
+    registerObsidianProtocolHandler: T["services"]["API"]["registerProtocolHandler"];
 
     get localDatabase() {
         return this.core.localDatabase;
@@ -46,6 +46,11 @@ export abstract class AbstractModule<
         // Override if needed.
     }
     constructor(public core: T) {
+        this._log = createInstanceLogFunction(this.constructor.name, this.services.API);
+        this.addCommand = this.services.API.addCommand.bind(this.services.API);
+        this.registerView = this.services.API.registerWindow.bind(this.services.API);
+        this.addRibbonIcon = this.services.API.addRibbonIcon.bind(this.services.API);
+        this.registerObsidianProtocolHandler = this.services.API.registerProtocolHandler.bind(this.services.API);
         Logger(`[${this.constructor.name}] Loaded`, LOG_LEVEL_VERBOSE);
     }
     saveSettings(): Promise<void> {

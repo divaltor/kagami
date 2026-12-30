@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import PouchDB from "pouchdb-core";
 import HttpPouch from "pouchdb-adapter-http";
 import MemoryAdapter from "pouchdb-adapter-memory";

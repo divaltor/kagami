@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "bun:test";
 import type { LoadedEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { isValidPath } from "@/common/utils";
 import { saveHistoryCopy } from "./documentHistoryCopy";

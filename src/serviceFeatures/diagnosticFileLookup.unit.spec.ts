@@ -1,5 +1,5 @@
 import { createDiagnosticNameMapper } from "@vrtmrz/livesync-commonlib/diagnostics";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { LiveSyncLocalDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/LiveSyncLocalDB";
 import { buildPseudonymousFileReport, findDiagnosticFiles, showDiagnosticFileLookup } from "./diagnosticFileLookup";
 import type { DiagnosticFileLookupDialogOptions } from "./diagnosticFileLookupTypes";

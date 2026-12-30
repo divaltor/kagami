@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { IDBKeyValueDatabase } from "@/common/KeyValueDBv2";
 import { ObsidianPendingStorageEventStore } from "./ObsidianPendingStorageEventStore";
 import {

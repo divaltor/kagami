@@ -1,5 +1,5 @@
 import type { LoadedEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { inspectReflection } from "./replicateResultContext";
 
 function entry(overrides: Partial<LoadedEntry> = {}): LoadedEntry {

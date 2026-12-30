@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { LiveSyncLocalDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/LiveSyncLocalDB";
 import {
     DEFAULT_SETTINGS,
@@ -236,10 +236,7 @@ describe("database diagnostic host composition", () => {
         data.settings.couchDB_DBNAME = "private-database";
         data.settings.useRequestAPI = true;
         data.fetch
-            .mockImplementationOnce(async () => {
-                await new Promise((resolve) => setTimeout(resolve, 2));
-                return { ok: false, status: 503 } as Response;
-            })
+            .mockResolvedValueOnce({ ok: false, status: 503 } as Response)
             .mockRejectedValue(new Error("simulated diagnostic request failure"));
 
         diagnosticsMocks.analyseOptions.mockClear();
@@ -260,6 +257,8 @@ describe("database diagnostic host composition", () => {
 
     it("logs cumulative HTTP dispatch, failure, and duration counters for remote inspection", async () => {
         const log = vi.spyOn(console, "log").mockImplementation(() => {});
+        let now = 0;
+        const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
 
         try {
             const nonOk = fixture();
@@ -267,7 +266,7 @@ describe("database diagnostic host composition", () => {
             nonOk.settings.couchDB_DBNAME = "private-database";
             nonOk.settings.useRequestAPI = true;
             nonOk.fetch.mockImplementation(async () => {
-                await new Promise((resolve) => setTimeout(resolve, 2));
+                now += 2;
                 return { ok: false, status: 503 } as Response;
             });
             await runDatabaseDiagnostic(nonOk.host, "integrity", "pseudonym");
@@ -302,6 +301,7 @@ describe("database diagnostic host composition", () => {
                 if (index === 0) expect(Number(match![3])).toBeGreaterThan(0);
             }
         } finally {
+            clock.mockRestore();
             log.mockRestore();
         }
     });

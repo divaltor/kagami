@@ -13,8 +13,7 @@ import {
     type AllBooleanItemKey as CommonlibAllBooleanItemKey,
 } from "@vrtmrz/livesync-commonlib/compat/common/settingConstants";
 import type { ConfigurationItem } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import type { AllMessageKeys } from "@/common/rosetta";
-import type { LiveSyncMessageTranslator } from "@/common/translation";
+import type { AllMessageKeys, LiveSyncMessageTranslator } from "@/common/translation";
 import { translateLiveSyncMessage } from "@/common/translation";
 import {
     DEFAULT_SYNC_GUARD_SETTINGS,

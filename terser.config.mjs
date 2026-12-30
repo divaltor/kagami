@@ -18,7 +18,7 @@ const terserOption = {
         // indent_level: 2,
         // beautify: true,
         comments: "some",
-        ecma: 2018,
+        ecma: 2020,
         preamble: banner,
         webkit: true,
     },
@@ -44,7 +44,7 @@ const terserOption = {
         lhs_constants: true,
         hoist_props: true,
         side_effects: true,
-        ecma: 2018,
+        ecma: 2020,
         // hoist_vars: true,
         // hoist_funs: true,
         if_return: true,
@@ -67,7 +67,7 @@ const terserOption = {
         eval: false,
     },
 
-    ecma: 2018, // specify one of: 5, 2015, 2016, etc.
+    ecma: 2020, // specify one of: 5, 2015, 2016, etc.
     enclose: false, // or specify true, or "args:values"
     keep_classnames: true,
     keep_fnames: true,

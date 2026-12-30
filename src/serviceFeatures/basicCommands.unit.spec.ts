@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { ICommandCompat } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
 import {
     REPLICATION_PROGRESS_PRESENTATIONS,
@@ -6,6 +6,10 @@ import {
 } from "@vrtmrz/livesync-commonlib/replication";
 import { copyFileDatabaseInfo } from "./fileDatabaseInfo";
 import { useBasicCommandsFeature, type BasicCommandsHost } from "./basicCommands";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 vi.mock("./fileDatabaseInfo", () => ({
     copyFileDatabaseInfo: vi.fn(async () => true),
@@ -197,10 +201,9 @@ describe("useBasicCommandsFeature", () => {
 
         fixture.getCommand("livesync-scan-files").checkCallback?.(false);
         fixture.getCommand("livesync-abortsync").checkCallback?.(false);
-        await vi.waitFor(() => {
-            expect(fixture.services.vault.scanVault).toHaveBeenCalledWith(true);
-            expect(fixture.services.replication.stopActiveTransfer).toHaveBeenCalledOnce();
-        });
+        await flushMicrotasks();
+        expect(fixture.services.vault.scanVault).toHaveBeenCalledWith(true);
+        expect(fixture.services.replication.stopActiveTransfer).toHaveBeenCalledOnce();
     });
 
     it("copies active-file database information through a narrow structural adapter", async () => {
@@ -213,10 +216,11 @@ describe("useBasicCommandsFeature", () => {
         expect(copyFileDatabaseInfo).not.toHaveBeenCalled();
         dump.checkCallback?.(false);
 
-        await vi.waitFor(() => expect(copyFileDatabaseInfo).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(copyFileDatabaseInfo).toHaveBeenCalledOnce();
         const [adapter, path] = vi.mocked(copyFileDatabaseInfo).mock.calls[0] ?? [];
         expect(path).toBe("note.md");
-        expect(adapter).toEqual({
+        expect<unknown>(adapter).toEqual({
             localDatabase: fixture.services.database.localDatabase,
             services: {
                 path: fixture.services.path,
@@ -243,7 +247,8 @@ describe("useBasicCommandsFeature", () => {
             .mockReturnValueOnce("selected.md")
             .mockReturnValue("later.md");
         expect(dump.checkCallback?.(false)).toBe(true);
-        await vi.waitFor(() => expect(copyFileDatabaseInfo).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(copyFileDatabaseInfo).toHaveBeenCalledOnce();
         expect(fixture.services.vault.getActiveFilePath).toHaveBeenCalledOnce();
         expect(vi.mocked(copyFileDatabaseInfo).mock.calls[0][1]).toBe("selected.md");
 

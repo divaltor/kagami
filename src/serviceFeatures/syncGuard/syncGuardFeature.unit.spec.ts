@@ -6,7 +6,7 @@ import {
     EVENT_SYNC_GUARD_PREFERENCES_CHANGED,
     EVENT_VAULT_REFLECTION_FAILED,
 } from "@/common/events";
-import { describe, afterEach, expect, it, vi } from "vitest";
+import { describe, afterEach, expect, it, vi } from "bun:test";
 import { useSyncGuardFeature } from "./index";
 import type { SyncGuardPresentation } from "./SyncGuardState";
 

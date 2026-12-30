@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from "bun:test";
 import type {
     NecessaryServices,
     NecessaryServicesInterfaces,

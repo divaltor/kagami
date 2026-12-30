@@ -1,11 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const requireApiVersionMock = vi.hoisted(() => vi.fn<(version: string) => boolean>());
-
-vi.mock("@/deps.ts", () => ({
-    requireApiVersion: requireApiVersionMock,
-}));
-
+import { describe, expect, it, vi } from "bun:test";
 import {
     DOCUMENT_HISTORY_PREFERENCE_KEYS,
     loadDocumentHistoryPreference,
@@ -20,24 +13,7 @@ function createAppStorage() {
 }
 
 describe("document history preferences", () => {
-    beforeEach(() => {
-        requireApiVersionMock.mockReset();
-    });
-
-    it("falls back without accessing Vault local storage on older Obsidian versions", () => {
-        requireApiVersionMock.mockReturnValue(false);
-        const app = createAppStorage();
-
-        expect(loadDocumentHistoryPreference(app as never, DOCUMENT_HISTORY_PREFERENCE_KEYS.highlightDiff)).toBe(false);
-        saveDocumentHistoryPreference(app as never, DOCUMENT_HISTORY_PREFERENCE_KEYS.diffOnly, true);
-
-        expect(requireApiVersionMock).toHaveBeenCalledWith("1.8.7");
-        expect(app.loadLocalStorage).not.toHaveBeenCalled();
-        expect(app.saveLocalStorage).not.toHaveBeenCalled();
-    });
-
-    it("loads and saves Vault-scoped preferences when the API is available", () => {
-        requireApiVersionMock.mockReturnValue(true);
+    it("loads and saves Vault-scoped preferences", () => {
         const app = createAppStorage();
         app.loadLocalStorage.mockReturnValue("1");
 

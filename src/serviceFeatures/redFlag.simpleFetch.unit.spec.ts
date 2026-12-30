@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
 import { FullScanModes } from "@vrtmrz/livesync-commonlib/compat/serviceFeatures/offlineScanner";
-import { $msg, setLang } from "@/common/translation";
+import { $msg } from "@/common/translation";
 import { askSimpleFetchMode } from "./redFlag.simpleFetch";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/settings";
 import { FlagFilesHumanReadable } from "@vrtmrz/livesync-commonlib/compat/common/models/redflag.const";
@@ -55,12 +55,9 @@ async function createHost(savedChoice?: string) {
     return { host, confirmWithMessage, smallConfig, config, files, storage, flagPath, rememberedMarkdown, settings };
 }
 
-afterEach(() => setLang("def"));
-
-describe("Fast Setup translated choices", () => {
-    it("uses the current language after the module has loaded and saves stable choice values", async () => {
+describe("Fast Setup choice persistence", () => {
+    it("saves stable choice values from the two-stage dialogue", async () => {
         const { host, confirmWithMessage, files, flagPath } = await createHost();
-        setLang("es");
         confirmWithMessage.mockImplementation(async (_title, _message, buttons) => buttons[1]);
 
         await expect(askSimpleFetchMode(host)).resolves.toEqual({
@@ -70,10 +67,9 @@ describe("Fast Setup translated choices", () => {
 
         const [title, message, buttons] = confirmWithMessage.mock.calls[0];
         expect(title).toBe($msg("Data retrieval scheduled"));
-        expect(buttons[1]).toBe($msg(REMOTE_WINS));
-        expect(buttons[1]).not.toBe(REMOTE_WINS);
-        expect(message).toContain($msg(REMOTE_WINS));
-        expect(confirmWithMessage.mock.calls[1][2][1]).toBe($msg(KEEP_LOCAL));
+        expect(buttons[1]).toBe(REMOTE_WINS);
+        expect(message).toContain(REMOTE_WINS);
+        expect(confirmWithMessage.mock.calls[1][2][1]).toBe(KEEP_LOCAL);
         expect(readFetchFlagState(files.get(flagPath)!)).toMatchObject({
             stage1: REMOTE_WINS,
             stage2: KEEP_LOCAL,
@@ -133,25 +129,23 @@ describe("Fast Setup translated choices", () => {
         expect(storage.writeFileAuto).not.toHaveBeenCalled();
     });
 
-    it("confirms stable flag choices while displaying Spanish", async () => {
+    it("confirms stable saved flag choices", async () => {
         const { host, confirmWithMessage, files, flagPath, rememberedMarkdown } = await createHost();
         files.set(flagPath, rememberedMarkdown);
-        setLang("es");
         confirmWithMessage.mockImplementationOnce(async (_title, _message, buttons) => buttons[0]);
         await expect(askSimpleFetchMode(host)).resolves.toEqual({
             mode: "remote-only",
             options: { mode: FullScanModes.DB_APPLY, extraOnRemote: undefined },
         });
         expect(confirmWithMessage).toHaveBeenCalledOnce();
-        expect(confirmWithMessage.mock.calls[0][1]).toContain($msg(REMOTE_WINS));
-        expect(confirmWithMessage.mock.calls[0][1]).toContain($msg(KEEP_LOCAL));
+        expect(confirmWithMessage.mock.calls[0][1]).toContain(REMOTE_WINS);
+        expect(confirmWithMessage.mock.calls[0][1]).toContain(KEEP_LOCAL);
         expect(files.get(flagPath)).toBe(rememberedMarkdown);
     });
 
     it("asks again instead of migrating the previous localStorage choice", async () => {
         const savedChoice = JSON.stringify({ stage1: REMOTE_WINS, stage2: KEEP_LOCAL });
         const { host, confirmWithMessage, config, smallConfig } = await createHost(savedChoice);
-        setLang("es");
         confirmWithMessage.mockImplementation(async (_title, _message, buttons) => buttons[3]);
         await expect(askSimpleFetchMode(host)).resolves.toBe("cancelled");
         expect(confirmWithMessage).toHaveBeenCalledOnce();
@@ -159,54 +153,14 @@ describe("Fast Setup translated choices", () => {
         expect(smallConfig.get("simple-fetch-mode")).toBe(savedChoice);
     });
 
-    it("uses the new language in the second dialogue without changing the first choice", async () => {
+    it("recognises the cancellation choice without mutating the flag file", async () => {
         const { host, confirmWithMessage, files, flagPath } = await createHost();
-        setLang("def");
-        confirmWithMessage
-            .mockImplementationOnce(async (_title, _message, buttons) => {
-                setLang("es");
-                return buttons[1];
-            })
-            .mockImplementationOnce(async (_title, _message, buttons) => buttons[1]);
-
-        await expect(askSimpleFetchMode(host)).resolves.toMatchObject({ mode: "remote-only" });
-
-        expect(confirmWithMessage.mock.calls[0][2][1]).toBe(REMOTE_WINS);
-        expect(confirmWithMessage.mock.calls[1][2][1]).toBe($msg(KEEP_LOCAL));
-        expect(readFetchFlagState(files.get(flagPath)!)).toMatchObject({
-            stage1: REMOTE_WINS,
-            stage2: KEEP_LOCAL,
-        });
-    });
-
-    it("recognises the translated cancellation choice", async () => {
-        const { host, confirmWithMessage, files, flagPath } = await createHost();
-        setLang("es");
         confirmWithMessage.mockImplementationOnce(async (_title, _message, buttons) => buttons[3]);
 
         await expect(askSimpleFetchMode(host)).resolves.toBe("cancelled");
 
-        expect(confirmWithMessage.mock.calls[0][2][3]).toBe($msg("Cancel"));
+        expect(confirmWithMessage.mock.calls[0][2][3]).toBe("Cancel");
         expect(files.get(flagPath)).toBe("");
-    });
-
-    it("saves English-compatible values when the module initially loads in Spanish", async () => {
-        vi.resetModules();
-        const translation = await import("@/common/translation");
-        translation.setLang("es");
-        const { askSimpleFetchMode: askAfterSpanishStartup } = await import("./redFlag.simpleFetch");
-        const { host, confirmWithMessage, files, flagPath } = await createHost();
-        confirmWithMessage.mockImplementation(async (_title, _message, buttons) => buttons[1]);
-
-        try {
-            await expect(askAfterSpanishStartup(host)).resolves.toMatchObject({ mode: "remote-only" });
-            expect(readFetchFlagState(files.get(flagPath)!)).toMatchObject({
-                stage1: REMOTE_WINS,
-                stage2: KEEP_LOCAL,
-            });
-        } finally {
-            translation.setLang("def");
-        }
     });
 });
 

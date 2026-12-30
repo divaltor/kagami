@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { ConnectionStringParser } from "@vrtmrz/livesync-commonlib/compat/common/ConnectionString";
 import { DEFAULT_SETTINGS, REMOTE_COUCHDB, RemoteTypes } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { assertCouchDBSettings, omitUnsupportedRemoteSettings } from "./remoteConfiguration";

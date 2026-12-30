@@ -1,6 +1,6 @@
 import { ItemView, WorkspaceLeaf } from "@/deps.ts";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
-import { $msg, currentLang as lang } from "@/common/translation";
+import { $msg } from "@/common/translation";
 import { logMessages } from "@vrtmrz/livesync-commonlib/compat/mock_and_interop/stores";
 import { reactive, type ReactiveInstance } from "octagonal-wheels/dataobject/reactive";
 import { Logger } from "@vrtmrz/livesync-commonlib/compat/common/logger";
@@ -52,14 +52,14 @@ export class LogPaneView extends ItemView {
       input.addEventListener("change", () => onChange(input.checked));
       label.createSpan({ text });
     };
-    toggle($msg("logPane.wrap", {}, lang), this.wrapRight, (checked) => {
+    toggle($msg("logPane.wrap"), this.wrapRight, (checked) => {
       this.wrapRight = checked;
       this.logEl?.querySelectorAll("pre").forEach((pre) => this.applyWrap(pre));
     });
-    toggle($msg("logPane.autoScroll", {}, lang), this.autoScroll, (checked) => (this.autoScroll = checked));
-    toggle($msg("logPane.pause", {}, lang), this.suspended, (checked) => (this.suspended = checked));
+    toggle($msg("logPane.autoScroll"), this.autoScroll, (checked) => (this.autoScroll = checked));
+    toggle($msg("logPane.pause"), this.suspended, (checked) => (this.suspended = checked));
     row
-      .createEl("button", { text: $msg("Close", {}, lang), attr: { type: "button" } })
+      .createEl("button", { text: $msg("Close"), attr: { type: "button" } })
       .addEventListener("click", () => this.leaf.detach());
 
     this.logEl = pane.createDiv({ cls: "log kagami-log-output" });
@@ -69,7 +69,7 @@ export class LogPaneView extends ItemView {
     onChanged(source);
     source.onChanged(onChanged);
     this.unsubscribe = () => source.offChanged(onChanged);
-    Logger($msg("logPane.logWindowOpened", {}, lang));
+    Logger($msg("logPane.logWindowOpened"));
   }
 
   override async onClose() {

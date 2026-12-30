@@ -65,7 +65,6 @@ export default defineConfig({
     "esbuild.config.mjs",
     "terser.config.mjs",
     "version-bump.mjs",
-    "vitest.config.*.ts",
     "test/**",
     "utils/**",
     "_tools/**",
@@ -130,7 +129,6 @@ export default defineConfig({
     "eslint/no-new": "off",
     "eslint/no-void": "off",
     "unicorn/prefer-dom-node-remove": "off",
-    // tsconfig.json targets ES2018 lib (no ES2021 String.prototype.replaceAll).
     "unicorn/prefer-string-replace-all": "off",
   },
 });

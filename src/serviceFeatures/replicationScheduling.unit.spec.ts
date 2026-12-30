@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createLiveSyncEventHub } from "@vrtmrz/livesync-commonlib/context";
 import { DEFAULT_SETTINGS, } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { NO_INTERACTION, type ReplicationOutcome } from "@vrtmrz/livesync-commonlib/replication";
@@ -12,6 +12,10 @@ import {
     useReplicationScheduling,
     type ReplicationSchedulingTimer,
 } from "./replicationScheduling";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 function createDeferred<T>() {
     let resolve!: (value: T) => void;
@@ -64,7 +68,8 @@ describe("replication scheduling context", () => {
 
         expect(resumeReplicationScheduling(context)).toBeUndefined();
 
-        await vi.waitFor(() => expect(replicateUnattended).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(replicateUnattended).toHaveBeenCalledOnce();
         expect(replicateUnattended).toHaveBeenCalledWith({
             trigger: "resume",
             interaction: NO_INTERACTION,
@@ -93,7 +98,8 @@ describe("replication scheduling context", () => {
         expect(timer.enable).not.toHaveBeenCalled();
 
         continuous.resolve({ status: "completed" });
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledOnce();
     });
 
     it("restores Periodic and falls back to OneShot when Continuous is not applicable", async () => {
@@ -109,7 +115,8 @@ describe("replication scheduling context", () => {
 
         resumeReplicationScheduling(context);
 
-        await vi.waitFor(() => expect(replicateUnattended).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(replicateUnattended).toHaveBeenCalledOnce();
         expect(timer.enable).toHaveBeenCalledWith(45_000);
     });
 
@@ -118,7 +125,8 @@ describe("replication scheduling context", () => {
 
         resumeReplicationScheduling(context);
 
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledOnce();
         expect(replicateUnattended).not.toHaveBeenCalled();
     });
 
@@ -131,7 +139,8 @@ describe("replication scheduling context", () => {
 
         resumeReplicationScheduling(context);
 
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledOnce();
         expect(replicateUnattended).not.toHaveBeenCalled();
     });
 
@@ -145,7 +154,8 @@ describe("replication scheduling context", () => {
 
         expect(replicateUnattended).toHaveBeenCalledOnce();
         replication.resolve({ status: "completed" });
-        await vi.waitFor(() => expect(replicateUnattended).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(replicateUnattended).toHaveBeenCalledOnce();
     });
 
     it("runs a fresh lifecycle generation instead of applying a stale Continuous fallback", async () => {
@@ -166,7 +176,8 @@ describe("replication scheduling context", () => {
             reason: "capability-not-applicable",
         });
 
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledTimes(2);
         expect(replicateUnattended).not.toHaveBeenCalled();
         expect(timer.enable).not.toHaveBeenCalled();
     });
@@ -195,7 +206,8 @@ describe("replication scheduling context", () => {
         markInitialOneShotSatisfied(context);
         resumeReplicationScheduling(context);
 
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledOnce();
         expect(replicateUnattended).not.toHaveBeenCalled();
     });
 
@@ -208,11 +220,13 @@ describe("replication scheduling context", () => {
 
         markInitialOneShotSatisfied(context);
         resumeReplicationScheduling(context);
-        await vi.waitFor(() => expect(log).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(log).toHaveBeenCalledOnce();
 
         resumeReplicationScheduling(context);
 
-        await vi.waitFor(() => expect(startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(startContinuous).toHaveBeenCalledTimes(2);
         expect(replicateUnattended).toHaveBeenCalledOnce();
     });
 
@@ -342,7 +356,8 @@ describe("replication scheduling serviceFeature", () => {
         ]);
 
         await expect(handlers.resumed()).resolves.toBe(true);
-        await vi.waitFor(() => expect(replicateUnattended).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(replicateUnattended).toHaveBeenCalledOnce();
 
         replicateUnattended.mockClear();
         await periodicProcess();

@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
     canProceedWithCouchDB,
     confirmCouchDBConnection,

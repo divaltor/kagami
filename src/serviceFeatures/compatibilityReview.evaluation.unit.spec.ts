@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { InjectableReplicationService } from "@vrtmrz/livesync-commonlib/compat/services/implements/injectable/InjectableReplicationService";
 import { ServiceContext } from "@vrtmrz/livesync-commonlib/compat/services/base/ServiceBase";
 import { evaluateCompatibilityPause, legacyDatabaseCompatibilityVersionKey } from "./compatibilityReview.evaluation.ts";
@@ -158,7 +158,7 @@ describe("database compatibility evaluation", () => {
             legacyReviewMessage: "",
         });
 
-        expect(result.pause?.reasons).toContainEqual({
+        expect<readonly unknown[] | undefined>(result.pause?.reasons).toContainEqual({
             source: "settings-schema",
             sourceVersion: 9,
             currentVersion: 10,

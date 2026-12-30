@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import PouchDB from "pouchdb-core";
 import MemoryAdapter from "pouchdb-adapter-memory";
-import { vi } from "vitest";
+import { vi } from "bun:test";
 import {
     DEFAULT_SETTINGS,
     type EntryDoc,

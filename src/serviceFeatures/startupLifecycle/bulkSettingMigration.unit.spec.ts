@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { migrateBulkSendSetting, type BulkSettingMigrationDependencies } from "./bulkSettingMigration";
 
 function createDependencies(settings: { sendChunksBulk: boolean; sendChunksBulkMaxSize: number }) {

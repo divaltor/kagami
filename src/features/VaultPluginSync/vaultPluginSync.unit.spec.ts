@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import type { App } from "@/deps.ts";
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import {
@@ -71,7 +71,7 @@ describe("vaultPluginSync", () => {
   it("disables syncInternalFiles when both Obsidian settings and all plugins are off", () => {
     const patch = buildVaultPluginSyncPatch({ syncObsidianSettings: false, syncedPluginIds: [] }, ".obsidian");
     expect(patch.syncInternalFiles).toBe(false);
-    expect(patch.syncInternalFilesTargetPatterns).toBe("");
+    expect<string | undefined>(patch.syncInternalFilesTargetPatterns).toBe("");
     expect(
       readVaultPluginSyncState(
         patch as Pick<ObsidianLiveSyncSettings, "syncInternalFiles" | "syncInternalFilesTargetPatterns">,

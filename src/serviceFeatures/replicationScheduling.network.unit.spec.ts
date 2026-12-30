@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { reactiveSource } from "octagonal-wheels/dataobject/reactive";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
@@ -14,6 +14,10 @@ import {
 } from "@vrtmrz/livesync-commonlib/replication";
 import type { HostNetworkState } from "@/common/core/hostNetworkState";
 import { useReplicationScheduling } from "./replicationScheduling";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 function lifecycleHook() {
     let notify: () => Promise<boolean>;
@@ -114,12 +118,11 @@ describe("CouchDB LiveSync after a network return", () => {
             });
             vault.network(true);
             vault.network(true);
-            await vi.waitFor(() =>
-                expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual([
+            await flushMicrotasks();
+            expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual([
                     "resume",
                     "online",
-                ])
-            );
+                ]);
             vault.startContinuous.mock.calls[1][0].onStartSettled?.({ status: "started" });
             expect(vault.readPendingContinuousStart()).toBeUndefined();
             vault.network(false);
@@ -147,7 +150,8 @@ describe("CouchDB LiveSync after a network return", () => {
         const failedAt = Date.now();
         vault.network(true);
         vault.settle("remote-transport", failedAt);
-        await vi.waitFor(() => expect(vault.startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(vault.startContinuous).toHaveBeenCalledTimes(2);
     });
 
     it("retries when admission finishes after the online notification", async () => {
@@ -161,9 +165,8 @@ describe("CouchDB LiveSync after a network return", () => {
         expect(vault.startContinuous).toHaveBeenCalledOnce();
         admission.resolve({ status: "blocked", reason: "not-ready" });
 
-        await vi.waitFor(() =>
-            expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "online"])
-        );
+        await flushMicrotasks();
+        expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "online"]);
     });
 
     it("keeps a second failure pending for the next return without retrying in a loop", async () => {
@@ -172,15 +175,17 @@ describe("CouchDB LiveSync after a network return", () => {
         await vault.appLifecycle.onResumed.fire();
         vault.settle("offline", failedAt);
         vault.network(true, failedAt);
-        await vi.waitFor(() => expect(vault.startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(vault.startContinuous).toHaveBeenCalledTimes(2);
         // Both starts may fail in the same clock tick. The retry already used this observation.
         vault.settle("remote-transport", failedAt);
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         expect(vault.readPendingContinuousStart()?.hostOnlineAtFailure).toBe(true);
         vault.network(false, failedAt + 1);
         expect(vault.startContinuous).toHaveBeenCalledTimes(2);
         vault.network(true, failedAt + 1);
-        await vi.waitFor(() => expect(vault.startContinuous).toHaveBeenCalledTimes(3));
+        await flushMicrotasks();
+        expect(vault.startContinuous).toHaveBeenCalledTimes(3);
     });
 
     it("ignores a return that preceded the failing request and failures without a network reason", async () => {
@@ -190,7 +195,8 @@ describe("CouchDB LiveSync after a network return", () => {
         vault.settle("remote-transport", Date.now() + 1);
         await vault.appLifecycle.onSuspending.fire();
         await vault.appLifecycle.onResumed.fire();
-        await vi.waitFor(() => expect(vault.startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(vault.startContinuous).toHaveBeenCalledTimes(2);
         vault.startContinuous.mock.calls[1][0].onStartSettled?.({ status: "failed" });
         vault.network(true);
         expect(vault.readPendingContinuousStart()).toBeUndefined();
@@ -208,9 +214,8 @@ describe("CouchDB LiveSync after a network return", () => {
         vault.foreground.mockReturnValue(true);
         await vault.appLifecycle.onResumed.fire();
         vault.network(true);
-        await vi.waitFor(() =>
-            expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "resume"])
-        );
+        await flushMicrotasks();
+        expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "resume"]);
     });
 
     it("prioritises a newer foreground resume when an earlier admission is still pending", async () => {
@@ -228,9 +233,8 @@ describe("CouchDB LiveSync after a network return", () => {
         expect(vault.startContinuous).toHaveBeenCalledOnce();
         admission.resolve({ status: "blocked", reason: "not-ready" });
 
-        await vi.waitFor(() =>
-            expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "resume"])
-        );
+        await flushMicrotasks();
+        expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume", "resume"]);
         expect(vault.readPendingContinuousStart()).toBeUndefined();
     });
 
@@ -253,7 +257,7 @@ describe("CouchDB LiveSync after a network return", () => {
 
             if (laterResume === "before") await resumeFromBackground();
             admission.resolve({ status: "cancelled" });
-            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            await flushMicrotasks();
 
             if (laterResume === "after") {
                 expect(vault.startContinuous).toHaveBeenCalledOnce();
@@ -280,7 +284,7 @@ describe("CouchDB LiveSync after a network return", () => {
             vault.network(true, 1000);
             vault.settle("offline", 1000);
             admission.resolve({ status: "failed", error: new Error("Offline") });
-            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            await flushMicrotasks();
 
             expect(vault.startContinuous.mock.calls.map(([request]) => request.trigger)).toEqual(["resume"]);
             expect(vault.readPendingContinuousStart()).toBeUndefined();
@@ -299,7 +303,8 @@ describe("CouchDB LiveSync after a network return", () => {
         const [oldRequest] = vault.startContinuous.mock.calls[0];
         await vault.appLifecycle.onSuspending.fire();
         await vault.appLifecycle.onResumed.fire();
-        await vi.waitFor(() => expect(vault.startContinuous).toHaveBeenCalledTimes(2));
+        await flushMicrotasks();
+        expect(vault.startContinuous).toHaveBeenCalledTimes(2);
 
         oldRequest.onStartSettled?.({
             status: "failed",
@@ -343,7 +348,7 @@ describe("CouchDB LiveSync after a network return", () => {
         vault.settle("offline");
         vault.settings.couchDB_DBNAME = "other-database";
         vault.network(true);
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        await flushMicrotasks();
         expect(vault.startContinuous).toHaveBeenCalledOnce();
         expect(vault.readPendingContinuousStart()).toBeUndefined();
     });

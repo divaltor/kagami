@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { createLiveSyncEventHub } from "@vrtmrz/livesync-commonlib/context";
 import type { DatabaseUse } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
 import { bailFirstFailureFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/HandlerUtils";
@@ -10,6 +10,10 @@ import {
     useObsidianVisibilityLifecycle,
     type ObsidianVisibilityLifecycleServices,
 } from "./obsidianVisibilityLifecycle";
+
+async function flushMicrotasks(): Promise<void> {
+    for (let index = 0; index < 1000; index++) await Promise.resolve();
+}
 
 type SetupOptions = {
     settings?: Partial<ReturnType<ObsidianVisibilityLifecycleServices["setting"]["currentSettings"]>>;
@@ -26,7 +30,7 @@ function setup(options: SetupOptions = {}) {
         isReady: vi.fn(() => options.isReady ?? true),
         isSuspended: vi.fn(() => options.isSuspended ?? false),
         onSuspending: vi.fn(async () => true),
-        onResuming: Object.assign(vi.fn(resume), { addHandler: vi.fn(resume.addHandler) }),
+        onResuming: Object.assign(vi.fn<() => Promise<boolean>>(resume), { addHandler: vi.fn(resume.addHandler) }),
         onResumed: vi.fn(async () => true),
     };
     const events = createLiveSyncEventHub();
@@ -449,7 +453,8 @@ describe("Obsidian visibility lifecycle", () => {
         expect(changed).toHaveBeenCalledOnce();
 
         count.value = 0;
-        await vi.waitFor(() => expect(appLifecycle.onSuspending).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(appLifecycle.onSuspending).toHaveBeenCalledOnce();
         expect(removed).toHaveBeenCalledExactlyOnceWith(changed.mock.calls[0][0]);
     });
 
@@ -463,7 +468,8 @@ describe("Obsidian visibility lifecycle", () => {
         expect(fileProcessing.commitPendingFileEvents).not.toHaveBeenCalled();
 
         boundedRemoteActivityCount.value = 0;
-        await vi.waitFor(() => expect(appLifecycle.onSuspending).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(appLifecycle.onSuspending).toHaveBeenCalledOnce();
 
         settings.suspendFileWatching = false;
         await changeVisibility(false);
@@ -482,7 +488,8 @@ describe("Obsidian visibility lifecycle", () => {
         settings.keepReplicationActiveInBackground = true;
         boundedRemoteActivityCount.value = 0;
 
-        await vi.waitFor(() => expect(stopObserving).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(stopObserving).toHaveBeenCalledOnce();
         expect(appLifecycle.onSuspending).not.toHaveBeenCalled();
     });
 
@@ -512,7 +519,8 @@ describe("Obsidian visibility lifecycle", () => {
 
         await changeVisibility(false);
         boundedLocalApplicationActivityCount.value = 0;
-        await vi.waitFor(() => expect(stopObserving).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(stopObserving).toHaveBeenCalledOnce();
         await changeVisibility(false);
 
         expect(appLifecycle.onSuspending).not.toHaveBeenCalled();
@@ -553,7 +561,8 @@ describe("Obsidian visibility lifecycle", () => {
         expect(appLifecycle.onResumed).not.toHaveBeenCalled();
 
         boundedRemoteActivityCount.value = 0;
-        await vi.waitFor(() => expect(appLifecycle.onResumed).toHaveBeenCalledOnce());
+        await flushMicrotasks();
+        expect(appLifecycle.onResumed).toHaveBeenCalledOnce();
         expect(appLifecycle.onSuspending).toHaveBeenCalledOnce();
         expect(appLifecycle.onResuming).toHaveBeenCalledOnce();
         expect(appLifecycle.onSuspending.mock.invocationCallOrder[0]).toBeLessThan(

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 import type { RequestUrlParam } from "@/deps";
 import { RemoteRequestError } from "@vrtmrz/livesync-commonlib/compat/common/LSError";
 

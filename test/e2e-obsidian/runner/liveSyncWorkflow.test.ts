@@ -1,5 +1,5 @@
 import { VER } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 
 const { evalObsidianJson } = vi.hoisted(() => ({
     evalObsidianJson: vi.fn(),
@@ -59,23 +59,31 @@ describe("configured CouchDB fixture", () => {
 
 describe("Real Obsidian core readiness", () => {
     it("retries while the plug-in core is temporarily unavailable during reload", async () => {
-        evalObsidianJson.mockReset();
-        evalObsidianJson
-            .mockRejectedValueOnce(new Error("Cannot read properties of undefined (reading 'core')"))
-            .mockResolvedValueOnce({
+        vi.useFakeTimers();
+        try {
+            evalObsidianJson.mockReset();
+            evalObsidianJson
+                .mockRejectedValueOnce(new Error("Cannot read properties of undefined (reading 'core')"))
+                .mockResolvedValueOnce({
+                    databaseReady: true,
+                    appReady: true,
+                    configured: true,
+                    remoteType: "",
+                    settingVersion: 10,
+                    suspended: false,
+                });
+
+            const readiness = waitForLiveSyncCoreReady("obsidian-cli", {}, 1000);
+            await vi.advanceTimersByTimeAsync(500);
+
+            await expect(readiness).resolves.toMatchObject({
                 databaseReady: true,
                 appReady: true,
-                configured: true,
-                remoteType: "",
-                settingVersion: 10,
-                suspended: false,
             });
-
-        await expect(waitForLiveSyncCoreReady("obsidian-cli", {}, 1000)).resolves.toMatchObject({
-            databaseReady: true,
-            appReady: true,
-        });
-        expect(evalObsidianJson).toHaveBeenCalledTimes(2);
+            expect(evalObsidianJson).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });
 

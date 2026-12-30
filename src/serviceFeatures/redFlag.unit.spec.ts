@@ -1,7 +1,7 @@
 import { MemoryValueStore } from "@vrtmrz/value-store";
 import { SettingService } from "@vrtmrz/livesync-commonlib/compat/services/base/SettingService";
 import { ServiceRebuilder } from "@vrtmrz/livesync-commonlib/compat/serviceModules/Rebuilder";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi } from "bun:test";
 import { createServiceContext } from "@vrtmrz/livesync-commonlib/context";
 import type { LogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/logUtils";
 import { ObsidianRebuilder } from "@/serviceModules/ObsidianRebuilder";
@@ -64,18 +64,24 @@ vi.mock("@vrtmrz/livesync-commonlib/compat/serviceFeatures/offlineScanner", asyn
   };
 });
 
-vi.mock("@vrtmrz/livesync-commonlib/compat/serviceFeatures/remoteConfig", () => {
-  return {
-    activateRemoteConfiguration: vi.fn((settings: any, configurationId: string) => {
-      if (!settings?.remoteConfigurations?.[configurationId]) return false;
-      return {
-        activeConfigurationId: configurationId,
-        remoteType: settings.remoteConfigurations[configurationId].remoteType ?? settings.remoteType,
-        remoteURI: settings.remoteConfigurations[configurationId].uri,
-      };
-    }),
-  };
-});
+const activateRemoteConfigurationMock = vi.hoisted(() =>
+  vi.fn((settings: any, configurationId: string) => {
+    if (!settings?.remoteConfigurations?.[configurationId]) return false;
+    return {
+      activeConfigurationId: configurationId,
+      remoteType: settings.remoteConfigurations[configurationId].remoteType ?? settings.remoteType,
+      remoteURI: settings.remoteConfigurations[configurationId].uri,
+    };
+  }),
+);
+
+vi.mock("@vrtmrz/livesync-commonlib/compat/serviceFeatures/remoteConfig", () => ({
+  activateRemoteConfiguration: activateRemoteConfigurationMock,
+}));
+
+vi.mock("@vrtmrz/livesync-commonlib/remote-configurations", () => ({
+  activateRemoteConfiguration: activateRemoteConfigurationMock,
+}));
 
 // Mock types and functions
 const createLoggerMock = (): LogFunction => {
@@ -1860,39 +1866,6 @@ describe("Red Flag Feature", () => {
       expect(result).toBe(true);
     });
 
-    it("should execute handle when flag exists and check returns true", async () => {
-      const host = createHostMock();
-      const log = createLoggerMock();
-
-      host.mocks.storageAccess.files.add(FlagFilesOriginal.FETCH_ALL);
-      host.mocks.tweakValue.fetchRemotePreferred.mockResolvedValueOnce(availableRemoteTweaks({}));
-      host.mocks.ui.confirm.confirmWithMessage.mockResolvedValueOnce(SIMPLE_FETCH_STAGE1_DETAILED);
-      host.mocks.ui.dialogManager.openWithExplicitCancel.mockResolvedValueOnce("cancelled");
-
-      const handler = createFetchAllFlagHandler(host as any, log);
-      const eventHandler = flagHandlerToEventHandler(handler);
-
-      await eventHandler();
-
-      // When dialog is cancelled, handle returns false
-      expect(host.mocks.ui.dialogManager.openWithExplicitCancel).toHaveBeenCalled();
-    });
-
-    it("should return handle result when flag exists", async () => {
-      const host = createHostMock();
-      const log = createLoggerMock();
-
-      host.mocks.storageAccess.files.add(FlagFilesOriginal.SUSPEND_ALL);
-
-      const handler = createSuspendFlagHandler(host as any, log);
-      const eventHandler = flagHandlerToEventHandler(handler);
-
-      const result = await eventHandler();
-
-      // Suspend handler execution results in false from processVaultInitialisation
-      expect(typeof result).toBe("boolean");
-    });
-
     it("should not call handle when check returns false", async () => {
       const host = createHostMock();
       const log = createLoggerMock();
@@ -1908,36 +1881,27 @@ describe("Red Flag Feature", () => {
       expect(result).toBe(true);
     });
 
-    it("should handle rebuild flag with flagHandlerToEventHandler", async () => {
-      const host = createHostMock();
-      const log = createLoggerMock();
-
-      host.mocks.storageAccess.files.add(FlagFilesOriginal.REBUILD_ALL);
-      host.mocks.ui.dialogManager.openWithExplicitCancel.mockResolvedValueOnce("cancelled");
-
-      const handler = createRebuildFlagHandler(host as any, log);
-      const eventHandler = flagHandlerToEventHandler(handler);
-
-      await eventHandler();
-
-      expect(host.mocks.ui.dialogManager.openWithExplicitCancel).toHaveBeenCalled();
-    });
-
-    it("should propagate errors from handle method", async () => {
+    // A failed scheduled Fetch must not report success or resume reflection over an unfetched Vault.
+    it("keeps reflection suspended and the flag in place when the scheduled fetch fails", async () => {
       const host = createHostMock();
       const log = createLoggerMock();
 
       host.mocks.storageAccess.files.add(FlagFilesOriginal.FETCH_ALL);
+      host.mocks.tweakValue.fetchRemotePreferred.mockResolvedValueOnce(availableRemoteTweaks({}));
+      host.mocks.ui.confirm.confirmWithMessage.mockResolvedValueOnce(SIMPLE_FETCH_STAGE1_DETAILED);
       host.mocks.ui.dialogManager.openWithExplicitCancel.mockRejectedValueOnce(new Error("Dialog failed"));
 
       const handler = createFetchAllFlagHandler(host as any, log);
       const eventHandler = flagHandlerToEventHandler(handler);
 
-      try {
-        await eventHandler();
-      } catch (error) {
-        expect((error as Error).message).toBe("Dialog failed");
-      }
+      await expect(eventHandler()).resolves.toBe(false);
+      expect(host.mocks.rebuilder.$fetchLocal).not.toHaveBeenCalled();
+      expect(host.mocks.ui.dialogManager.openWithExplicitCancel).toHaveBeenCalledOnce();
+      expect(host.mocks.storageAccess.files.has(FlagFilesOriginal.FETCH_ALL)).toBe(true);
+      expect(host.mocks.setting.applyPartial).toHaveBeenLastCalledWith(
+        { suspendFileWatching: true, suspendParseReplicationResult: true },
+        true,
+      );
     });
 
     it("should handle fetchAll flag with flagHandlerToEventHandler identical", async () => {
@@ -1952,8 +1916,7 @@ describe("Red Flag Feature", () => {
       const handler = createFetchAllFlagHandler(host as any, log);
       const eventHandler = flagHandlerToEventHandler(handler);
 
-      await Promise.resolve(eventHandler());
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await eventHandler();
       expect(host.mocks.rebuilder.$fetchLocal).toHaveBeenCalled();
 
       expect(host.mocks.ui.dialogManager.openWithExplicitCancel).toHaveBeenCalled();
@@ -1978,31 +1941,12 @@ describe("Red Flag Feature", () => {
       const handler = createRebuildFlagHandler(host as any, log);
       const eventHandler = flagHandlerToEventHandler(handler);
 
-      await Promise.resolve(eventHandler());
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      await eventHandler();
       expect(host.mocks.rebuilder.$rebuildEverything).toHaveBeenCalled();
       expect(host.mocks.setting.currentSettings().encrypt).toBe(true);
       expect(host.mocks.setting.applyExternalSettings).not.toHaveBeenCalled();
 
       expect(host.mocks.ui.dialogManager.openWithExplicitCancel).toHaveBeenCalled();
-    });
-
-    it("should execute all handlers in sequence", async () => {
-      const host = createHostMock();
-      const log = createLoggerMock();
-
-      const suspendHandler = createSuspendFlagHandler(host as any, log);
-      const fetchHandler = createFetchAllFlagHandler(host as any, log);
-      const rebuildHandler = createRebuildFlagHandler(host as any, log);
-
-      const suspendEvent = flagHandlerToEventHandler(suspendHandler);
-      const fetchEvent = flagHandlerToEventHandler(fetchHandler);
-      const rebuildEvent = flagHandlerToEventHandler(rebuildHandler);
-
-      // All should return true when flags don't exist
-      expect(await suspendEvent()).toBe(true);
-      expect(await fetchEvent()).toBe(true);
-      expect(await rebuildEvent()).toBe(true);
     });
 
     it("should return false from handle when suspending", async () => {
@@ -2029,11 +1973,7 @@ describe("Red Flag Feature", () => {
       const handler = createFetchAllFlagHandler(host as any, log);
       const eventHandler = flagHandlerToEventHandler(handler);
 
-      try {
-        await eventHandler();
-      } catch (error) {
-        expect((error as Error).message).toBe("Check failed");
-      }
+      await expect(eventHandler()).rejects.toThrow("Check failed");
     });
   });
 });

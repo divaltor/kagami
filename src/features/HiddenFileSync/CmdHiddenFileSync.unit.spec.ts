@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import {
     type DocumentID,
     LOG_LEVEL_NOTICE,
@@ -418,14 +418,21 @@ describe("HiddenFileSync configuration-change notices", () => {
         expect(noticeGroups.finish).toHaveBeenCalledWith("hidden-file-changes", { durationMs: 20_000 });
         expect(core.confirm.askInPopup).not.toHaveBeenCalled();
 
+        let markReloadDone!: () => void;
+        const reloadDone = new Promise<void>((resolve) => {
+            markReloadDone = resolve;
+        });
+        noticeGroups.removeItem.mockImplementationOnce(() => {
+            markReloadDone();
+            return true;
+        });
         const reloadAction = (noticeGroups.setItem.mock.calls[0]?.[2] as { action: { onSelect: () => void } }).action
             .onSelect;
         reloadAction();
-        await vi.waitFor(() => {
-            expect(plugin.app.plugins.unloadPlugin).toHaveBeenCalledWith("alpha");
-            expect(plugin.app.plugins.loadPlugin).toHaveBeenCalledWith("alpha");
-            expect(noticeGroups.removeItem).toHaveBeenCalledWith("hidden-file-changes", "plugin:alpha");
-        });
+        await reloadDone;
+        expect(plugin.app.plugins.unloadPlugin).toHaveBeenCalledWith("alpha");
+        expect(plugin.app.plugins.loadPlugin).toHaveBeenCalledWith("alpha");
+        expect(noticeGroups.removeItem).toHaveBeenCalledWith("hidden-file-changes", "plugin:alpha");
 
         const restartAction = (noticeGroups.setItem.mock.calls[2]?.[2] as { action: { onSelect: () => void } }).action
             .onSelect;

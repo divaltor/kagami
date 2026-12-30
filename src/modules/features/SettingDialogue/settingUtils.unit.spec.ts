@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { createNewVaultSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { getE2EEConfigSummary } from "./settingUtils";
 

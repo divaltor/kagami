@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+import { isDirty } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import {
   CONFLICT_PRESENT_ICON,
@@ -168,7 +169,9 @@ async function createHarness(publishCompleted = true) {
 
 describe("ModuleLog status displays", () => {
   beforeEach(() => {
-    vi.resetModules();
+    isDirty("newMsg", Symbol("reset"));
+    isDirty("newLog", Symbol("reset"));
+    isDirty("recentLogs", Symbol("reset"));
     vi.useFakeTimers();
   });
   afterEach(() => {

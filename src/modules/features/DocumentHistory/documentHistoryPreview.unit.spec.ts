@@ -1,5 +1,5 @@
 import type { LoadedEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "bun:test";
 import { readDocument } from "./documentHistoryPreview";
 
 vi.mock("@/deps.ts", () => ({}));

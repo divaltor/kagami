@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { DatabaseDiagnosticDialogOptions } from "./databaseDiagnosticDialogTypes";
 
 const openDialogMock = vi.hoisted(() => ({ current: undefined as undefined | ((options: unknown) => Promise<void>) }));

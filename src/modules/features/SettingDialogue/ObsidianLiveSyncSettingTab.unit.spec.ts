@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { SettingDefinitionItem, SettingDefinitionPage, SettingDefinitionGroup } from "obsidian";
 import { ObsidianSettingService } from "@/modules/services/ObsidianSettingService";
@@ -200,9 +200,9 @@ describe("Native declarative settings", () => {
     const { tab, settings } = fixture();
     settings.syncIgnoreRegEx = "^private/" as typeof settings.syncIgnoreRegEx;
     await tab.setControlValue("ignore:0", "^archive/");
-    expect(settings.syncIgnoreRegEx).toBe("^archive/");
+    expect<string>(settings.syncIgnoreRegEx).toBe("^archive/");
     await expect(tab.setControlValue("ignore:0", "[")).rejects.toThrow();
-    expect(settings.syncIgnoreRegEx).toBe("^archive/");
+    expect<string>(settings.syncIgnoreRegEx).toBe("^archive/");
   });
 });
 

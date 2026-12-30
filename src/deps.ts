@@ -30,8 +30,6 @@ export {
   Menu,
   request,
   setIcon,
-  getLanguage,
-  requireApiVersion,
   ButtonComponent,
   TextComponent,
   ToggleComponent,

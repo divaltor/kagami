@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 import { DEFAULT_SETTINGS } from "@vrtmrz/livesync-commonlib/settings";
 import { disabledSetupSettings, needsSetupConfirmation, type PreparedWizardSettings } from "./setupConfirmation";
 

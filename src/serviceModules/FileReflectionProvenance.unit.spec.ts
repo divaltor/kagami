@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import type { SimpleStore } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import type { FileReflectionProvenanceRecord } from "@vrtmrz/livesync-commonlib/compat/interfaces/FileReflectionProvenance";
 import type { FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";

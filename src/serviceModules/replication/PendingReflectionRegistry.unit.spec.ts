@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "bun:test";
 import { promiseWithResolvers } from "octagonal-wheels/promises";
 import type { DocumentID } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import type { ContentReadFailure } from "@vrtmrz/livesync-commonlib/replication";
