@@ -1,4 +1,4 @@
-import { Platform } from "@/deps.ts";
+import { Platform, setIcon } from "@/deps.ts";
 import { DIFF_DELETE, DIFF_EQUAL, DIFF_INSERT } from "diff-match-patch";
 import type { diff_result, FilePathWithPrefix } from "@vrtmrz/livesync-commonlib/compat/common/types";
 
@@ -61,12 +61,14 @@ export function renderHeader(
 
     const diffNavContainer = diffOptionsRow.createDiv("");
     diffNavContainer.addClass("diff-nav");
-    diffNavContainer.createEl("button", { text: "\u25B2 Prev" }, (button) => {
-        button.addClass("diff-nav-btn");
+    diffNavContainer.createEl("button", { cls: "diff-nav-btn", attr: { type: "button" } }, (button) => {
+        setIcon(button, "chevron-up");
+        button.createSpan({ text: "Prev" });
         button.addEventListener("click", () => navigateDiff("prev"));
     });
-    diffNavContainer.createEl("button", { text: "\u25BC Next" }, (button) => {
-        button.addClass("diff-nav-btn");
+    diffNavContainer.createEl("button", { cls: "diff-nav-btn", attr: { type: "button" } }, (button) => {
+        setIcon(button, "chevron-down");
+        button.createSpan({ text: "Next" });
         button.addEventListener("click", () => navigateDiff("next"));
     });
     const diffNavIndicator = diffNavContainer.createSpan({ text: "\u2014" });
@@ -76,7 +78,7 @@ export function renderHeader(
 
 /** Render the text differences, or show the size-limit message when the comparison is too large to display. */
 export function renderDiff(contentEl: HTMLElement, result: diff_result): HTMLDivElement {
-    const diffView = contentEl.createDiv({ cls: ["op-scrollable", "ls-dialog", "conflict-diff"] });
+    const diffView = contentEl.createDiv({ cls: ["op-scrollable", "ls-dialog", "conflict-diff", "kagami-code-box"] });
     let diffLength = 0;
     for (const [operation, text] of result.diff) {
         diffLength += text.length;

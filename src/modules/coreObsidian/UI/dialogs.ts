@@ -1,5 +1,5 @@
 import { ButtonComponent } from "@/deps.ts";
-import { App, FuzzySuggestModal, MarkdownRenderer, Modal, Plugin, Setting, Component } from "@/deps.ts";
+import { App, FuzzySuggestModal, MarkdownRenderer, Modal, Platform, Plugin, Setting, Component } from "@/deps.ts";
 import { EVENT_PLUGIN_UNLOADED, eventHub } from "@/common/events.ts";
 import { compatGlobal, type CompatIntervalHandle } from "@vrtmrz/livesync-commonlib/compat/common/coreEnvFunctions";
 import { $msg } from "@/common/translation";
@@ -47,33 +47,38 @@ export class InputStringDialog extends AutoClosableModal {
     override onOpen() {
         const { contentEl } = this;
         this.titleEl.setText(this.title);
-        const formEl = contentEl.createDiv();
-        new Setting(formEl)
-            .setName(this.key)
-            .setClass(this.isPassword ? "password-input" : "normal-input")
-            .addText((text) =>
-                text.onChange((value) => {
-                    this.result = value;
-                })
-            );
-        new Setting(formEl)
-            .addButton((btn) =>
-                btn
-                    .setButtonText($msg("Ok"))
-                    .setCta()
-                    .onClick(() => {
-                        this.isManuallyClosed = true;
-                        this.close();
-                    })
-            )
-            .addButton((btn) =>
-                btn
-                    .setButtonText($msg("Cancel"))
-                    .setCta()
-                    .onClick(() => {
-                        this.close();
-                    })
-            );
+        const formEl = contentEl.createEl("form", { cls: "kagami-form", attr: { novalidate: "" } });
+        const row = formEl.createEl("label", { cls: "setting-item kagami-form-row" });
+        const info = row.createDiv({ cls: "setting-item-info" });
+        info.createDiv({ text: this.key, cls: "setting-item-name" });
+        const control = row.createDiv({ cls: "setting-item-control" });
+        const input = control.createEl("input", {
+            type: this.isPassword ? "password" : "text",
+            attr: {
+                placeholder: this.placeholder,
+                autocomplete: this.isPassword ? "current-password" : "off",
+                spellcheck: "false",
+            },
+        });
+        input.addEventListener("input", () => {
+            this.result = input.value;
+        });
+        const buttons = formEl.createDiv({ cls: "modal-button-container" });
+        buttons
+            .createEl("button", { text: $msg("Cancel"), attr: { type: "button" } })
+            .addEventListener("click", () => {
+                this.close();
+            });
+        buttons.createEl("button", { text: $msg("Ok"), cls: "mod-cta", attr: { type: "submit" } });
+        formEl.addEventListener("submit", (event) => {
+            event.preventDefault();
+            this.result = input.value;
+            this.isManuallyClosed = true;
+            this.close();
+        });
+        if (!Platform.isMobile) {
+            input.focus();
+        }
     }
 
     override onClose() {

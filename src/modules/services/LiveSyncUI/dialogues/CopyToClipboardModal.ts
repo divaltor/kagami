@@ -26,32 +26,46 @@ export class CopyToClipboardModal extends Modal {
     const name = this.title || "Data";
     this.titleEl.setText(`Your ${name} is ready to be copied`);
     contentEl.empty();
-    contentEl.createEl("label", { text: this.title || translateMessage("Data to Copy") });
+    const fieldId = "kagami-copy-value";
+    const label = contentEl.createEl("label", {
+      text: this.title || translateMessage("Data to Copy"),
+      attr: { for: fieldId },
+    });
+    label.setCssStyles({ display: "block", marginBottom: "var(--size-4-2)" });
     const row = contentEl.createDiv({ cls: "op-flex" });
-    const textarea = row.createEl("textarea", { attr: { readonly: "", rows: "4" } });
+    row.setCssStyles({ alignItems: "flex-start", gap: "var(--size-4-2)" });
+    const textarea = row.createEl("textarea", {
+      cls: "kagami-code-box",
+      attr: { id: fieldId, readonly: "", rows: "4", spellcheck: "false" },
+    });
     textarea.value = this.value;
     textarea.setCssStyles({ resize: "none", flexGrow: "1" });
-    const copyButton = row.createEl("button", { attr: { "aria-label": translateMessage("Copy") } });
+    const copyButton = row.createEl("button", {
+      cls: "kagami-icon-btn",
+      attr: { type: "button", "aria-label": translateMessage("Copy") },
+    });
     setIcon(copyButton, "copy");
     const note = contentEl.createDiv({
-      cls: "op-info sls-hidden",
-      text: `Your ${this.title || "data"} has been copied to the clipboard.`,
+      cls: "kagami-status-note",
+      attr: { role: "status", "aria-live": "polite" },
     });
     copyButton.addEventListener("click", () => {
       void navigator.clipboard.writeText(this.value).then(
         () => {
           setIcon(copyButton, "check");
-          note.removeClass("sls-hidden");
+          note.setText(`Your ${this.title || "data"} has been copied to the clipboard.`);
         },
         (ex: unknown) => new Notice(`Could not copy to the clipboard: ${String(ex)}`),
       );
     });
 
     const buttons = contentEl.createDiv({ cls: "modal-button-container" });
-    buttons.createEl("button", { cls: "mod-cta", text: translateMessage("Ok") }).addEventListener("click", () => {
-      this.result = true;
-      this.close();
-    });
+    buttons
+      .createEl("button", { cls: "mod-cta", text: translateMessage("Ok"), attr: { type: "button" } })
+      .addEventListener("click", () => {
+        this.result = true;
+        this.close();
+      });
   }
 
   override onClose() {

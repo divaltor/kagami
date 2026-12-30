@@ -56,6 +56,7 @@ vi.mock("@/deps.ts", () => {
     return {
         App: class App {},
         Platform: { isMobile: false },
+        setIcon: vi.fn(),
         Modal: class Modal {
             createdButtons: string[] = [];
             readonly buttonClicks = new Map<string, () => void>();

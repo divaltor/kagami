@@ -1,4 +1,4 @@
-import { App, Setting } from "@/deps";
+import { App, Setting, setIcon } from "@/deps";
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { isValidCouchDBServerURL } from "@/modules/features/SetupWizard/connection/couchDBConnectionProbe";
 import { checkConfig, type ConfigCheckResult } from "@/modules/features/SetupWizard/connection/couchDBChecks";
@@ -41,18 +41,22 @@ export class SetupModal extends SetupFormModal<boolean> {
   override onOpen(): void {
     super.onOpen();
     this.setTitle("Set up CouchDB sync");
-    const form = this.contentEl.createEl("form", { attr: { novalidate: "" } });
-    const url = this.field(form, "Server URL", this.settings.couchDB_URI, "url", "url", (value) =>
+    const form = this.contentEl.createEl("form", { cls: "kagami-form", attr: { novalidate: "" } });
+    const url = this.field(form, "Server URL", this.settings.couchDB_URI, "text", "url", (value) =>
       isValidCouchDBServerURL(value.trim()) ? "" : "Enter a complete HTTP or HTTPS server URL.",
     );
+    url.inputMode = "url";
+    url.placeholder = "https://couchdb.example.com";
     const username = this.field(form, "Username", this.settings.couchDB_USER, "text", "username");
     const password = this.field(form, "Password", this.settings.couchDB_PASSWORD, "password", "current-password");
     const database = this.field(form, "Database name", this.settings.couchDB_DBNAME, "text", "off", (value) =>
       value.trim() ? "" : "Enter the database name.",
     );
     const passphrase = this.field(form, "Encryption passphrase", this.settings.passphrase, "password", "new-password");
-    const options = form.createEl("details");
-    options.createEl("summary", { text: "Connection options" });
+    const options = form.createEl("details", { cls: "kagami-form-details" });
+    const summary = options.createEl("summary");
+    setIcon(summary.createSpan({ cls: "kagami-form-details-icon", attr: { "aria-hidden": "true" } }), "chevron-right");
+    summary.createSpan({ text: "Connection options" });
     let useRequestAPI = this.settings.useRequestAPI;
     let customHeaders = this.settings.couchDB_CustomHeaders;
     new Setting(options).setName("Use Obsidian request API").addToggle((toggle) => {
@@ -64,9 +68,8 @@ export class SetupModal extends SetupFormModal<boolean> {
       text.setValue(customHeaders).onChange((value) => {
         customHeaders = value;
       });
-      text.inputEl.setCssStyles({ fontSize: "16px" });
     });
-    const issues = form.createDiv({ attr: { "aria-live": "polite" } });
+    const issues = form.createDiv({ cls: "kagami-form-error", attr: { "aria-live": "polite" } });
     const actionsRow = form.createDiv({ cls: "modal-button-container" });
     const imported = actionsRow.createEl("button", {
       text: "Import setup URI",

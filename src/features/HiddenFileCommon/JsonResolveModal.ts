@@ -78,15 +78,16 @@ export class JsonResolveModal extends Modal {
     const { contentEl } = this;
     this.titleEl.setText(this.title);
     contentEl.empty();
-    contentEl.createEl("h2", { text: this.filename });
+    const subtitle = contentEl.createDiv({ cls: "setting-item-description" });
+    subtitle.createEl("code", { text: this.filename });
 
     // The merge pane compares two revisions, so guard against incomplete input before reading docs[1].
     const docs = this.docs;
     if (!docs || docs.length < 2) {
-      contentEl.createDiv({ cls: "message", text: translateMessage("Just for a minute, please!") });
-      const buttons = contentEl.createDiv({ cls: "buttons" });
+      contentEl.createDiv({ cls: "kagami-empty-state", text: translateMessage("Just for a minute, please!") });
+      const buttons = contentEl.createDiv({ cls: "modal-button-container" });
       buttons
-        .createEl("button", { text: translateMessage("Dismiss") })
+        .createEl("button", { text: translateMessage("Dismiss"), attr: { type: "button" } })
         .addEventListener("click", () => void this.UICallback(undefined, undefined));
       return;
     }
@@ -109,18 +110,25 @@ export class JsonResolveModal extends Modal {
     modes.push(["B", nameB], ["AB", `${nameA} + ${nameB}`], ["BA", `${nameB} + ${nameA}`]);
 
     let mode = this.defaultSelect as SelectMode;
-    const optionsEl = contentEl.createDiv({ cls: "options" });
+    const optionsEl = contentEl.createDiv({
+      cls: "kagami-segmented",
+      attr: { role: "radiogroup", "aria-label": this.title },
+    });
     const previewEl = contentEl.createDiv();
     const labels: [SelectMode, HTMLLabelElement][] = [];
     const renderPreview = () => {
       previewEl.empty();
-      for (const [m, label] of labels) label.toggleClass("selected", m === mode);
+      for (const [m, label] of labels) {
+        const active = m === mode;
+        label.toggleClass("is-selected", active);
+        label.toggleClass("selected", active);
+      }
       const selectedObj = mode in mergedObjs ? mergedObjs[mode] : {};
       if (selectedObj === false) {
-        previewEl.setText(translateMessage("NO PREVIEW"));
+        previewEl.createDiv({ cls: "kagami-empty-state", text: translateMessage("NO PREVIEW") });
         return;
       }
-      const source = previewEl.createDiv({ cls: "op-scrollable json-source ls-dialog" });
+      const source = previewEl.createDiv({ cls: "op-scrollable kagami-code-box ls-dialog" });
       source.setCssStyles({ whiteSpace: "pre", overflow: "auto" });
       for (const [op, text] of getJsonDiff(objA, selectedObj)) {
         source.createSpan({
@@ -131,9 +139,8 @@ export class JsonResolveModal extends Modal {
     };
     for (const [m, caption] of modes) {
       if (m !== "" && mergedObjs[m] === false) continue;
-      const label = optionsEl.createEl("label", { cls: "sls-setting-label" });
+      const label = optionsEl.createEl("label", { cls: "kagami-segmented-option" });
       const radio = label.createEl("input", {
-        cls: "sls-setting-tab",
         attr: { type: "radio", name: "disp", value: m },
       });
       radio.checked = m === mode;
@@ -142,43 +149,49 @@ export class JsonResolveModal extends Modal {
         mode = m;
         renderPreview();
       });
-      label.createDiv({ cls: "sls-setting-menu-btn", text: caption });
+      label.createSpan({ text: caption });
       labels.push([m, label]);
     }
     renderPreview();
 
     const sameDoc = docA._id == docB._id;
-    const tbody = contentEl.createDiv({ cls: "infos" }).createEl("table").createEl("tbody");
+    const tbody = contentEl.createEl("table", { cls: "kagami-table" }).createEl("tbody");
     for (const [name, doc, content] of [
-      [this.nameA, docA, docAContent],
-      [this.nameB, docB, docBContent],
+      [nameA, docA, docAContent],
+      [nameB, docB, docBContent],
     ] as const) {
       const row = tbody.createEl("tr");
       row.createEl("th", { text: name });
       row.createEl("td", {
-        text: `${sameDoc ? `Rev:${revStringToRevNumber(doc._rev)} ` : ""}${new Date(doc.mtime).toLocaleString()}`,
+        cls: "kagami-num",
+        text: `${sameDoc ? `Rev ${revStringToRevNumber(doc._rev)} · ` : ""}${new Date(doc.mtime).toLocaleString()}`,
       });
-      row.createEl("td", { text: `${content.length} letters` });
+      row.createEl("td", {
+        cls: "kagami-num",
+        text: content.length === 1 ? "1 character" : `${content.length.toLocaleString()} characters`,
+      });
     }
 
-    const buttons = contentEl.createDiv({ cls: "buttons" });
+    const buttons = contentEl.createDiv({ cls: "modal-button-container" });
     if (this.hideLocal) {
       buttons
-        .createEl("button", { text: translateMessage("Cancel") })
+        .createEl("button", { text: translateMessage("Cancel"), attr: { type: "button" } })
         .addEventListener("click", () => void this.UICallback(undefined, undefined));
     }
-    buttons.createEl("button", { cls: "mod-cta", text: translateMessage("Apply") }).addEventListener("click", () => {
-      if (sameDoc) {
-        if (mode == "A") return void this.UICallback(docA._rev!, undefined);
-        if (mode == "B") return void this.UICallback(docB._rev!, undefined);
-      } else {
-        if (mode == "A") return void this.UICallback(undefined, docAContent);
-        if (mode == "B") return void this.UICallback(undefined, docBContent);
-      }
-      if (mode == "BA") return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
-      if (mode == "AB") return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
-      void this.UICallback(undefined, undefined);
-    });
+    buttons
+      .createEl("button", { cls: "mod-cta", text: translateMessage("Apply"), attr: { type: "button" } })
+      .addEventListener("click", () => {
+        if (sameDoc) {
+          if (mode == "A") return void this.UICallback(docA._rev!, undefined);
+          if (mode == "B") return void this.UICallback(docB._rev!, undefined);
+        } else {
+          if (mode == "A") return void this.UICallback(undefined, docAContent);
+          if (mode == "B") return void this.UICallback(undefined, docBContent);
+        }
+        if (mode == "BA") return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
+        if (mode == "AB") return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
+        void this.UICallback(undefined, undefined);
+      });
   }
 
   override onClose() {

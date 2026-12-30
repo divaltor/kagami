@@ -69,14 +69,12 @@ export class DatabaseDiagnosticModal extends Modal {
     current: T,
     onChange: (value: T) => void,
   ) {
-    const fieldset = parent.createEl("fieldset");
-    fieldset.setCssStyles({ border: "0", margin: "0", padding: "0", minWidth: "0" });
+    const fieldset = parent.createEl("fieldset", { cls: "kagami-fieldset" });
     fieldset.createEl("legend", { text: legend });
     const list = fieldset.createDiv({ cls: "op-flex" });
     list.setCssStyles({ flexWrap: "wrap", gap: "var(--size-4-2) var(--size-4-4)" });
     for (const [value, caption] of choices) {
-      const label = list.createEl("label");
-      label.setCssStyles({ display: "flex", alignItems: "center", gap: "var(--size-4-2)", minHeight: "44px" });
+      const label = list.createEl("label", { cls: "kagami-check-label" });
       const input = label.createEl("input", { attr: { type: "radio", name, value } });
       input.checked = value === current;
       input.addEventListener("change", () => {
@@ -120,24 +118,24 @@ export class DatabaseDiagnosticModal extends Modal {
           (value) => (this.nameMode = value),
         );
         if (this.options.kind === "integrity") {
-          const label = el.createEl("label");
-          label.setCssStyles({ display: "flex", alignItems: "center", gap: "var(--size-4-2)", minHeight: "44px" });
+          const label = el.createEl("label", { cls: "kagami-check-label" });
           const input = label.createEl("input", { attr: { type: "checkbox" } });
           input.checked = this.includeRemote;
           input.addEventListener("change", () => (this.includeRemote = input.checked));
           label.createSpan({ text: translate("Include remote database") });
         }
         const row = this.controls(el);
-        row.createEl("button", { text: translate("Cancel") }).addEventListener("click", close);
+        row.createEl("button", { text: translate("Cancel"), attr: { type: "button" } }).addEventListener("click", close);
         row
-          .createEl("button", { cls: "mod-cta", text: translate("Begin inspection") })
+          .createEl("button", { cls: "mod-cta", text: translate("Begin inspection"), attr: { type: "button" } })
           .addEventListener("click", () => void this.begin());
         return;
       }
       case "running": {
         this.progressHost = el.createDiv({ attr: { role: "status", "aria-live": "polite" } });
-        const status = el.createEl("p", { attr: { role: "status" } });
-        const cancel = el.createEl("button", { text: translate("Cancel inspection") });
+        const status = el.createEl("p", { cls: "kagami-status-note", attr: { role: "status" } });
+        const row = this.controls(el);
+        const cancel = row.createEl("button", { text: translate("Cancel inspection"), attr: { type: "button" } });
         cancel.addEventListener("click", () => {
           cancel.disabled = true;
           status.setText(translate("Cancelling inspection…"));
@@ -172,6 +170,7 @@ export class DatabaseDiagnosticModal extends Modal {
           });
         }
         const textarea = el.createEl("textarea", {
+          cls: "kagami-code-box",
           attr: { readonly: "", rows: "16", "aria-label": translate("Diagnostic report") },
         });
         const selected = () => output.artifacts.find((a) => a.format === this.selectedFormat);
@@ -190,40 +189,41 @@ export class DatabaseDiagnosticModal extends Modal {
         el.appendChild(textarea);
         textarea.value = selected()?.content ?? "";
         textarea.setCssStyles({
-          width: "100%",
           minHeight: "0",
           resize: "vertical",
-          fontFamily: "var(--font-monospace)",
-          fontSize: "var(--font-ui-small)",
         });
-        const actionStatus = el.createEl("p", { attr: { role: "status" } });
+        const actionStatus = el.createEl("p", { cls: "kagami-status-note", attr: { role: "status" } });
         const row = this.controls(el);
-        row.createEl("button", { text: translate("Copy report") }).addEventListener("click", () => {
-          const artifact = selected();
-          if (!artifact) return;
-          const owner = el.ownerDocument.defaultView;
-          void (async () => {
-            try {
-              await owner?.navigator.clipboard.writeText(artifact.content);
-              actionStatus.setText(translate("Report copied."));
-            } catch {
-              actionStatus.setText(translate("Copy failed. Select the report text and copy it manually."));
-            }
-          })();
-        });
-        row.createEl("button", { text: translate("Save report") }).addEventListener("click", () => {
-          const artifact = selected();
-          if (!artifact) return;
-          const url = URL.createObjectURL(new Blob([artifact.content], { type: "text/plain;charset=utf-8" }));
-          const link = el.createEl("a", { attr: { href: url, download: artifact.filename } });
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-          actionStatus.setText(
-            translate("Download requested. You can also copy the report if downloads are unavailable on this device."),
-          );
-        });
-        row.createEl("button", { text: translate("Close") }).addEventListener("click", close);
+        row
+          .createEl("button", { text: translate("Copy report"), attr: { type: "button" } })
+          .addEventListener("click", () => {
+            const artifact = selected();
+            if (!artifact) return;
+            const owner = el.ownerDocument.defaultView;
+            void (async () => {
+              try {
+                await owner?.navigator.clipboard.writeText(artifact.content);
+                actionStatus.setText(translate("Report copied."));
+              } catch {
+                actionStatus.setText(translate("Copy failed. Select the report text and copy it manually."));
+              }
+            })();
+          });
+        row
+          .createEl("button", { text: translate("Save report"), attr: { type: "button" } })
+          .addEventListener("click", () => {
+            const artifact = selected();
+            if (!artifact) return;
+            const url = URL.createObjectURL(new Blob([artifact.content], { type: "text/plain;charset=utf-8" }));
+            const link = el.createEl("a", { attr: { href: url, download: artifact.filename } });
+            link.click();
+            link.remove();
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            actionStatus.setText(
+              translate("Download requested. You can also copy the report if downloads are unavailable on this device."),
+            );
+          });
+        row.createEl("button", { text: translate("Close"), attr: { type: "button" } }).addEventListener("click", close);
         return;
       }
       case "failed": {
@@ -231,7 +231,8 @@ export class DatabaseDiagnosticModal extends Modal {
           attr: { role: "status" },
           text: translate("The inspection could not finish. Close this dialogue and try again after database startup."),
         });
-        el.createEl("button", { text: translate("Close") }).addEventListener("click", close);
+        const row = this.controls(el);
+        row.createEl("button", { text: translate("Close"), attr: { type: "button" } }).addEventListener("click", close);
         return;
       }
     }

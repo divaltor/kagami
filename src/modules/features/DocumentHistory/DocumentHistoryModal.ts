@@ -1,4 +1,4 @@
-import { Modal, App, Menu, DIFF_DELETE, DIFF_INSERT, diff_match_patch } from "@/deps.ts";
+import { Modal, App, Menu, setIcon, DIFF_DELETE, DIFF_INSERT, diff_match_patch } from "@/deps.ts";
 import { promptText } from "@vrtmrz/obsidian-plugin-kit";
 import { isValidPath } from "@/common/utils.ts";
 import { deletedRevisionNotice, isImage, readDocument, renderHistoryPreview } from "./documentHistoryPreview";
@@ -316,7 +316,7 @@ export class DocumentHistoryModal extends Modal {
             this.diffNavContainer.setCssStyles({ display: this.showDiff ? "flex" : "none" });
         }
         if (this.diffOnlyLabel) {
-            this.diffOnlyLabel.setCssStyles({ display: this.showDiff ? "inline-block" : "none" });
+            this.diffOnlyLabel.setCssStyles({ display: this.showDiff ? "inline-flex" : "none" });
         }
     }
 
@@ -342,7 +342,7 @@ export class DocumentHistoryModal extends Modal {
         const totalRevs = revisions.length;
         const end = Math.min(totalRevs, limit);
 
-        this.searchProgressIndicator.setText("Searching...");
+        this.searchProgressIndicator.setText("Searching…");
 
         const dmp = new diff_match_patch();
 
@@ -351,7 +351,7 @@ export class DocumentHistoryModal extends Modal {
             const revInfo = revisions[i];
             const rev = revInfo.rev;
 
-            this.searchProgressIndicator.setText(`Searching ${i + 1}/${end}...`);
+            this.searchProgressIndicator.setText(`Searching ${i + 1}/${end}…`);
 
             const doc = await this.history.read(rev);
             if (request !== this.searchRequest) return;
@@ -455,20 +455,28 @@ export class DocumentHistoryModal extends Modal {
         this.info = contentEl.createDiv("");
         this.info.addClass("op-info");
 
-        const div = contentEl.createDiv({ text: "Loading old revisions..." });
+        const div = contentEl.createDiv({ text: "Loading old revisions…" });
         this.contentView = div;
         div.addClass("op-scrollable");
         div.addClass("op-pre");
         const buttons = contentEl.createDiv({ cls: "history-actions" });
-        this.copyButton = buttons.createEl("button", { cls: "history-copy", text: "Copy to clipboard" });
+        this.copyButton = buttons.createEl("button", {
+            cls: "history-copy",
+            text: "Copy to clipboard",
+            attr: { type: "button" },
+        });
         this.copyButton.addEventListener("click", () => {
             fireAndForget(() => this.runSelectedAction(() => this.copyText()));
         });
         this.moreButton = buttons.createEl("button", {
-            cls: "history-more-actions",
-            text: "…",
-            attr: { "aria-label": $msg("More actions for ${FILE}", { FILE: this.file }), "aria-haspopup": "menu" },
+            cls: ["history-more-actions", "kagami-icon-btn"],
+            attr: {
+                type: "button",
+                "aria-label": $msg("More actions for ${FILE}", { FILE: this.file }),
+                "aria-haspopup": "menu",
+            },
         });
+        setIcon(this.moreButton, "more-horizontal");
         this.moreButton.addEventListener("click", () => this.showActionsMenu());
         this.updateActions();
         this.stopWatching = this.history.onFileChanged(() => this.markHistoryChanged());
@@ -482,8 +490,8 @@ export class DocumentHistoryModal extends Modal {
         searchRow.addClass("history-search-row");
 
         const searchInput = searchRow.createEl("input", {
-            type: "text",
-            placeholder: "Search in history (last 100)...",
+            type: "search",
+            placeholder: "Search in history (last 100)…",
         });
         searchInput.addClass("history-search-input");
         this.searchInput = searchInput;
@@ -496,16 +504,32 @@ export class DocumentHistoryModal extends Modal {
             }, 500);
         });
 
-        this.searchPrevBtn = searchRow.createEl("button", { text: "\u25B2" }, (e) => {
-            e.title = "Previous match";
-            e.disabled = true;
-            e.addEventListener("click", () => this.navigateSearch("prev"));
-        });
-        this.searchNextBtn = searchRow.createEl("button", { text: "\u25BC" }, (e) => {
-            e.title = "Next match";
-            e.disabled = true;
-            e.addEventListener("click", () => this.navigateSearch("next"));
-        });
+        this.searchPrevBtn = searchRow.createEl(
+            "button",
+            {
+                cls: "kagami-icon-btn",
+                attr: { type: "button", "aria-label": "Previous match" },
+            },
+            (e) => {
+                setIcon(e, "chevron-up");
+                e.title = "Previous match";
+                e.disabled = true;
+                e.addEventListener("click", () => this.navigateSearch("prev"));
+            }
+        );
+        this.searchNextBtn = searchRow.createEl(
+            "button",
+            {
+                cls: "kagami-icon-btn",
+                attr: { type: "button", "aria-label": "Next match" },
+            },
+            (e) => {
+                setIcon(e, "chevron-down");
+                e.title = "Next match";
+                e.disabled = true;
+                e.addEventListener("click", () => this.navigateSearch("next"));
+            }
+        );
 
         this.searchResultIndicator = searchRow.createSpan({ text: "" });
         this.searchResultIndicator.addClass("history-search-result-indicator");
@@ -517,12 +541,19 @@ export class DocumentHistoryModal extends Modal {
     private renderRevisionNavigation(contentEl: HTMLElement) {
         const revNavRow = contentEl.createDiv({ cls: "history-rev-nav-row" });
 
-        this.revPrevBtn = revNavRow.createEl("button", { text: "\u25C0" }, (e) => {
-            e.addClass("history-rev-nav-btn");
-            e.title = "Older revision";
-            e.disabled = true;
-            e.addEventListener("click", () => this.navigateVersion("older"));
-        });
+        this.revPrevBtn = revNavRow.createEl(
+            "button",
+            {
+                cls: ["history-rev-nav-btn", "kagami-icon-btn"],
+                attr: { type: "button", "aria-label": "Older revision" },
+            },
+            (e) => {
+                setIcon(e, "chevron-left");
+                e.title = "Older revision";
+                e.disabled = true;
+                e.addEventListener("click", () => this.navigateVersion("older"));
+            }
+        );
 
         revNavRow.createEl("input", { type: "range" }, (e) => {
             this.range = e;
@@ -536,12 +567,19 @@ export class DocumentHistoryModal extends Modal {
             });
         });
 
-        this.revNextBtn = revNavRow.createEl("button", { text: "\u25B6" }, (e) => {
-            e.addClass("history-rev-nav-btn");
-            e.title = "Newer revision";
-            e.disabled = true;
-            e.addEventListener("click", () => this.navigateVersion("newer"));
-        });
+        this.revNextBtn = revNavRow.createEl(
+            "button",
+            {
+                cls: ["history-rev-nav-btn", "kagami-icon-btn"],
+                attr: { type: "button", "aria-label": "Newer revision" },
+            },
+            (e) => {
+                setIcon(e, "chevron-right");
+                e.title = "Newer revision";
+                e.disabled = true;
+                e.addEventListener("click", () => this.navigateVersion("newer"));
+            }
+        );
 
         this.revNavIndicator = revNavRow.createSpan({ text: "\u2014" }, (e) => {
             e.addClass("history-rev-indicator");
@@ -590,7 +628,7 @@ export class DocumentHistoryModal extends Modal {
         });
         diffOnlyLabel.appendText("Diff only");
         diffOnlyLabel.addClass("diff-only-label");
-        diffOnlyLabel.setCssStyles({ display: this.showDiff ? "inline-block" : "none" });
+        diffOnlyLabel.setCssStyles({ display: this.showDiff ? "inline-flex" : "none" });
         this.diffOnlyLabel = diffOnlyLabel;
 
         // Diff navigation buttons
@@ -598,14 +636,16 @@ export class DocumentHistoryModal extends Modal {
         this.diffNavContainer.addClass("diff-nav");
         this.diffNavContainer.setCssStyles({ display: this.showDiff ? "flex" : "none" });
 
-        this.diffNavContainer.createEl("button", { text: "\u25B2 Prev" }, (e) => {
-            e.addClass("diff-nav-btn");
+        this.diffNavContainer.createEl("button", { cls: "diff-nav-btn", attr: { type: "button" } }, (e) => {
+            setIcon(e, "chevron-up");
+            e.createSpan({ text: "Prev" });
             e.addEventListener("click", () => {
                 this.navigateDiff("prev");
             });
         });
-        this.diffNavContainer.createEl("button", { text: "\u25BC Next" }, (e) => {
-            e.addClass("diff-nav-btn");
+        this.diffNavContainer.createEl("button", { cls: "diff-nav-btn", attr: { type: "button" } }, (e) => {
+            setIcon(e, "chevron-down");
+            e.createSpan({ text: "Next" });
             e.addEventListener("click", () => {
                 this.navigateDiff("next");
             });

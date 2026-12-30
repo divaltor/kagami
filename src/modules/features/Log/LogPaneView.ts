@@ -43,12 +43,10 @@ export class LogPaneView extends ItemView {
     this.dispose();
     const root = this.contentEl;
     root.empty();
-    const pane = root.createDiv({ cls: "logpane" });
-    pane.setCssStyles({ display: "flex", flexDirection: "column", height: "100%" });
-    const row = pane.createDiv({ cls: "control op-flex" });
-    row.setCssStyles({ justifyContent: "flex-end", flexWrap: "wrap", gap: "var(--size-4-4)" });
+    const pane = root.createDiv({ cls: "logpane kagami-log-pane" });
+    const row = pane.createDiv({ cls: "control kagami-toolbar" });
     const toggle = (text: string, checked: boolean, onChange: (checked: boolean) => void) => {
-      const label = row.createEl("label");
+      const label = row.createEl("label", { cls: "kagami-check-label" });
       const input = label.createEl("input", { attr: { type: "checkbox" } });
       input.checked = checked;
       input.addEventListener("change", () => onChange(input.checked));
@@ -60,10 +58,11 @@ export class LogPaneView extends ItemView {
     });
     toggle($msg("logPane.autoScroll", {}, lang), this.autoScroll, (checked) => (this.autoScroll = checked));
     toggle($msg("logPane.pause", {}, lang), this.suspended, (checked) => (this.suspended = checked));
-    row.createEl("button", { text: $msg("Close", {}, lang) }).addEventListener("click", () => this.leaf.detach());
+    row
+      .createEl("button", { text: $msg("Close", {}, lang), attr: { type: "button" } })
+      .addEventListener("click", () => this.leaf.detach());
 
-    this.logEl = pane.createDiv({ cls: "log" });
-    this.logEl.setCssStyles({ overflowY: "scroll", userSelect: "text", paddingBottom: "2em" });
+    this.logEl = pane.createDiv({ cls: "log kagami-log-output" });
 
     const source = reactive(() => logMessages.value);
     const onChanged = (logs: Pick<ReactiveInstance<string[]>, "value">) => this.updateLog(logs.value);
@@ -99,6 +98,10 @@ export class LogPaneView extends ItemView {
     const logEl = this.logEl;
     if (!logEl || this.suspended) return;
     logEl.empty();
+    if (messages.length === 0) {
+      logEl.createDiv({ cls: "kagami-empty-state", text: "No log entries yet." });
+      return;
+    }
     for (const line of messages) this.applyWrap(logEl.createEl("pre", { text: line }));
     if (!this.autoScroll) return;
     if (this.scrollTimer !== undefined) window.clearTimeout(this.scrollTimer);

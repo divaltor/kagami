@@ -228,7 +228,7 @@ export class ConflictResolveModal extends Modal {
         onClick: (button: HTMLButtonElement) => void,
         prepareButton?: (button: HTMLButtonElement) => void
     ) {
-        container.createEl("button", { text: label }, (button) => {
+        container.createEl("button", { text: label, attr: { type: "button" } }, (button) => {
             button.addClass("conflict-action-button");
             prepareButton?.(button);
             button.addEventListener("click", () => onClick(button));

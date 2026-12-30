@@ -1,4 +1,4 @@
-import { App, Component, Modal, Notice, Platform, PluginSettingTab } from "@/deps";
+import { App, Component, Modal, Notice, Platform, PluginSettingTab, setIcon } from "@/deps";
 import type {
   SettingDefinitionControl,
   SettingDefinitionGroup,
@@ -420,15 +420,45 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
             this.toggle("Encrypt file names and metadata", "usePathObfuscation"),
             {
               ...this.action("View ID recovery code", () => {
+                const code = formatIdRecoveryCode(this.settings.idDerivationKey);
                 const modal = new Modal(this.app);
                 modal.setTitle("ID recovery code");
                 modal.contentEl.createEl("p", {
+                  cls: "setting-item-description",
                   text: "Keep this code secret. Store it somewhere safe before replacing every device.",
                 });
-                modal.contentEl.createEl("textarea", {
-                  attr: { readonly: "", "aria-label": "ID recovery code" },
-                  text: formatIdRecoveryCode(this.settings.idDerivationKey),
+                const row = modal.contentEl.createDiv({ cls: "op-flex" });
+                row.setCssStyles({ alignItems: "flex-start", gap: "var(--size-4-2)" });
+                const textarea = row.createEl("textarea", {
+                  cls: "kagami-code-box",
+                  attr: { readonly: "", rows: "3", "aria-label": "ID recovery code" },
+                  text: code,
                 });
+                textarea.setCssStyles({ resize: "none", flexGrow: "1" });
+                const copyBtn = row.createEl("button", {
+                  cls: "kagami-icon-btn",
+                  attr: { type: "button", "aria-label": "Copy ID recovery code" },
+                });
+                setIcon(copyBtn, "copy");
+                const status = modal.contentEl.createEl("p", {
+                  cls: "kagami-status-note",
+                  attr: { role: "status" },
+                });
+                copyBtn.addEventListener("click", () => {
+                  void navigator.clipboard.writeText(code).then(
+                    () => {
+                      setIcon(copyBtn, "check");
+                      status.setText("Copied to clipboard.");
+                    },
+                    (cause: unknown) => {
+                      new Notice(`Could not copy to the clipboard: ${String(cause)}`);
+                    },
+                  );
+                });
+                const actions = modal.contentEl.createDiv({ cls: "modal-button-container" });
+                actions
+                  .createEl("button", { cls: "mod-cta", text: "Close", attr: { type: "button" } })
+                  .addEventListener("click", () => modal.close());
                 modal.open();
               }),
               visible: () => Boolean(this.settings.idDerivationKey),

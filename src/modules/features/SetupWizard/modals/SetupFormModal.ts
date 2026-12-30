@@ -29,21 +29,24 @@ export abstract class SetupFormModal<T> extends Modal {
     autocomplete = "off",
     validate: (value: string) => string = () => "",
   ): HTMLInputElement {
-    const label = form.createEl("label", { cls: "setting-item" });
+    const label = form.createEl("label", { cls: "setting-item kagami-form-row" });
     const info = label.createDiv({ cls: "setting-item-info" });
-    info.createSpan({ text: name, cls: "setting-item-name" });
-    const error = info.createSpan({ cls: "setting-item-description mod-warning", attr: { "aria-live": "polite" } });
+    info.createDiv({ text: name, cls: "setting-item-name" });
+    const error = info.createDiv({ cls: "setting-item-description mod-warning", attr: { "aria-live": "polite" } });
     const control = label.createDiv({ cls: "setting-item-control" });
     const input = control.createEl("input", { type, value, attr: { autocomplete, spellcheck: "false" } });
-    input.setCssStyles({ fontSize: "16px" });
+    let dirty = false;
     const check = () => {
       const message = validate(input.value);
       error.setText(message);
       input.setAttr("aria-invalid", String(Boolean(message)));
       return !message;
     };
-    this.lifetime.registerDomEvent(input, "blur", check);
+    this.lifetime.registerDomEvent(input, "blur", (event) => {
+      if (dirty || !event.isTrusted) check();
+    });
     this.lifetime.registerDomEvent(input, "input", () => {
+      dirty = true;
       if (error.textContent) check();
     });
     return input;

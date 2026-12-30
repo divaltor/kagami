@@ -1,4 +1,4 @@
-import { type App, Modal } from "@/deps.ts";
+import { type App, Modal, Platform } from "@/deps.ts";
 import { $msg as translate } from "@/common/translation";
 import type {
   DiagnosticFileCandidate,
@@ -157,7 +157,7 @@ export class DiagnosticFileLookupModal extends Modal {
         event.preventDefault();
         void this.findFiles();
       });
-      if (this.phase === "input") input.focus();
+      if (this.phase === "input" && !Platform.isMobile) input.focus();
     } else if (this.completedToken) {
       const p = el.createEl("p");
       p.setCssStyles({ overflowWrap: "anywhere" });
@@ -167,14 +167,17 @@ export class DiagnosticFileLookupModal extends Modal {
     }
 
     if (this.phase === "input" && this.actionStatus) {
-      el.createEl("p", { text: this.actionStatus, attr: { role: "status" } });
+      el.createEl("p", { cls: "kagami-status-note", text: this.actionStatus, attr: { role: "status" } });
     }
 
     if (this.phase === "running") {
-      this.runningStatusEl = el.createEl("p", { attr: { role: "status", "aria-live": "polite" } });
+      this.runningStatusEl = el.createEl("p", {
+        cls: "kagami-status-note",
+        attr: { role: "status", "aria-live": "polite" },
+      });
       this.updateRunningStatus();
     } else if (this.phase === "input" && this.lookupResult?.valid === false) {
-      el.createEl("p", { text: this.lookupStatus(), attr: { role: "status" } });
+      el.createEl("p", { cls: "kagami-status-note", text: this.lookupStatus(), attr: { role: "status" } });
     } else if (this.phase === "results" && this.lookupResult?.valid) {
       this.renderResults(el, this.lookupResult.candidates);
     } else if (this.phase === "report" && this.output) {
@@ -187,7 +190,11 @@ export class DiagnosticFileLookupModal extends Modal {
   }
 
   private renderResults(el: HTMLElement, candidates: DiagnosticFileCandidate[]) {
-    el.createEl("p", { text: this.lookupStatus(), attr: { role: "status", "aria-live": "polite" } });
+    el.createEl("p", {
+      cls: "kagami-status-note",
+      text: this.lookupStatus(),
+      attr: { role: "status", "aria-live": "polite" },
+    });
     if (candidates.length > 0) {
       const list = el.createEl("ul");
       list.setCssStyles({
@@ -216,10 +223,11 @@ export class DiagnosticFileLookupModal extends Modal {
         });
         const details = item.createDiv();
         details.createEl("strong", { text: candidate.path }).setCssStyles({ overflowWrap: "anywhere" });
-        const dl = details.createEl("dl");
+        const dl = details.createEl("dl", { cls: "kagami-meta-grid" });
         const entry = (term: string, value: string) => {
-          dl.createEl("dt", { text: term });
-          dl.createEl("dd", { text: value }).setCssStyles({ overflowWrap: "anywhere" });
+          const itemRow = dl.createDiv();
+          itemRow.createEl("dt", { text: term });
+          itemRow.createEl("dd", { text: value });
         };
         entry(translate("Source"), candidate.source === "metadata" ? translate("Metadata") : translate("Vault"));
         entry(translate("Metadata document ID"), candidate.documentId ?? translate("No current Metadata document"));
@@ -238,6 +246,7 @@ export class DiagnosticFileLookupModal extends Modal {
       }
     }
     el.createEl("p", {
+      cls: "kagami-status-note",
       text: this.preparingReport ? translate("Preparing follow-up report…") : this.actionStatus,
       attr: { role: "status" },
     });
@@ -248,25 +257,19 @@ export class DiagnosticFileLookupModal extends Modal {
       text: translate("This report uses pseudonyms. Review its coverage before sharing."),
       attr: { role: "status" },
     });
-    const fieldset = el.createEl("fieldset");
-    fieldset.setCssStyles({ border: "0", margin: "0", padding: "0", minWidth: "0" });
+    const fieldset = el.createEl("fieldset", { cls: "kagami-fieldset" });
     fieldset.createEl("legend", { text: translate("Report format") });
     const formats = fieldset.createDiv({ cls: "op-flex" });
     formats.setCssStyles({ flexWrap: "wrap", gap: "var(--size-4-2) var(--size-4-4)" });
     const textarea = el.createEl("textarea", {
+      cls: "kagami-code-box",
       attr: { readonly: "", rows: "16", "aria-label": translate("Diagnostic report") },
     });
-    textarea.setCssStyles({
-      width: "100%",
-      resize: "vertical",
-      fontFamily: "var(--font-monospace)",
-      fontSize: "var(--font-ui-small)",
-    });
+    textarea.setCssStyles({ resize: "vertical" });
     const selected = () => output.artifacts.find((artifact) => artifact.format === this.selectedFormat);
     textarea.value = selected()?.content ?? "";
     for (const artifact of output.artifacts) {
-      const label = formats.createEl("label");
-      label.setCssStyles({ display: "flex", alignItems: "center", gap: "var(--size-4-2)", minHeight: "44px" });
+      const label = formats.createEl("label", { cls: "kagami-check-label" });
       const radio = label.createEl("input", {
         attr: { type: "radio", name: "diagnostic-file-report-format", value: artifact.format },
       });
@@ -278,7 +281,11 @@ export class DiagnosticFileLookupModal extends Modal {
       });
       label.createSpan({ text: artifact.format.toUpperCase() });
     }
-    const status = el.createEl("p", { text: this.actionStatus, attr: { role: "status" } });
+    const status = el.createEl("p", {
+      cls: "kagami-status-note",
+      text: this.actionStatus,
+      attr: { role: "status" },
+    });
     const row = this.buttonRow(el);
     row
       .createEl("button", { text: translate("Copy report"), attr: { type: "button" } })

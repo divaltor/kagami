@@ -209,7 +209,7 @@ describe("DocumentHistoryModal cyclic navigation", () => {
         expect(view.contentView.querySelectorAll).toHaveBeenCalledWith(".history-added, .history-deleted");
         expect(indicator.setText).toHaveBeenLastCalledWith("0/2");
         expect(diffNavContainer.setCssStyles).toHaveBeenLastCalledWith({ display: "flex" });
-        expect(diffOnlyLabel.setCssStyles).toHaveBeenLastCalledWith({ display: "inline-block" });
+        expect(diffOnlyLabel.setCssStyles).toHaveBeenLastCalledWith({ display: "inline-flex" });
 
         view.replaceTargets(0);
         modal.resetDiffNavigation();

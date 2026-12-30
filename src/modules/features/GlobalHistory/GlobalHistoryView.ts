@@ -124,21 +124,24 @@ export class GlobalHistoryView extends ItemView {
     const control = wrapper.createDiv({ cls: "control" });
     const opts = this.options;
 
-    const dateRow = (label: string, epoch: number, onChange: (value: string) => void) => {
-      const row = control.createDiv({ cls: "op-flex" });
-      row.createEl("label", { text: label });
-      const input = row.createEl("input", { attr: { type: "date" } });
+    const dateRow = (id: string, label: string, epoch: number, onChange: (value: string) => void) => {
+      const row = control.createDiv({ cls: "kagami-inline-field" });
+      row.createEl("label", { text: label, attr: { for: id } });
+      const input = row.createEl("input", { attr: { id, type: "date" } });
       input.value = this.toDateInput(epoch);
       input.disabled = this.loading;
       input.addEventListener("change", () => onChange(input.value));
     };
-    dateRow(translateMessage("From:"), opts.from, (v) => this.update({ from: this.fromDateInput(v) }));
-    dateRow(translateMessage("To:"), opts.to, (v) => this.update({ to: this.fromDateInput(v) }));
+    dateRow("kagami-history-from", translateMessage("From:"), opts.from, (v) =>
+      this.update({ from: this.fromDateInput(v) }),
+    );
+    dateRow("kagami-history-to", translateMessage("To:"), opts.to, (v) => this.update({ to: this.fromDateInput(v) }));
 
-    const infoRow = control.createDiv({ cls: "op-flex" });
+    const infoRow = control.createDiv({ cls: "kagami-inline-field" });
+    infoRow.setCssStyles({ flexWrap: "wrap" });
     infoRow.createEl("label", { text: translateMessage("Info:") });
     const toggle = (text: string, key: "showDiffInfo" | "showChunkCorrected" | "checkStorageDiff") => {
-      const label = infoRow.createEl("label");
+      const label = infoRow.createEl("label", { cls: "kagami-check-label" });
       const input = label.createEl("input", { attr: { type: "checkbox" } });
       input.checked = opts[key];
       input.disabled = this.loading;
@@ -150,11 +153,14 @@ export class GlobalHistoryView extends ItemView {
     toggle(translateMessage("File integrity"), "checkStorageDiff");
 
     if (this.loading) {
-      wrapper.createDiv({ text: translateMessage("Gathering information...") });
+      wrapper.createDiv({
+        cls: "kagami-status-note",
+        text: translateMessage("Gathering information...").replace(/\.\.\.$/u, "…"),
+      });
     }
 
-    const tbody = wrapper.createEl("table").createEl("tbody");
-    const head = tbody.createEl("tr");
+    const table = wrapper.createEl("table", { cls: "kagami-table" });
+    const head = table.createEl("thead").createEl("tr");
     for (const title of [
       translateMessage("Date"),
       translateMessage("Path"),
@@ -164,17 +170,24 @@ export class GlobalHistoryView extends ItemView {
       head.createEl("th", { text: title });
     if (opts.showChunkCorrected) head.createEl("th", { text: translateMessage("Chunks") });
 
+    const tbody = table.createEl("tbody");
+    const colCount = opts.showChunkCorrected ? "5" : "4";
     const moreRow = (onClick: () => void) => {
-      const cell = tbody.createEl("tr").createEl("td", { cls: "more", attr: { colspan: "5" } });
+      const cell = tbody.createEl("tr").createEl("td", { cls: "more", attr: { colspan: colCount } });
       if (this.loading) return;
-      const button = cell.createEl("button", { text: translateMessage("+1 week") });
+      const button = cell.createEl("button", { text: translateMessage("+1 week"), attr: { type: "button" } });
       button.addEventListener("click", onClick);
     };
     moreRow(() => this.update({ to: opts.to + DAY * 7 }));
 
+    if (this.history.length === 0 && !this.loading) {
+      const emptyCell = tbody.createEl("tr").createEl("td", { attr: { colspan: colCount } });
+      emptyCell.createDiv({ cls: "kagami-empty-state", text: "No history entries in this date range." });
+    }
+
     for (const entry of this.history) {
       const row = tbody.createEl("tr");
-      row.createEl("td", { cls: "mtime", text: entry.mtimeDisp });
+      row.createEl("td", { cls: "mtime kagami-num", text: entry.mtimeDisp });
       const names = row.createEl("td", { cls: "path" }).createDiv({ cls: "filenames" });
       names.createSpan({ cls: "path", text: `/${entry.dirname.split("/").join("\u200b/")}` });
       const filename = names.createSpan({ cls: "filename" });
@@ -187,7 +200,9 @@ export class GlobalHistoryView extends ItemView {
           void this.app.workspace.openLinkText(entry.path, entry.path);
         });
       }
-      const rev = row.createEl("td").createSpan({ cls: "rev", attr: { title: entry.rev ?? "" } });
+      const rev = row
+        .createEl("td", { cls: "kagami-num" })
+        .createSpan({ cls: "rev", attr: { title: entry.rev ?? "" } });
       if (entry.isPlain) {
         const link = rev.createEl("a", { text: entry.rev ?? "", attr: { href: "#" } });
         link.addEventListener("click", (evt) => {
@@ -201,7 +216,7 @@ export class GlobalHistoryView extends ItemView {
         rev.setText(entry.rev ?? "");
       }
       row.createEl("td", { text: entry.changes });
-      if (opts.showChunkCorrected) row.createEl("td", { text: entry.chunks });
+      if (opts.showChunkCorrected) row.createEl("td", { cls: "kagami-num", text: entry.chunks });
     }
 
     moreRow(() => this.update({ from: opts.from - DAY * 7 }));
@@ -229,7 +244,7 @@ export class GlobalHistoryView extends ItemView {
         const mtime = "mtime" in doc ? doc.mtime : 0;
         if (opts.from > mtime || opts.to < mtime) continue;
 
-        let diffDetail = "";
+        const details: string[] = [];
         if (opts.showDiffInfo && !isPlain) {
           const data = getDocData(doc.data);
           if (previous === undefined) previous = data;
@@ -240,18 +255,19 @@ export class GlobalHistoryView extends ItemView {
             previous = data;
             const counts: Record<number, number> = {};
             for (const [op, text] of diff) counts[op] = (counts[op] ?? 0) + text.length;
-            diffDetail = `-${counts[DIFF_DELETE] ?? 0}, +${counts[DIFF_INSERT] ?? 0}`;
+            details.push(`-${counts[DIFF_DELETE] ?? 0}, +${counts[DIFF_INSERT] ?? 0}`);
           }
         }
         const isDeleted = doc._deleted || ("deleted" in doc && doc.deleted) || false;
-        if (isDeleted) diffDetail += " 🗑️";
+        if (isDeleted) details.push("Deleted");
         if (revInfo.rev == docA._rev && opts.checkStorageDiff) {
           const storagePath = stripAllPrefixes(getPath(docA));
           if (await core.storageAccess.isExistsIncludeHidden(storagePath)) {
             const data = await core.storageAccess.readHiddenFileBinary(storagePath);
-            diffDetail += (await isDocContentSame(data, readAsBlob(doc))) ? " ⚖️" : " ⚠️";
+            details.push((await isDocContentSame(data, readAsBlob(doc))) ? "Matches vault" : "Differs from vault");
           }
         }
+        const diffDetail = details.join(" · ");
         const docPath = getPath(doc as AnyEntry);
         const [filename, ...pathItems] = docPath.split("/").reverse();
 
@@ -261,7 +277,9 @@ export class GlobalHistoryView extends ItemView {
           const loadedChunks = await db.allDocsRaw({ keys: [...chunks] });
           const totalCount = loadedChunks.rows.length;
           const errorCount = loadedChunks.rows.filter((e) => "error" in e).length;
-          chunksStatus = errorCount == 0 ? `✅ ${totalCount}` : `🔎 ${errorCount} ✅ ${totalCount}`;
+          const chunkWord = totalCount === 1 ? "chunk" : "chunks";
+          chunksStatus =
+            errorCount == 0 ? `${totalCount} ${chunkWord}` : `${errorCount} missing / ${totalCount} ${chunkWord}`;
         }
 
         result.push({

@@ -1,4 +1,4 @@
-import { type App, Menu, Modal } from "@/deps";
+import { type App, Menu, Modal, setIcon } from "@/deps";
 import { $msg as translate } from "@/common/translation";
 import type { JoinedDeviceRow, JoinedDevicesDialogOptions, JoinedDevicesView } from "./types";
 
@@ -228,9 +228,15 @@ export class JoinedDevicesModal extends Modal {
       }
     }
     if (this.errorMessage) this.errorLine(el, this.errorMessage);
-    if (this.statusMessage) el.createEl("p", { text: this.statusMessage, attr: { role: "status" } });
+    if (this.statusMessage) {
+      el.createEl("p", { cls: "kagami-status-note", text: this.statusMessage, attr: { role: "status" } });
+    }
     if (this.isRefreshing && !view) {
-      el.createEl("p", { text: translate("Loading joined devices…"), attr: { role: "status" } });
+      el.createEl("p", {
+        cls: "kagami-status-note",
+        text: translate("Loading joined devices…"),
+        attr: { role: "status" },
+      });
     }
 
     if (view) {
@@ -244,10 +250,12 @@ export class JoinedDevicesModal extends Modal {
     }
 
     const controls = el.createDiv({ cls: "modal-button-container" });
-    const refresh = controls.createEl("button", { text: translate("Refresh") });
+    const refresh = controls.createEl("button", { text: translate("Refresh"), attr: { type: "button" } });
     refresh.disabled = busy;
     refresh.addEventListener("click", () => void this.refreshView());
-    controls.createEl("button", { text: translate("Close") }).addEventListener("click", () => this.close());
+    controls
+      .createEl("button", { text: translate("Close"), attr: { type: "button" } })
+      .addEventListener("click", () => this.close());
   }
 
   private renderDevice(list: HTMLElement, device: JoinedDeviceRow, view: JoinedDevicesView, busy: boolean) {
@@ -284,20 +292,11 @@ export class JoinedDevicesModal extends Modal {
       );
     }
 
-    const details = card.createEl("dl");
-    details.setCssStyles({
-      display: "grid",
-      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 13rem), 1fr))",
-      gap: "var(--size-4-2) var(--size-4-4)",
-      margin: "0",
-    });
+    const details = card.createEl("dl", { cls: "kagami-meta-grid" });
     const detail = (term: string, value: string) => {
       const row = details.createDiv();
-      row.createEl("dt", { text: term }).setCssStyles({
-        color: "var(--text-muted)",
-        fontSize: "var(--font-ui-smaller)",
-      });
-      row.createEl("dd", { text: value }).setCssStyles({ margin: "0", overflowWrap: "anywhere" });
+      row.createEl("dt", { text: term });
+      row.createEl("dd", { text: value });
     };
     detail(translate("Platform"), device.platform || translate("Unknown platform"));
     detail(translate("Plug-in version"), device.pluginVersion || translate("Not recorded"));
@@ -320,28 +319,34 @@ export class JoinedDevicesModal extends Modal {
           : translate("This remote is unlocked. A device that returns can register again."),
       });
       const actions = confirm.createDiv({ cls: "modal-button-container" });
-      const cancel = actions.createEl("button", { text: translate("Cancel") });
+      const cancel = actions.createEl("button", { text: translate("Cancel"), attr: { type: "button" } });
       cancel.disabled = busy;
       cancel.addEventListener("click", () => this.toggleConfirmation(device));
-      const forget = actions.createEl("button", { cls: "mod-warning", text: translate("Forget device record") });
+      const forget = actions.createEl("button", {
+        cls: "mod-warning",
+        text: translate("Forget device record"),
+        attr: { type: "button" },
+      });
       forget.disabled = busy;
       forget.addEventListener("click", () => void this.forgetDevice(device));
       return;
     }
     const actions = card.createDiv({ cls: "modal-button-container" });
     if (this.forgettingId === device.id) {
-      actions.createSpan({ text: translate("Forgetting…"), attr: { role: "status" } });
+      actions.createSpan({ cls: "kagami-status-note", text: translate("Forgetting…"), attr: { role: "status" } });
     }
     const mute = actions.createEl("button", {
       text: device.versionNoticesHidden ? translate("Unmute version notices") : translate("Mute version notices"),
+      attr: { type: "button" },
     });
     mute.disabled = busy;
     mute.addEventListener("click", () => void this.saveVersionNoticesHidden(device.id, !device.versionNoticesHidden));
     const moreLabel = translate("More actions for ${DEVICE}", { DEVICE: device.id });
     const more = actions.createEl("button", {
-      text: "…",
-      attr: { "aria-label": moreLabel, title: moreLabel, "aria-haspopup": "menu" },
+      cls: "kagami-icon-btn",
+      attr: { type: "button", "aria-label": moreLabel, title: moreLabel, "aria-haspopup": "menu" },
     });
+    setIcon(more, "more-horizontal");
     more.disabled = busy;
     more.addEventListener("click", () => this.openDeviceMenu(more, device));
   }
