@@ -2,7 +2,10 @@ import { type SetupManager, UserMode } from "@/modules/features/SetupManager";
 import { EVENT_REQUEST_OPEN_SETUP_URI } from "@vrtmrz/livesync-commonlib/compat/events/coreEvents";
 import { fireAndForget } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
+import type { ObsidianServiceContext } from "@/modules/services/ObsidianServiceContext";
+import { LOG_LEVEL_NOTICE } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { $msg } from "@/common/translation";
+import { isOfficialLiveSyncEnabled } from "./legacyPluginCoexistence";
 
 const ONBOARDING_NOTICE_DURATION_MS = 60_000;
 
@@ -47,6 +50,14 @@ export function useSetupManagerHandlersFeature(
     host.services.context.events.onEvent(EVENT_REQUEST_OPEN_SETUP_URI, () =>
       fireAndForget(() => openSetupURI(setupManager)),
     );
+    const app = (host.services.context as Partial<ObsidianServiceContext> | undefined)?.app;
+    if (isOfficialLiveSyncEnabled(app)) {
+      host.services.API.addLog(
+        "Self-hosted LiveSync is still enabled in this vault. Disable it in Kagami settings to avoid sync conflicts.",
+        LOG_LEVEL_NOTICE,
+        "legacy-livesync-coexistence",
+      );
+    }
     return Promise.resolve(true);
   });
 }

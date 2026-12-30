@@ -1,6 +1,7 @@
 import type { App } from "@/deps";
 import type { ObsidianLiveSyncSettings } from "@vrtmrz/livesync-commonlib/settings";
 import { decodeSetupURISettingsInput } from "@vrtmrz/livesync-commonlib/setup-uri";
+import { normaliseSetupURIForDecode } from "@/serviceFeatures/setupObsidian/setupUriFormat";
 import { SetupFormModal } from "./SetupFormModal";
 
 export class SetupURIModal extends SetupFormModal<Partial<ObsidianLiveSyncSettings>> {
@@ -16,10 +17,15 @@ export class SetupURIModal extends SetupFormModal<Partial<ObsidianLiveSyncSettin
     super.onOpen();
     this.setTitle("Connect with setup URI");
     const form = this.contentEl.createEl("form", { attr: { novalidate: "" } });
+    form.createEl("p", {
+      cls: "setting-item-description",
+      text: "Paste a Kagami (obsidian://setupkagami?...) or Self-hosted LiveSync (obsidian://setuplivesync?...) setup URI.",
+    });
     const uri = this.field(form, "Setup URI", this.uri);
     const passphrase = this.field(form, "Passphrase", "", "password", "current-password");
     const error = form.createEl("p", { cls: "mod-warning", attr: { role: "alert" } });
-    const submit = form.createEl("button", { text: "Connect and download", cls: "mod-cta", type: "submit" });
+    const actionsRow = form.createDiv({ cls: "modal-button-container" });
+    const submit = actionsRow.createEl("button", { text: "Connect and download", cls: "mod-cta", type: "submit" });
     this.lifetime.registerDomEvent(form, "submit", (event) => {
       event.preventDefault();
       if (this.running) return;
@@ -28,8 +34,9 @@ export class SetupURIModal extends SetupFormModal<Partial<ObsidianLiveSyncSettin
         submit.disabled = true;
         submit.setText("Connecting…");
         try {
-          if (!uri.value.trim() || !passphrase.value) throw new Error("Enter the setup URI and its passphrase.");
-          const settings = await decodeSetupURISettingsInput(uri.value.trim(), passphrase.value);
+          const normalisedURI = normaliseSetupURIForDecode(uri.value);
+          if (!normalisedURI || !passphrase.value) throw new Error("Enter the setup URI and its passphrase.");
+          const settings = await decodeSetupURISettingsInput(normalisedURI, passphrase.value);
           if (!settings) throw new Error("The setup URI could not be decoded.");
           this.finish(settings);
         } catch (cause) {

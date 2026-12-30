@@ -23,9 +23,10 @@ function mockApp(
 }
 
 describe("vaultPluginSync", () => {
-  it("discovers installed community plugins alphabetically and excludes obsidian-livesync", () => {
+  it("discovers installed community plugins alphabetically and excludes kagami and obsidian-livesync", () => {
     const app = mockApp(
       {
+        kagami: { id: "kagami", name: "Kagami", version: "1.0.59" },
         "obsidian-livesync": { id: "obsidian-livesync", name: "Self-hosted LiveSync", version: "1.0.59" },
         templater: { id: "templater", name: "Templater", version: "2.0.0" },
         dataview: { id: "dataview", name: "Dataview", version: "0.5.68" },

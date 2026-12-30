@@ -44,6 +44,7 @@ describe("setupObsidian/setupProtocol", () => {
         } as any;
 
         registerSetupProtocolHandler(host, log, setupManager);
+        expect(host.services.API.registerProtocolHandler).toHaveBeenCalledWith("setupkagami", expect.any(Function));
         expect(host.services.API.registerProtocolHandler).toHaveBeenCalledWith("setuplivesync", expect.any(Function));
 
         await protocolHandler!({ settings: "a b" });
@@ -127,7 +128,7 @@ describe("setupObsidian/setupProtocol", () => {
 
         registerSetupProtocolHandler(host, log, setupManager);
 
-        expect(log).toHaveBeenCalledTimes(2);
+        expect(log).toHaveBeenCalledTimes(4);
     });
 
     it("useSetupProtocolFeature should register onLoaded handler", async () => {
@@ -157,6 +158,7 @@ describe("setupObsidian/setupProtocol", () => {
         const loadedHandler = addHandler.mock.calls[0][0] as () => Promise<boolean>;
         await loadedHandler();
 
+        expect(registerProtocolHandler).toHaveBeenCalledWith("setupkagami", expect.any(Function));
         expect(registerProtocolHandler).toHaveBeenCalledWith("setuplivesync", expect.any(Function));
     });
 });

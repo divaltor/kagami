@@ -49,6 +49,10 @@ import { confirmAction } from "@/modules/features/SetupWizard/modals/Initialisat
 import { fixServerSettings } from "@/modules/features/SetupWizard/modals/SetupModal";
 import { checkConfig } from "@/modules/features/SetupWizard/connection/couchDBChecks";
 import { updateSingleCouchDBConnection } from "@/modules/features/SetupWizard/manualRemoteSettings";
+import {
+  disableOfficialLiveSync,
+  isOfficialLiveSyncEnabled,
+} from "@/serviceFeatures/setupObsidian/legacyPluginCoexistence";
 
 const editableKeys = [
   "couchDB_URI",
@@ -568,7 +572,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
               eventHub.emitEvent(EVENT_INSPECT_DB_INTEGRITY);
             }),
             this.action("Copy diagnostic report", () =>
-              this.app.commands.executeCommandById("obsidian-livesync:dump-debug-info"),
+              this.app.commands.executeCommandById(`${this.plugin.manifest.id}:dump-debug-info`),
             ),
             this.toggle("Verbose logging", "verboseLogging"),
           ],
@@ -577,8 +581,40 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
     };
   }
 
+  private legacyCoexistenceGroup(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: "Conflicting sync plugin active",
+      visible: () => isOfficialLiveSyncEnabled(this.app),
+      items: [
+        this.action(
+          "Disable Self-hosted LiveSync",
+          async () => {
+            if (
+              !(await confirmAction(
+                this.app,
+                "Disable Self-hosted LiveSync",
+                "Running both Self-hosted LiveSync and Kagami on the same vault can cause duplicate sync work or conflicts. Disable Self-hosted LiveSync now?",
+                "Disable Self-hosted LiveSync",
+                true,
+              ))
+            ) {
+              return;
+            }
+            if (await disableOfficialLiveSync(this.app)) {
+              new Notice("Self-hosted LiveSync has been disabled.");
+              this.update();
+            }
+          },
+          "Self-hosted LiveSync is still enabled in this vault. Disable it to avoid sync conflicts.",
+        ),
+      ],
+    };
+  }
+
   override getSettingDefinitions(): SettingDefinitionItem[] {
     return [
+      ...(isOfficialLiveSyncEnabled(this.app) ? [this.legacyCoexistenceGroup()] : []),
       this.connectionGroup(),
       {
         type: "group",

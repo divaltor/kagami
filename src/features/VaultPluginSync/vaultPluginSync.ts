@@ -15,10 +15,10 @@ export interface VaultPluginSyncState {
   syncedPluginIds: string[];
 }
 
-const EXCLUDED_SELF_PLUGIN_ID = "obsidian-livesync";
+const EXCLUDED_SELF_PLUGIN_IDS = new Set(["kagami", "obsidian-livesync"]);
 
 export const DEFAULT_VAULT_SYNC_IGNORE_PATTERNS =
-  "\\/node_modules\\/, \\/\\.git\\/, ^\\.git\\/, \\/obsidian-livesync\\/, \\/workspace$, \\/workspace\\.json$, \\/workspace-mobile\\.json$";
+  "\\/node_modules\\/, \\/\\.git\\/, ^\\.git\\/, \\/kagami\\/, \\/obsidian-livesync\\/, \\/workspace$, \\/workspace\\.json$, \\/workspace-mobile\\.json$";
 
 function escapeRegExp(literal: string): string {
   return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -49,7 +49,7 @@ function extractPluginIdFromPattern(configDir: string, pattern: string): string 
   if (!rawId) return undefined;
   // Unescape regex-escaped literals back into the plugin ID.
   const unescaped = rawId.replace(/\\([.*+?^${}()|[\]\\])/g, "$1");
-  if (!unescaped || unescaped.includes("/") || unescaped === EXCLUDED_SELF_PLUGIN_ID) {
+  if (!unescaped || unescaped.includes("/") || EXCLUDED_SELF_PLUGIN_IDS.has(unescaped)) {
     return undefined;
   }
   return unescaped;
@@ -60,7 +60,7 @@ export function discoverInstalledPlugins(app: App): DiscoveredPlugin[] {
   try {
     const manager = getObsidianCommunityPluginManager(app);
     return manager.manifests
-      .filter((manifest) => manifest.id !== EXCLUDED_SELF_PLUGIN_ID)
+      .filter((manifest) => !EXCLUDED_SELF_PLUGIN_IDS.has(manifest.id))
       .map((manifest) => ({
         id: manifest.id,
         name: manifest.name || manifest.id,
@@ -102,7 +102,7 @@ export function buildVaultPluginSyncPatch(
   configDir: string,
   existingIgnorePatterns?: ObsidianLiveSyncSettings["syncInternalFilesIgnorePatterns"],
 ): Partial<ObsidianLiveSyncSettings> {
-  const uniquePluginIds = [...new Set(state.syncedPluginIds)].filter((id) => id && id !== EXCLUDED_SELF_PLUGIN_ID);
+  const uniquePluginIds = [...new Set(state.syncedPluginIds)].filter((id) => id && !EXCLUDED_SELF_PLUGIN_IDS.has(id));
   const enabled = state.syncObsidianSettings || uniquePluginIds.length > 0;
   const targets: string[] = [];
   if (state.syncObsidianSettings) {

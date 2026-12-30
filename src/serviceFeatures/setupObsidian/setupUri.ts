@@ -12,6 +12,7 @@ import { EVENT_REQUEST_COPY_SETUP_URI } from "@vrtmrz/livesync-commonlib/compat/
 import { fireAndForget } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/ServiceModule";
 import type { SetupFeatureHost } from "./types";
+import { toKagamiSetupURI } from "./setupUriFormat";
 
 export async function askEncryptingPassphrase(host: SetupFeatureHost): Promise<string | false> {
   return await host.services.UI.confirm.askString(
@@ -92,7 +93,7 @@ async function generateAndCopySetupURI(
     if (result.usableUntil !== choice.usableUntil || !isTimeBoundSetupURIUsableNow(result.usableUntil)) {
       continue;
     }
-    if (await host.services.UI.promptCopyToClipboard("Setup URI", result.uri)) {
+    if (await host.services.UI.promptCopyToClipboard("Setup URI", toKagamiSetupURI(result.uri))) {
       log("Setup URI copied to clipboard", LOG_LEVEL_NOTICE);
     }
     return;
