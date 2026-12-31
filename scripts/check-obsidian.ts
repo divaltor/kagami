@@ -1,4 +1,5 @@
 import { exit } from "node:process";
+import { z } from "zod";
 
 const MANIFEST_PATH = "manifest.json";
 const PACKAGE_PATH = "package.json";
@@ -30,21 +31,26 @@ function stripCssComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//gu, (match) => match.replace(/[^\n]/gu, " "));
 }
 
-function readJsonRecord(raw: string): Map<string, string> {
-  const parsed: unknown = JSON.parse(raw);
-  const result = new Map<string, string>();
+const manifestKeys = ["id", "name", "version", "minAppVersion", "description", "author"] as const;
+const optionalString = z.string().optional().catch(undefined);
+const manifestSchema = z.object({
+  id: optionalString,
+  name: optionalString,
+  version: optionalString,
+  minAppVersion: optionalString,
+  description: optionalString,
+  author: optionalString,
+});
+const packageSchema = z.object({ version: optionalString });
+const versionsSchema = z.record(z.string(), z.string());
 
-  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    return result;
+async function readJson<T>(path: string, schema: z.ZodType<T>, fallback: T, issues: CheckIssue[]): Promise<T> {
+  try {
+    return schema.parse(JSON.parse(await Bun.file(path).text()));
+  } catch (error) {
+    issues.push({ file: path, message: error instanceof Error ? error.message : "Could not read JSON." });
+    return fallback;
   }
-
-  for (const [key, value] of Object.entries(parsed)) {
-    if (typeof value === "string") {
-      result.set(key, value);
-    }
-  }
-
-  return result;
 }
 
 async function checkStyles(issues: CheckIssue[]): Promise<void> {
@@ -71,19 +77,19 @@ async function checkManifestAndLicense(issues: CheckIssue[]): Promise<void> {
     issues.push({ file: "LICENSE", message: "Missing LICENSE file required for Obsidian plugins." });
   }
 
-  const manifest = readJsonRecord(await Bun.file(MANIFEST_PATH).text());
-  const pkg = readJsonRecord(await Bun.file(PACKAGE_PATH).text());
-  const versions = readJsonRecord(await Bun.file(VERSIONS_PATH).text());
+  const manifest = await readJson(MANIFEST_PATH, manifestSchema, {}, issues);
+  const pkg = await readJson(PACKAGE_PATH, packageSchema, {}, issues);
+  const versions = await readJson(VERSIONS_PATH, versionsSchema, {}, issues);
 
-  for (const key of ["id", "name", "version", "minAppVersion", "description", "author"]) {
-    const val = manifest.get(key);
+  for (const key of manifestKeys) {
+    const val = manifest[key];
 
     if (val === undefined || val.trim().length === 0) {
       issues.push({ file: MANIFEST_PATH, message: `Field "${key}" must be a non-empty string.` });
     }
   }
 
-  const desc = manifest.get("description")?.trim();
+  const desc = manifest.description?.trim();
 
   if (desc !== undefined) {
     if (desc.length > 250) {
@@ -102,9 +108,9 @@ async function checkManifestAndLicense(issues: CheckIssue[]): Promise<void> {
     }
   }
 
-  const manifestVersion = manifest.get("version");
-  const pkgVersion = pkg.get("version");
-  const minAppVersion = manifest.get("minAppVersion");
+  const manifestVersion = manifest.version;
+  const pkgVersion = pkg.version;
+  const minAppVersion = manifest.minAppVersion;
 
   if (manifestVersion !== undefined && pkgVersion !== undefined && manifestVersion !== pkgVersion) {
     issues.push({
@@ -113,7 +119,7 @@ async function checkManifestAndLicense(issues: CheckIssue[]): Promise<void> {
     });
   }
 
-  if (manifestVersion !== undefined && minAppVersion !== undefined && versions.get(manifestVersion) !== minAppVersion) {
+  if (manifestVersion !== undefined && minAppVersion !== undefined && versions[manifestVersion] !== minAppVersion) {
     issues.push({
       file: VERSIONS_PATH,
       message: `Expected ${VERSIONS_PATH}["${manifestVersion}"] === "${minAppVersion}".`,

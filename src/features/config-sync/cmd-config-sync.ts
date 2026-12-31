@@ -1,7 +1,8 @@
 import { writable } from "@/common/simple-store.ts";
 import type PouchDB from "pouchdb-core";
 import { parseYaml, diff_match_patch, Platform } from "@/deps.ts";
-import type { PluginManifest, ListedFiles } from "@/deps.ts";
+import type { ListedFiles } from "@/deps.ts";
+import { z } from "zod";
 
 import type {
   EntryDoc,
@@ -83,6 +84,33 @@ import { ConfigScanQueue } from "./config-scan-queue";
 const d = "\u200b";
 const d2 = "\n";
 const UPDATED_CONFIGURATION_NOTICE_KEY = "config-sync:updated-configuration";
+const pluginManifestProjectionSchema = z.object({
+  name: z.coerce.string().optional(),
+  version: z.coerce.string().optional(),
+});
+const pluginDataSchema = z.looseObject({
+  documentPath: z
+    .string()
+    .transform((path) => path as FilePathWithPrefix)
+    .optional(),
+  category: z.string(),
+  name: z.string(),
+  term: z.string(),
+  displayName: z.string().optional(),
+  version: z.string().optional(),
+  mtime: z.number(),
+  files: z.array(
+    z.looseObject({
+      filename: z.string(),
+      data: z.array(z.string()),
+      mtime: z.number(),
+      size: z.number(),
+      version: z.string().optional(),
+      hash: z.string().optional(),
+      displayName: z.string().optional(),
+    }),
+  ),
+});
 
 function serialize(data: PluginDataEx): string {
   // For higher performance, create custom plug-in data strings.
@@ -191,7 +219,6 @@ function getTokenizer(source: string[]) {
 
 function deserialize2(str: string[]): PluginDataEx {
   const tokens = getTokenizer(str);
-  const ret = {} as PluginDataEx;
   const category = tokens.next();
   const name = tokens.next();
   const term = tokens.next();
@@ -200,14 +227,14 @@ function deserialize2(str: string[]): PluginDataEx {
   tokens.nextLine();
   const mtime = Number(tokens.next());
   tokens.nextLine();
-  const result: PluginDataEx = Object.assign(ret, {
+  const result = {
     category,
     name,
     term,
     version,
     mtime,
     files: [] as PluginDataExFile[],
-  });
+  };
   let filename = "";
   do {
     filename = tokens.next();
@@ -237,20 +264,20 @@ function deserialize2(str: string[]): PluginDataEx {
     });
     tokens.nextLine();
   } while (filename);
-  return result;
+  return pluginDataSchema.parse(result);
 }
 
-function deserialize<T>(str: string[], def: T) {
+function deserialize(str: string[], def: false): PluginDataEx | false {
   try {
     if (str[0].startsWith(":")) {
       const o = deserialize2(str);
       return o;
     }
-    return JSON.parse(str.join("")) as T;
+    return pluginDataSchema.parse(JSON.parse(str.join("")));
   } catch {
     try {
       const parsed: unknown = parseYaml(str.join(""));
-      return parsed as T;
+      return pluginDataSchema.parse(parsed);
     } catch {
       return def;
     }
@@ -307,10 +334,10 @@ type ConfigFileApplicationTarget = {
   readonly stat: { readonly mtime: number; readonly ctime: number };
 };
 
-export const pluginManifests = new Map<string, PluginManifest>();
+export const pluginManifests = new Map<string, z.infer<typeof pluginManifestProjectionSchema>>();
 export const pluginManifestStore = writable(pluginManifests);
 
-function setManifest(key: string, manifest: PluginManifest) {
+function setManifest(key: string, manifest: z.infer<typeof pluginManifestProjectionSchema>) {
   const old = pluginManifests.get(key);
   if (old && !isObjectDifferent(manifest, old)) {
     return;
@@ -548,7 +575,8 @@ export class ConfigSync extends LiveSyncCommands {
   async loadPluginData(path: FilePathWithPrefix): Promise<PluginDataExDisplay | false> {
     const wx = await this.localDatabase.getDBEntry(path, undefined, false, false);
     if (wx) {
-      const data = deserialize(getDocDataAsArray(wx.data), {}) as PluginDataEx;
+      const data = deserialize(getDocDataAsArray(wx.data), false);
+      if (data === false) return false;
       const xFiles = [] as PluginDataExFile[];
       let missingHash = false;
       for (const file of data.files) {
@@ -689,7 +717,7 @@ export class ConfigSync extends LiveSyncCommands {
       // Same as previously loaded
       if (this.loadedManifest_mTime.get(confKey) !== file.mtime && pluginManifests.get(confKey) === undefined) {
         try {
-          const parsedManifest = JSON.parse(base64ToString(memberBase64)) as PluginManifest;
+          const parsedManifest = pluginManifestProjectionSchema.parse(JSON.parse(base64ToString(memberBase64)));
           setManifest(confKey, parsedManifest);
           this.pluginList
             .filter((e) => e instanceof PluginDataExDisplayV2 && e.confKey === confKey)
@@ -797,7 +825,8 @@ export class ConfigSync extends LiveSyncCommands {
       return;
     }
 
-    const pluginData = deserialize(getDocDataAsArray(loadedEntry.data), {}) as PluginDataEx;
+    const pluginData = deserialize(getDocDataAsArray(loadedEntry.data), false);
+    if (pluginData === false) return;
     const prefixPath = `${v1Path.slice(0, -".md".length)}%`;
     const category = pluginData.category;
 
@@ -908,7 +937,8 @@ export class ConfigSync extends LiveSyncCommands {
       // The legacy catalogue stores a hash in place of each file's contents. Recheck the filename in the binder.
       const loadDoc = await this.localDatabase.getDBEntry(data.documentPath);
       if (!loadDoc) return false;
-      const pluginData = deserialize(getDocDataAsArray(loadDoc.data), {}) as PluginDataEx;
+      const pluginData = deserialize(getDocDataAsArray(loadDoc.data), false);
+      if (pluginData === false) return false;
       if (comparableFilename(pluginData) !== filename) return false;
       return customisationFileFromBase64(loadDoc, pluginData.files[0]);
     };
@@ -1114,7 +1144,8 @@ export class ConfigSync extends LiveSyncCommands {
       if (dx === false) {
         throw new LiveSyncError("Not found on database");
       }
-      const loadedData = deserialize(getDocDataAsArray(dx.data), {}) as PluginDataEx;
+      const loadedData = deserialize(getDocDataAsArray(dx.data), false);
+      if (loadedData === false) return false;
       if (!loadedData.files.length || (compared && comparableFilename(loadedData) !== compared.filename)) {
         return false;
       }
@@ -1242,15 +1273,9 @@ export class ConfigSync extends LiveSyncCommands {
       if (path.toLowerCase().endsWith("/manifest.json")) {
         const v = readString(new Uint8Array(contentBin));
         try {
-          const json: unknown = JSON.parse(v);
-          if (typeof json === "object" && json !== null) {
-            if ("version" in json) {
-              version = String(json.version);
-            }
-            if ("name" in json) {
-              displayName = String(json.name);
-            }
-          }
+          const manifest = pluginManifestProjectionSchema.parse(JSON.parse(v));
+          version = manifest.version;
+          displayName = manifest.name;
         } catch (error) {
           this._log(
             `Configuration sync data: ${path} looks like manifest, but could not read the version`,
@@ -1498,8 +1523,8 @@ export class ConfigSync extends LiveSyncCommands {
           }
           const oldC = await this.localDatabase.getDBEntryFromMeta(old, false, false);
           if (oldC) {
-            const d = deserialize(getDocDataAsArray(oldC.data), {}) as PluginDataEx;
-            if (d.files.length === dt.files.length) {
+            const d = deserialize(getDocDataAsArray(oldC.data), false);
+            if (d !== false && d.files.length === dt.files.length) {
               const diffs = d.files
                 .map((previous) => ({
                   prev: previous,

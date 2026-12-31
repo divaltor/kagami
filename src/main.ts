@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { useReflectionRecoveryReview } from "./service-features/replication/reflection-recovery-review";
 import type { ReplicationSchedulingViews } from "./service-features/replication-scheduling";
 import { LOG_LEVEL_URGENT } from "octagonal-wheels/common/logger";
@@ -54,6 +55,8 @@ import { useJoinedDevicesFeature } from "./service-features/use-joined-devices";
 import { useDatabaseDiagnosticsFeature } from "./service-features/use-database-diagnostics";
 import { useDatabaseConnectionRecovery } from "./service-features/database-connection-recovery";
 import { useLocalDatabaseIdentityFeature } from "./service-features/local-database-identity";
+
+z.config({ jitless: true });
 
 export type LiveSyncCore = LiveSyncBaseCore<ObsidianServiceContext, LiveSyncCommands>;
 export default class ObsidianLiveSyncPlugin extends Plugin {

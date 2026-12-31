@@ -351,9 +351,9 @@ export class ConflictManager {
         Logger(describeRevisionPathMismatch(leftLeaf.path, rightLeaf.path), LOG_LEVEL_VERBOSE);
         return false;
       }
-      const baseObj = { data: tryParseJSON(baseLeaf.data, {}) } as Record<string | number | symbol, unknown>;
-      const leftObj = { data: tryParseJSON(leftLeaf.data, {}) } as Record<string | number | symbol, unknown>;
-      const rightObj = { data: tryParseJSON(rightLeaf.data, {}) } as Record<string | number | symbol, unknown>;
+      const baseObj = { data: tryParseJSON(baseLeaf.data, {}) };
+      const leftObj = { data: tryParseJSON(leftLeaf.data, {}) };
+      const rightObj = { data: tryParseJSON(rightLeaf.data, {}) };
 
       const diffLeft = generatePatchObj(baseObj, leftObj);
       const diffRight = generatePatchObj(baseObj, rightObj);
@@ -382,7 +382,7 @@ export class ConflictManager {
         { mtime: leftLeaf.mtime, patch: diffLeft },
         { mtime: rightLeaf.mtime, patch: diffRight },
       ].sort((a, b) => a.mtime - b.mtime);
-      let newObj = { ...baseObj };
+      let newObj: Record<string | number | symbol, unknown> = { ...baseObj };
       for (const patch of patches) {
         newObj = applyPatch(newObj, patch.patch);
       }

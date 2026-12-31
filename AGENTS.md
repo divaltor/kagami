@@ -20,6 +20,29 @@ prose; preserve exact interface labels, identifiers, and package names.
   proposing, or modifying any test, read `test/AGENTS.md` and pass its
   admission gate.
 
+## Parsing and libraries
+
+Follow Alexis King's _"Parse, don't validate"_
+(https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/): parse
+untrusted input once at the boundary into trusted domain types instead of
+checking invariants and discarding the proof.
+
+- Use `zod` (imported as `import { z } from "zod"` to satisfy
+  `import/no-namespace`) for boundary parsing and codecs: `z.safeParse` for
+  recoverable failures, `z.codec` for bidirectional formats, `z.looseObject`
+  when unknown fields must survive (for example CouchDB documents or
+  future-schema settings), and `z.object` when projecting approved fields.
+- Return the parsed value or a discriminated result rather than boolean/`void`
+  validators followed by casts or repeated runtime checks. Keep core logic
+  total on parsed types.
+- Configure `z.config({ jitless: true })` at the plug-in entry point
+  (`src/main.ts`) so Zod never probes `new Function()` under strict CSP.
+- Prefer installed libraries and standard APIs (`zod`, `jose`, `URL`,
+  `Headers`, `structuredClone`, `octagonal-wheels`) over hand-rolled parsers,
+  JSON codecs, deep clones, JWT signing, or type-guard ladders.
+- Keep custom logic only for repository-owned wire formats,
+  compatibility/migration policy, advisory domain rules, or proven hot paths.
+
 ## Safety
 
 Preserve user edits and revision ancestry separately from queue completion or

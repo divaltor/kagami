@@ -7,6 +7,7 @@ import {
 import type { ObsidianLiveSyncSettings } from "./setting.type";
 import { omitP2PRuntimeSettings } from "./setting.p2p";
 import { normaliseAcceptUnencryptedContent } from "./setting.encryption";
+import { z } from "zod";
 
 export const SettingsMigrationReviewCodes = {
   LegacyUpdatePending: "legacy-update-review-pending",
@@ -83,14 +84,14 @@ function cloneSettings(
   };
 }
 
-function storedSettingVersion(settings: Partial<ObsidianLiveSyncSettings>): number {
-  const version = settings.settingVersion;
-  return typeof version === "number" && Number.isSafeInteger(version) && version >= SETTING_VERSION_INITIAL
-    ? version
-    : SETTING_VERSION_INITIAL;
-}
+const storedSettingsSchema = z.looseObject({
+  settingVersion: z.int().min(SETTING_VERSION_INITIAL).catch(SETTING_VERSION_INITIAL).optional(),
+  handleFilenameCaseSensitive: z.boolean().catch(false).optional(),
+  encryptInternalMetadata: z.boolean().catch(false).optional(),
+  acceptUnencryptedContent: z.boolean().catch(false).optional(),
+});
 
-function isBlankSettings(settings: Partial<ObsidianLiveSyncSettings> | undefined): boolean {
+function isBlankSettings(settings: Record<string, unknown> | undefined): boolean {
   return settings === undefined || Object.keys(settings).length === 0;
 }
 
@@ -108,10 +109,9 @@ function inferLegacyConfiguredState(settings: Partial<ObsidianLiveSyncSettings>)
  * independently maintained new-Vault defaults. Explicit stored values always
  * take precedence over both sets of defaults.
  */
-export function prepareSettingsForLoad(
-  storedSettings: Partial<ObsidianLiveSyncSettings> | undefined,
-): PreparedSettings {
-  if (isBlankSettings(storedSettings)) {
+export function prepareSettingsForLoad(storedSettings: unknown): PreparedSettings {
+  const rawRecord = z.looseObject({}).safeParse(storedSettings);
+  if (!rawRecord.success || isBlankSettings(rawRecord.data)) {
     return {
       settings: createNewVaultSettings(),
       sourceVersion: CURRENT_SETTING_VERSION,
@@ -124,8 +124,9 @@ export function prepareSettingsForLoad(
     };
   }
 
-  const source = { ...storedSettings };
-  const sourceVersion = storedSettingVersion(source);
+  const source = { ...rawRecord.data } as Partial<ObsidianLiveSyncSettings>;
+  const parsed = storedSettingsSchema.parse(source);
+  const sourceVersion = parsed.settingVersion ?? SETTING_VERSION_INITIAL;
   if (sourceVersion > CURRENT_SETTING_VERSION) {
     const reviewReasons: readonly SettingsMigrationReviewReason[] = [
       {
@@ -176,12 +177,20 @@ export function prepareSettingsForLoad(
   // Every pre-1.0 path consumer treated an absent value as false. Persist
   // that effective legacy behaviour explicitly so the migration does not
   // invent a case-sensitive policy or require an unnecessary rebuild.
-  const normalisedFilenameCase = typeof migrated.handleFilenameCaseSensitive !== "boolean";
-  if (normalisedFilenameCase) migrated = { ...migrated, handleFilenameCaseSensitive: false };
-  const normalisedInternalMetadata = typeof migrated.encryptInternalMetadata !== "boolean";
-  if (normalisedInternalMetadata) migrated = { ...migrated, encryptInternalMetadata: false };
-  const normalisedAcceptUnencryptedContent = typeof migrated.acceptUnencryptedContent !== "boolean";
-  if (normalisedAcceptUnencryptedContent) migrated = { ...migrated, acceptUnencryptedContent: false };
+  const normalisedFilenameCase =
+    parsed.handleFilenameCaseSensitive === undefined ||
+    parsed.handleFilenameCaseSensitive !== source.handleFilenameCaseSensitive;
+  if (normalisedFilenameCase)
+    migrated = { ...migrated, handleFilenameCaseSensitive: parsed.handleFilenameCaseSensitive ?? false };
+  const normalisedInternalMetadata =
+    parsed.encryptInternalMetadata === undefined || parsed.encryptInternalMetadata !== source.encryptInternalMetadata;
+  if (normalisedInternalMetadata)
+    migrated = { ...migrated, encryptInternalMetadata: parsed.encryptInternalMetadata ?? false };
+  const normalisedAcceptUnencryptedContent =
+    parsed.acceptUnencryptedContent === undefined ||
+    parsed.acceptUnencryptedContent !== source.acceptUnencryptedContent;
+  if (normalisedAcceptUnencryptedContent)
+    migrated = { ...migrated, acceptUnencryptedContent: parsed.acceptUnencryptedContent ?? false };
 
   return {
     settings: cloneSettings(migrated, SETTINGS_SCHEMA_DEFAULTS),

@@ -1,4 +1,5 @@
 import { $msg } from "@/common/translation";
+import { z } from "zod";
 import { delay } from "octagonal-wheels/promises";
 import { createDiagnosticNameMapper, parseDiagnosticPathToken } from "@vrtmrz/livesync-commonlib/diagnostics";
 import { EntryTypes } from "@vrtmrz/livesync-commonlib/compat/common/types";
@@ -23,27 +24,18 @@ import type {
 } from "./diagnostic-file-lookup-types";
 import type { DatabaseDiagnosticArtifact, DatabaseDiagnosticOutput } from "./database-diagnostics";
 
-type CurrentFileMetadata = {
-  _id: string;
-  path: FilePathWithPrefix | FilePath;
-  type: string;
-  _deleted?: boolean;
-};
-
-function isCurrentFileMetadata(value: unknown): value is CurrentFileMetadata {
-  if (value === null || typeof value !== "object") return false;
-  const entry = value as Record<string, unknown>;
-  if (
-    typeof entry._id !== "string" ||
-    typeof entry.path !== "string" ||
-    (entry.type !== EntryTypes.NOTE_BINARY && entry.type !== EntryTypes.NOTE_PLAIN) ||
-    entry._deleted === true
-  ) {
-    return false;
-  }
-  const path = entry.path;
-  return ![ICHeader, ICXHeader, PSCHeader].some((prefix) => path.startsWith(prefix));
-}
+const currentFileMetadataSchema = z.looseObject({
+  _id: z.string(),
+  path: z
+    .string()
+    .refine((path) => ![ICHeader, ICXHeader, PSCHeader].some((prefix) => path.startsWith(prefix)))
+    .transform((path) => path as FilePathWithPrefix | FilePath),
+  type: z.enum([EntryTypes.NOTE_BINARY, EntryTypes.NOTE_PLAIN]),
+  _deleted: z
+    .unknown()
+    .optional()
+    .refine((deleted) => deleted !== true),
+});
 
 function cancelledResult(processed: number, candidates: DiagnosticFileCandidate[]): DiagnosticFileLookupResult {
   return { valid: true, status: "cancelled", processed, candidates };
@@ -82,15 +74,16 @@ export async function findDiagnosticFiles(
 
   for await (const entry of core.localDatabase.findAllDocs()) {
     processed++;
-    if (isCurrentFileMetadata(entry)) {
-      const databasePath = entry.path;
+    const parsed = currentFileMetadataSchema.safeParse(entry);
+    if (parsed.success) {
+      const databasePath = parsed.data.path;
       const path = stripAllPrefixes(databasePath);
       if (mapper.path(path) === token) {
         matchingMetadataPaths.add(path);
         candidates.push({
           path,
           databasePath,
-          documentId: entry._id,
+          documentId: parsed.data._id,
           storageExists: vaultPaths.has(path),
           source: "metadata",
         });

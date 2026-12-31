@@ -12,6 +12,7 @@ import type {
 import { arrayBufferToBase64Single, writeString } from "@lib/string-and-binary/convert";
 import { Computed } from "octagonal-wheels/dataobject/Computed";
 import { compatGlobal } from "@lib/common/core-env-functions.ts";
+import { importPKCS8, SignJWT } from "jose";
 
 /** Omit automatic authentication only when both fields are exactly empty. */
 export function generateBasicCredentials(username: string, password: string): BasicCredentials | NoneCredentials {
@@ -73,23 +74,9 @@ export class JWTTokenGenerator {
       for (let i = 0; i < binaryDerString.length; i++) {
         binaryDer[i] = binaryDerString.charCodeAt(i);
       }
-      const hashName = auth.jwtAlgorithm == "HS256" ? "SHA-256" : "SHA-512";
-      return crypto.subtle.importKey("raw", binaryDer, { name: "HMAC", hash: { name: hashName } }, true, ["sign"]);
+      return binaryDer;
     } else if (auth.jwtAlgorithm == "ES256" || auth.jwtAlgorithm == "ES512") {
-      const pem = auth.jwtKey
-        .replace(/-----BEGIN [^-]+-----/, "")
-        .replace(/-----END [^-]+-----/, "")
-        .replace(/\s+/g, "");
-      // const pem = key.replace(/\s/g, "");
-      const binaryDerString = compatGlobal.atob(pem);
-      const binaryDer = new Uint8Array(binaryDerString.length);
-      for (let i = 0; i < binaryDerString.length; i++) {
-        binaryDer[i] = binaryDerString.charCodeAt(i);
-      }
-      // const binaryDer = base64ToArrayBuffer(pem);
-      const namedCurve = auth.jwtAlgorithm == "ES256" ? "P-256" : "P-521";
-      const param = { name: "ECDSA", namedCurve };
-      return crypto.subtle.importKey("pkcs8", binaryDer, param, true, ["sign"]);
+      return importPKCS8(auth.jwtKey, auth.jwtAlgorithm);
     } else {
       throw new Error("Supplied JWT algorithm is not supported.");
     }
@@ -102,29 +89,14 @@ export class JWTTokenGenerator {
 
   _jwt = new Computed({
     evaluation: async (params: JWTParams) => {
-      const encodedHeader = btoa(JSON.stringify(params.header));
-      const encodedPayload = btoa(JSON.stringify(params.payload));
-      const buff = `${encodedHeader}.${encodedPayload}`.replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-
       const key = (await this._currentCryptoKey.update(params.credentials)).value;
-      let token = "";
-      if (params.header.alg == "ES256" || params.header.alg == "ES512") {
-        const digestAlg = params.header.alg == "ES256" ? "SHA-256" : "SHA-512";
-        const jwt = await crypto.subtle.sign({ name: "ECDSA", hash: { name: digestAlg } }, key, writeString(buff));
-        token = (await arrayBufferToBase64Single(jwt)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-      } else if (params.header.alg == "HS256" || params.header.alg == "HS512") {
-        const jwt = await crypto.subtle.sign(
-          { name: "HMAC", hash: { name: params.header.alg } },
-          key,
-          writeString(buff),
-        );
-        token = (await arrayBufferToBase64Single(jwt)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-      } else {
+      if (!["HS256", "HS512", "ES256", "ES512"].includes(params.header.alg)) {
         throw new Error("JWT algorithm is not supported.");
       }
+      const token = await new SignJWT(params.payload).setProtectedHeader({ ...params.header }).sign(key);
       return {
         ...params,
-        token: `${buff}.${token}`,
+        token,
       } satisfies PreparedJWT;
     },
   });
@@ -148,7 +120,7 @@ export class JWTTokenGenerator {
         typ: "JWT",
         kid,
       };
-      const iat = ~~(new Date().getTime() / 1000);
+      const iat = Math.floor(Date.now() / 1000);
       const exp = iat + (source.jwtExpDuration || 5) * 60; // 5 minutes
       const payload = {
         exp,
@@ -172,7 +144,7 @@ export class JWTTokenGenerator {
       const ttl = previous.payload.exp - previous.payload.iat;
       const margin20p = ttl * 0.1; // 10% margin of ttl
       const margin = Math.min(10, Math.max(margin20p, 60)); // max 10 seconds, min 60 seconds
-      const d = ~~(new Date().getTime() / 1000) + margin; // current time + margin
+      const d = Math.floor(Date.now() / 1000) + margin; // current time + margin
       if (previous.payload.exp < d) {
         // console.warn(`jwt expired ${previous.payload.exp} < ${d}`);
         return true;

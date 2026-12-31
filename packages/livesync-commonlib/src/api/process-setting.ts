@@ -14,6 +14,26 @@ import { configuredIdKey } from "@lib/common/id-derivation";
 import { assertSupportedPathNormalizationVersion, getPathNormalizationVersion } from "@lib/common/path-normalization";
 import { normaliseAcceptUnencryptedContent } from "@lib/common/models/setting.encryption";
 import { omitLocalDatabaseIdentity } from "@lib/common/models/setting.policy";
+import { z } from "zod";
+
+const setupSettingsSchema = z.looseObject({
+  acceptUnencryptedContent: z.unknown().transform(normaliseAcceptUnencryptedContent).optional(),
+  encryptInternalMetadata: z
+    .unknown()
+    .transform((value) => value === true)
+    .optional(),
+  idDerivationVersion: z
+    .union([z.literal(0), z.literal(1)])
+    .nullish()
+    .transform((value) => value ?? 0)
+    .optional(),
+  idDerivationKey: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? "")
+    .optional(),
+  pathNormalizationVersion: z.union([z.literal(0), z.literal(1)]).optional(),
+});
 
 /**
  * Encode settings to a tiny array to encode in QRCode,
@@ -64,7 +84,7 @@ export function decodeQRCodeSettingsInput(qr: string): Partial<ObsidianLiveSyncS
 
 /** Read only the indexed settings that have a value in the QR payload. */
 function readQRCodeSettings(qr: string): Partial<ObsidianLiveSyncSettings> {
-  const settingArr = decodeAnyArray(qr);
+  const settingArr = z.array(z.unknown()).parse(decodeAnyArray(qr));
   const fullIndexes = Object.entries(KeyIndexOfSettings) as [keyof ObsidianLiveSyncSettings, number][];
   const newSettings: Partial<ObsidianLiveSyncSettings> = {};
 
@@ -95,7 +115,7 @@ function readQRCodeSettings(qr: string): Partial<ObsidianLiveSyncSettings> {
     );
   }
 
-  return newSettings;
+  return setupSettingsSchema.parse(newSettings);
 }
 
 export enum OutputFormat {
@@ -286,21 +306,23 @@ export async function encodeTimeBoundSetupURI(
 }
 
 /** Decode a Setup URI with the normalisation and compatibility fields of the legacy decoder. */
-export async function decodeSettingsFromSetupURI(uri: string, passphrase: string) {
+export async function decodeSettingsFromSetupURI(
+  uri: string,
+  passphrase: string,
+): Promise<ObsidianLiveSyncSettings | false> {
   const input = await decodeSetupURI(uri, passphrase);
   if (input === null) return reportInvalidSetupURISettings();
   try {
-    // The legacy API accepts non-null JSON values and exposes the original settings type.
-    const imported = input as ObsidianLiveSyncSettings;
+    // Keep the legacy spread semantics for non-null scalar and array JSON values.
+    const imported = setupSettingsSchema.parse(Object.assign({}, input));
     const settings = {
       ...imported,
       acceptUnencryptedContent: normaliseAcceptUnencryptedContent(imported.acceptUnencryptedContent),
-      encryptInternalMetadata:
-        typeof imported.encryptInternalMetadata === "boolean" ? imported.encryptInternalMetadata : false,
+      encryptInternalMetadata: imported.encryptInternalMetadata ?? false,
       idDerivationVersion: imported.idDerivationVersion ?? 0,
       idDerivationKey: imported.idDerivationKey ?? "",
       pathNormalizationVersion: getPathNormalizationVersion(imported),
-    };
+    } as ObsidianLiveSyncSettings;
     configuredIdKey(settings);
     return omitLocalDatabaseIdentity(omitP2PRuntimeSettings(settings));
   } catch {
@@ -326,10 +348,7 @@ export async function decodeSetupURISettingsInput(
 
 /** Normalise supplied setup values without adding the legacy decoder's compatibility fields. */
 function normaliseExplicitSetupInput(input: unknown): Partial<ObsidianLiveSyncSettings> {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    throw new Error("Invalid setup settings");
-  }
-  const settings = input as Partial<ObsidianLiveSyncSettings>;
+  const settings = setupSettingsSchema.parse(input);
   if (Object.prototype.hasOwnProperty.call(settings, "acceptUnencryptedContent")) {
     settings.acceptUnencryptedContent = normaliseAcceptUnencryptedContent(settings.acceptUnencryptedContent);
   }

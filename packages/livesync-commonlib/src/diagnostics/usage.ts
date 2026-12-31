@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export interface DatabaseUsageGetOptions {
   revs?: boolean;
   revs_info?: boolean;
@@ -64,21 +66,28 @@ export interface DatabaseUsageResult {
   errors: DatabaseUsageError[];
 }
 
-interface RevisionInfo {
-  rev?: unknown;
-  status?: unknown;
-}
-
-interface UsageDocumentFields {
-  _id?: unknown;
-  _rev?: unknown;
-  _deleted?: unknown;
-  _revs_info?: unknown;
-  type?: unknown;
-  children?: unknown;
-  path?: unknown;
-  data?: unknown;
-}
+const revisionInfoSchema = z.looseObject({
+  rev: z.string().optional().catch(undefined),
+  status: z.unknown().optional(),
+});
+type RevisionInfo = z.infer<typeof revisionInfoSchema>;
+const revisionListSchema = z.looseObject({ _revs_info: z.unknown().optional() });
+const usageEnvelopeSchema = z.looseObject({});
+const usageMetadataSchema = z.looseObject({
+  _id: z.string(),
+  _rev: z.string(),
+  path: z.string(),
+  children: z
+    .array(z.string())
+    .nullish()
+    .transform((children) => new Set(children ?? [])),
+});
+const usageChunkSchema = z.looseObject({
+  _id: z.string(),
+  _deleted: z.unknown().optional(),
+  data: z.unknown().optional(),
+});
+const chunkDataSchema = z.string();
 
 interface DocumentRevision {
   id: string;
@@ -98,10 +107,6 @@ interface ChunkInfo {
 
 const USAGE_ACCOUNTING_YIELD_EVERY = 64;
 
-function asRecord(value: object): UsageDocumentFields {
-  return value as UsageDocumentFields;
-}
-
 function getRevisionNumber(revision: string): string {
   const generation = revision.split("-")[0];
   return `${generation ? Number.parseInt(generation) : 0}`;
@@ -114,21 +119,9 @@ function getRevisionHash(revision: string): string {
 }
 
 function getRevisionInfos(value: unknown): RevisionInfo[] {
-  if (!Array.isArray(value)) return [];
-  return value as RevisionInfo[];
-}
-
-function getChildren(value: unknown): Set<string> {
-  const children: unknown = value ?? [];
-  if (!Array.isArray(children) || !children.every((child) => typeof child === "string")) {
-    throw new Error("invalid chunk references");
-  }
-  return new Set(children);
-}
-
-function getStringField(value: unknown): string {
-  if (typeof value !== "string") throw new Error("invalid document field");
-  return value;
+  const list = z.array(z.unknown()).safeParse(value);
+  if (!list.success) return [];
+  return list.data.map((entry) => revisionInfoSchema.parse(entry));
 }
 
 export async function analyseDatabaseUsage(options: {
@@ -201,14 +194,19 @@ export async function analyseDatabaseUsage(options: {
           cancelled = true;
           break;
         }
-        if (revisionList) revisionInfos = getRevisionInfos(asRecord(revisionList)._revs_info);
-        else if (!revisionListReadFailed) {
+        if (revisionList) {
+          try {
+            revisionInfos = getRevisionInfos(revisionListSchema.parse(revisionList)._revs_info);
+          } catch {
+            errors.push({ code: "revision_list_read_failed", id });
+          }
+        } else if (!revisionListReadFailed) {
           errors.push({ code: "revision_list_read_failed", id });
         }
 
         progress.idsProcessed++;
         for (const revisionInfo of revisionInfos) {
-          if (revisionInfo.status === "available" && typeof revisionInfo.rev === "string") {
+          if (revisionInfo.status === "available" && revisionInfo.rev !== undefined) {
             progress.total++;
           }
         }
@@ -224,7 +222,7 @@ export async function analyseDatabaseUsage(options: {
             break;
           }
           if (revisionInfo.status !== "available") continue;
-          const revision = typeof revisionInfo.rev === "string" ? revisionInfo.rev : undefined;
+          const revision = revisionInfo.rev;
           if (revision === undefined) {
             errors.push({ code: "revision_document_invalid", id });
             continue;
@@ -257,12 +255,14 @@ export async function analyseDatabaseUsage(options: {
           }
 
           try {
-            const document = asRecord(rawDocument);
+            const document = usageEnvelopeSchema.parse(rawDocument);
             if ("children" in document) {
-              const documentId = getStringField(document._id);
-              const documentRevision = getStringField(document._rev);
-              const path = getStringField(document.path);
-              const chunks = getChildren(document.children);
+              const {
+                _id: documentId,
+                _rev: documentRevision,
+                path,
+                children: chunks,
+              } = usageMetadataSchema.parse(document);
               const revisions = documentMap.get(documentId) ?? [];
               revisions.push({
                 id: documentId,
@@ -278,10 +278,10 @@ export async function analyseDatabaseUsage(options: {
               documentRevisionCount++;
               referenceCount += chunks.size;
             } else if (document.type === "leaf") {
-              const chunkId = getStringField(document._id);
-              if (!chunkMap.has(chunkId) && !document._deleted) {
-                if (typeof document.data !== "string") throw new Error("invalid chunk data");
-                chunkMap.set(chunkId, { length: document.data.length, refCount: 0 });
+              const chunk = usageChunkSchema.parse(document);
+              if (!chunkMap.has(chunk._id) && !chunk._deleted) {
+                const data = chunkDataSchema.parse(chunk.data);
+                chunkMap.set(chunk._id, { length: data.length, refCount: 0 });
               }
             }
           } catch {

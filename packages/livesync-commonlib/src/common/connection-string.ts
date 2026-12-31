@@ -1,4 +1,4 @@
-import type { JWTAlgorithm } from "@lib/common/models/auth.type";
+import { z } from "zod";
 import type { CouchDBConnection, BucketSyncSetting, P2PConnectionInfo } from "./models/setting.type";
 import { normaliseP2PConnectionPath, normaliseP2PMaxWirePayloadBytes } from "./models/setting.p2p";
 
@@ -13,6 +13,15 @@ export type RemoteConfigurationResult =
 // We therefore parse and build URLs against a proxy special scheme (`https`)
 // and swap the prefix in/out via string manipulation.
 const PROXY_SCHEME = "https";
+const couchDBJWTQuerySchema = z.object({
+  jwtAlgorithm: z.enum(["HS256", "HS512", "ES256", "ES512", ""]),
+  jwtExpDuration: z
+    .string()
+    .trim()
+    .regex(/^[+-]?\d+$/)
+    .transform(Number)
+    .pipe(z.int()),
+});
 
 function parseSlsUri(uriString: string): { url: URL; subscheme: string } {
   const match = uriString.match(/^sls\+([^:]+):(.*)$/);
@@ -84,6 +93,10 @@ export class ConnectionStringParser {
   }
 
   private static parseCouchDB(url: URL, originalScheme: string): CouchDBConnection {
+    const jwt = couchDBJWTQuerySchema.parse({
+      jwtAlgorithm: url.searchParams.get("jwtAlg") || "",
+      jwtExpDuration: url.searchParams.get("jwtExp") || "5",
+    });
     return {
       couchDB_URI: `${originalScheme}://${url.host}${url.pathname === "/" ? "" : url.pathname}`,
       couchDB_USER: decodeURIComponent(url.username),
@@ -91,11 +104,11 @@ export class ConnectionStringParser {
       couchDB_DBNAME: url.searchParams.get("db") || "",
       couchDB_CustomHeaders: url.searchParams.get("headers") || "",
       useJWT: url.searchParams.get("useJWT") === "true",
-      jwtAlgorithm: (url.searchParams.get("jwtAlg") as JWTAlgorithm) || "",
+      jwtAlgorithm: jwt.jwtAlgorithm,
       jwtKey: url.searchParams.get("jwtKey") || "",
       jwtKid: url.searchParams.get("jwtKid") || "",
       jwtSub: url.searchParams.get("jwtSub") || "",
-      jwtExpDuration: parseInt(url.searchParams.get("jwtExp") || "5"),
+      jwtExpDuration: jwt.jwtExpDuration,
       useRequestAPI: url.searchParams.get("useRequestAPI") === "true",
     };
   }

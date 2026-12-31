@@ -150,8 +150,8 @@ export function applyPatch(
 }
 
 export function mergeObject(
-  objA: Record<string | number | symbol, unknown> | [unknown],
-  objB: Record<string | number | symbol, unknown> | [unknown],
+  objA: Record<string | number | symbol, unknown> | unknown[],
+  objB: Record<string | number | symbol, unknown> | unknown[],
 ) {
   const newEntries = Object.entries(objB);
   const ret: Record<string | number | symbol, unknown> = { ...(objA as object) };

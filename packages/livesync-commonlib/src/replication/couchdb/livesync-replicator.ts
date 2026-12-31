@@ -1260,7 +1260,7 @@ export class LiveSyncCouchDBReplicator extends LiveSyncAbstractReplicator {
               );
           }
           if (syncResult.action === "NEED_RETRY") {
-            const tempSetting: RemoteDBSettings = JSON.parse(JSON.stringify(setting));
+            const tempSetting: RemoteDBSettings = structuredClone(setting);
             tempSetting.batch_size = Math.ceil(tempSetting.batch_size / 2) + 2;
             tempSetting.batches_limit = Math.ceil(tempSetting.batches_limit / 2) + 2;
             if (tempSetting.batch_size <= 5 && tempSetting.batches_limit <= 5) {
@@ -1856,7 +1856,7 @@ export class LiveSyncCouchDBReplicator extends LiveSyncAbstractReplicator {
             };
           }
           if (syncResult == "NEED_RETRY") {
-            const tempSetting: RemoteDBSettings = JSON.parse(JSON.stringify(setting));
+            const tempSetting: RemoteDBSettings = structuredClone(setting);
             tempSetting.batch_size = Math.ceil(tempSetting.batch_size / 2) + 2;
             tempSetting.batches_limit = Math.ceil(tempSetting.batches_limit / 2) + 2;
             if (tempSetting.batch_size <= 5 && tempSetting.batches_limit <= 5) {

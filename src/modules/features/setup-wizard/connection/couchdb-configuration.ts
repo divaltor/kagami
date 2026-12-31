@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 type CouchDBConfigurationSection = Record<string, string | undefined>;
 
 export interface CouchDBConfiguration {
@@ -9,32 +11,23 @@ export interface CouchDBConfiguration {
   httpd: CouchDBConfigurationSection;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function normaliseSection(value: unknown): CouchDBConfigurationSection {
-  if (!isRecord(value)) {
-    return {};
-  }
-
-  const entries: Array<[string, string]> = [];
-  for (const [key, entry] of Object.entries(value)) {
-    if (typeof entry === "string") {
-      entries.push([key, entry]);
-    }
-  }
-  return Object.fromEntries(entries);
-}
+const sectionSchema = z
+  .record(z.string(), z.unknown())
+  .transform((section) =>
+    Object.fromEntries(
+      Object.entries(section).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+    ),
+  )
+  .catch({});
+const couchDBConfigurationSchema = z.object({
+  admins: sectionSchema,
+  chttpd: sectionSchema,
+  chttpd_auth: sectionSchema,
+  couchdb: sectionSchema,
+  cors: sectionSchema,
+  httpd: sectionSchema,
+});
 
 export function normaliseCouchDBConfiguration(value: unknown): CouchDBConfiguration {
-  const source = isRecord(value) ? value : {};
-  return {
-    admins: normaliseSection(source.admins),
-    chttpd: normaliseSection(source.chttpd),
-    chttpd_auth: normaliseSection(source.chttpd_auth),
-    couchdb: normaliseSection(source.couchdb),
-    cors: normaliseSection(source.cors),
-    httpd: normaliseSection(source.httpd),
-  };
+  return couchDBConfigurationSchema.parse(z.looseObject({}).catch({}).parse(value));
 }

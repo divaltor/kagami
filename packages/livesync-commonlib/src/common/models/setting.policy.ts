@@ -2,6 +2,7 @@ import type { ObsidianLiveSyncSettings } from "./setting.type";
 import type { TaggedType } from "./shared.type.util";
 import { DEFAULT_SETTINGS } from "./setting.const.defaults";
 import { normaliseAcceptUnencryptedContent } from "./setting.encryption";
+import { z } from "zod";
 
 type PersistencePolicyFor<K extends keyof ObsidianLiveSyncSettings> = K extends "passphrase"
   ? "passphrase"
@@ -352,16 +353,9 @@ export type AcceptedSetupSettingChange = {
   reason: AcceptedSetupPolicy<keyof ObsidianLiveSyncSettings>["reason"];
 };
 
-/**
- * Recursively copy arrays and own enumerable string-keyed properties so policy filtering cannot mutate the input.
- * Scalar values, including omitted-value placeholders, are returned unchanged.
- */
+/** Copy settings data so policy filtering cannot mutate the input. */
 export function cloneSettingValue<T>(value: T): T {
-  if (Array.isArray(value)) return value.map(cloneSettingValue) as T;
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cloneSettingValue(item)])) as T;
-  }
-  return value;
+  return structuredClone(value);
 }
 
 /** Remove the database identity from a settings payload crossing a Vault boundary. */
@@ -488,13 +482,33 @@ export function clearConnectionSettings(settings: ObsidianLiveSyncSettings): voi
   for (const key of connectionKeys) settings[key] = "";
 }
 
+const connectionSettingsSchema = z
+  .object({
+    couchDB_URI: z.string(),
+    couchDB_USER: z.string(),
+    couchDB_PASSWORD: z.string(),
+    couchDB_DBNAME: z.string(),
+    couchDB_CustomHeaders: z.string(),
+    jwtKey: z.string(),
+    jwtKid: z.string(),
+    jwtSub: z.string(),
+    accessKey: z.string(),
+    secretKey: z.string(),
+    bucket: z.string(),
+    region: z.string(),
+    endpoint: z.string(),
+    bucketCustomHeaders: z.string(),
+  } satisfies Record<ConnectionPayloadKey, z.ZodString>)
+  .partial()
+  .refine((connection) => Object.values(connection).every((value) => value !== undefined));
+
 /** Older encrypted payloads may omit properties added by later schema versions. */
 export function restoreConnectionSettings(settings: ObsidianLiveSyncSettings, payload: unknown): boolean {
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) return false;
-  const connection = payload as Record<string, unknown>;
-  if (connectionKeys.some((key) => key in connection && typeof connection[key] !== "string")) return false;
+  const parsed = connectionSettingsSchema.safeParse(payload);
+  if (!parsed.success) return false;
   for (const key of connectionKeys) {
-    if (key in connection) settings[key] = connection[key] as string;
+    const value = parsed.data[key];
+    if (value !== undefined) settings[key] = value;
   }
   return true;
 }

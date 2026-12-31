@@ -1,4 +1,5 @@
 import { withScope } from "octagonal-wheels/resource/scope";
+import { z } from "zod";
 import {
   DOCID_SYNC_PARAMETERS,
   EntryTypes,
@@ -33,11 +34,18 @@ import {
 } from "../service-features/offline-scanner.ts";
 import { DiagnosticReadError } from "./types.ts";
 
-type CurrentMetadata = MetaEntry & {
-  _rev: string;
-  _deleted?: boolean;
-  _conflicts?: string[];
-};
+const currentMetadataSchema = z.looseObject({
+  _id: z.string(),
+  _rev: z.string(),
+  type: z.enum([EntryTypes.NOTE_BINARY, EntryTypes.NOTE_PLAIN]),
+  path: z.string(),
+  children: z.array(z.string()),
+  _conflicts: z
+    .array(z.string().optional().catch(undefined))
+    .catch([])
+    .transform((revisions) => revisions.filter((revision) => revision !== undefined)),
+});
+type CurrentMetadata = z.infer<typeof currentMetadataSchema>;
 
 interface InternalObservation {
   report: DiagnosticObservation;
@@ -100,18 +108,18 @@ function isRecordedSize(value: unknown): value is number {
   return isFiniteNumber(value) && value >= 0;
 }
 
-function isCurrentMetadata(value: unknown): value is CurrentMetadata {
-  return isRecord(value) && (value.type === EntryTypes.NOTE_BINARY || value.type === EntryTypes.NOTE_PLAIN);
+function hasCurrentMetadataType(value: Record<string, unknown>): boolean {
+  return value.type === EntryTypes.NOTE_BINARY || value.type === EntryTypes.NOTE_PLAIN;
 }
 
-function isValidCurrentMetadata(value: CurrentMetadata): boolean {
-  return (
-    typeof value._id === "string" &&
-    typeof value._rev === "string" &&
-    typeof value.path === "string" &&
-    Array.isArray(value.children) &&
-    value.children.every((child) => typeof child === "string")
-  );
+function parseCurrentMetadata(value: Record<string, unknown>, run: SourceRun): CurrentMetadata | undefined {
+  const parsed = currentMetadataSchema.safeParse(value);
+  if (parsed.success) return parsed.data;
+  appendError(run.errors, run.name, "invalid-metadata", {
+    id: typeof value._id === "string" ? value._id : undefined,
+    revision: typeof value._rev === "string" ? value._rev : undefined,
+  });
+  return undefined;
 }
 
 function isMissingRead(error: unknown): boolean {
@@ -333,22 +341,18 @@ async function classifyObservation(
   conflictCount: number,
   reference: string,
 ): Promise<InternalObservation | undefined> {
-  if (!isValidCurrentMetadata(document)) {
-    appendError(run.errors, run.name, "invalid-metadata", {
-      id: typeof document._id === "string" ? document._id : undefined,
-      revision: typeof document._rev === "string" ? document._rev : undefined,
-    });
-    return undefined;
-  }
-
   try {
-    const identity = await inspectMetadataDocumentIdentity({ services: { path: options.path } }, document);
+    // The identity helper only reads ID and path; diagnostic fields must remain unvalidated evidence.
+    const identity = await inspectMetadataDocumentIdentity(
+      { services: { path: options.path } },
+      document as unknown as MetaEntry,
+    );
     if (identity.status === MetadataDocumentIdentityStatuses.EXCLUDED) {
       run.coverage.excluded++;
       return undefined;
     }
 
-    const rawPath = document.path as string;
+    const rawPath = document.path;
     const recordedSize = isRecordedSize(document.size) ? document.size : undefined;
     const mismatch =
       identity.status === MetadataDocumentIdentityStatuses.UNRESOLVED ? identity.diagnostic.reason : undefined;
@@ -356,7 +360,7 @@ async function classifyObservation(
       reference,
       source: run.name,
       id: document._id,
-      ...(typeof document._rev === "string" ? { revision: document._rev } : {}),
+      revision: document._rev,
       path: rawPath,
       ...(identity.status === MetadataDocumentIdentityStatuses.CONSISTENT
         ? { expectedId: identity.expectedDocumentId }
@@ -439,24 +443,16 @@ async function inspectMetadataDocument(
     return;
   }
 
-  if (!isCurrentMetadata(winnerValue)) {
+  if (!hasCurrentMetadataType(winnerValue)) {
     // Legacy notes and non-Metadata documents are deliberately outside this report.
     run.coverage.excluded++;
     return;
   }
 
-  const winner = winnerValue;
-  if (!isValidCurrentMetadata(winner)) {
-    appendError(run.errors, run.name, "invalid-metadata", {
-      id,
-      revision: typeof winner._rev === "string" ? winner._rev : undefined,
-    });
-    return;
-  }
+  const winner = parseCurrentMetadata(winnerValue, run);
+  if (!winner) return;
 
-  const conflictRevisions = Array.isArray(winner._conflicts)
-    ? winner._conflicts.filter((revision): revision is string => typeof revision === "string")
-    : [];
+  const conflictRevisions = winner._conflicts;
   await classifyObservation(options, run, winner, "winner", conflictRevisions.length, "pending");
   if (cancelled(options)) return;
 
@@ -478,12 +474,15 @@ async function inspectMetadataDocument(
       appendError(run.errors, run.name, "revision-unavailable", { id, revision });
       continue;
     }
-    if (!isCurrentMetadata(branchValue)) {
+    if (!hasCurrentMetadataType(branchValue)) {
       // A legacy or non-Metadata branch is outside the current-file inspection scope.
       run.coverage.excluded++;
       continue;
     }
-    await classifyObservation(options, run, branchValue, "conflict", conflictRevisions.length, "pending");
+    const branchDocument = parseCurrentMetadata(branchValue, run);
+    if (branchDocument) {
+      await classifyObservation(options, run, branchDocument, "conflict", conflictRevisions.length, "pending");
+    }
   }
 }
 
@@ -798,7 +797,7 @@ async function readObservationContent(
 
   try {
     const loaded: LoadedEntry = {
-      ...(observation.document as AnyEntry),
+      ...(observation.document as unknown as AnyEntry),
       data,
       datatype: observation.document.type,
     };

@@ -1,4 +1,5 @@
 import { Logger, LOG_LEVEL_NOTICE, LOG_LEVEL_VERBOSE } from "@lib/common/logger";
+import { z } from "zod";
 import {
   type EntryDoc,
   type AnyEntry,
@@ -101,13 +102,20 @@ export function isEncryptedMeta<T extends AnyEntry>(doc: T) {
 function isInternalObfuscatedEntry(doc: AnyEntry | EntryLeaf): doc is AnyEntry {
   return [ICHeader, ICXHeader, PSCHeader].some((prefix) => doc._id.startsWith(`${prefix}${IDPrefixes.Obfuscated}`));
 }
-type EncryptProps = {
-  path: string;
-  mtime: number;
-  ctime: number;
-  size: number;
-  children?: string[];
-};
+const encryptedMetadataSchema = z.object({
+  path: z.string(),
+  mtime: z.number(),
+  ctime: z.number(),
+  size: z.number(),
+  children: z.array(z.string()).optional(),
+});
+type EncryptProps = z.infer<typeof encryptedMetadataSchema>;
+
+const edenSchema = z.record(z.string(), z.looseObject({ data: z.string(), epoch: z.number() }));
+
+function parseEden(source: string): EntryWithEden["eden"] {
+  return edenSchema.parse(JSON.parse(source));
+}
 async function encryptMetaWithHKDF<T extends AnyEntry>(
   doc: T,
   passphrase: string,
@@ -138,8 +146,7 @@ async function decryptMetaWithHKDF(
   }
   const encryptedMeta = meta.slice(ENCRYPTED_META_PREFIX.length);
   const props = await decryptHKDF(encryptedMeta, passphrase, pbkdf2Salt);
-  const parsedProps = JSON.parse(props) as EncryptProps;
-  return parsedProps;
+  return encryptedMetadataSchema.parse(JSON.parse(props));
 }
 
 const MESSAGE_FALLBACK_DECRYPT_FAILED = "Failed to decrypt the data with V1 method. Cannot encrypt with HKDF.";
@@ -274,9 +281,7 @@ async function outgoingDecryptHKDF(
       const pbkdf2salt = await getPBKDF2Salt();
       try {
         const metadata = await decryptMetaWithHKDF(loadDoc.path, passphrase, pbkdf2salt);
-        for (const key of Object.keys(metadata)) {
-          (loadDoc as unknown as Record<string, unknown>)[key] = metadata[key as keyof EncryptProps];
-        }
+        Object.assign(loadDoc, metadata);
       } catch (ex) {
         log(`${DECRYPTION_HKDF_FAILED} on Path`, LOG_LEVEL_NOTICE);
         log(ex);
@@ -309,7 +314,7 @@ async function outgoingDecryptHKDF(
       if (decryptedEden === false) throw new Error(MESSAGE_FALLBACK_DECRYPT_FAILED);
       readEden = {
         ...readEden,
-        ...JSON.parse(decryptedEden),
+        ...parseEden(decryptedEden),
       };
       edenDecrypted = true;
     } catch (ex) {
@@ -326,7 +331,7 @@ async function outgoingDecryptHKDF(
       const decryptedEdenData = await decryptHKDF(loadDoc.eden[EDEN_ENCRYPTED_KEY_HKDF].data, passphrase, pbkdf2salt);
       readEden = {
         ...readEden,
-        ...JSON.parse(decryptedEdenData),
+        ...parseEden(decryptedEdenData),
       };
       edenDecrypted = true;
     } catch (ex) {
@@ -429,7 +434,7 @@ async function outgoingDecryptV1(
         }
       }
       if (_shouldDecryptEden) {
-        loadDoc.eden = JSON.parse(
+        loadDoc.eden = parseEden(
           await decrypt(loadDoc.eden[EDEN_ENCRYPTED_KEY].data, passphrase, useDynamicIterationCount),
         );
       }
@@ -449,7 +454,7 @@ async function outgoingDecryptV1(
             }
           }
           if (_shouldDecryptEden) {
-            loadDoc.eden = JSON.parse(await decrypt(loadDoc.eden[EDEN_ENCRYPTED_KEY].data, passphrase, false));
+            loadDoc.eden = parseEden(await decrypt(loadDoc.eden[EDEN_ENCRYPTED_KEY].data, passphrase, false));
           }
           if (migrationDecrypt) {
             decrypted.set(loadDoc._id, true);

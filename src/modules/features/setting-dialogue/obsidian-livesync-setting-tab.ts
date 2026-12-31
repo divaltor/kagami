@@ -1,4 +1,5 @@
 import type { App } from "@/deps";
+import { z } from "zod";
 import { Component, Modal, Notice, Platform, PluginSettingTab, setIcon } from "@/deps";
 import type {
   SettingDefinitionControl,
@@ -48,22 +49,64 @@ import {
   isOfficialLiveSyncEnabled,
 } from "@/service-features/setup-obsidian/legacy-plugin-coexistence";
 
-const editableKeys = [
-  "couchDB_URI",
-  "couchDB_USER",
-  "couchDB_DBNAME",
-  "useRequestAPI",
-  "couchDB_CustomHeaders",
-  "encrypt",
-  "usePathObfuscation",
-  "periodicReplicationInterval",
-  "syncMaxSizeInMB",
-  "useIgnoreFiles",
-  "ignoreFiles",
-  "showStatusOnStatusbar",
-  "showStatusOnEditor",
-  "keepReplicationActiveInBackground",
-] as const satisfies readonly (keyof ObsidianLiveSyncSettings)[];
+const numericSettingEdits = {
+  periodicReplicationInterval: {
+    schema: z.number().min(5).max(5000),
+    min: 5,
+    max: 5000,
+    message: "The interval must be from 5 to 5000 seconds.",
+  },
+  syncMaxSizeInMB: {
+    schema: z.number().min(0),
+    min: 0,
+    max: undefined,
+    message: "The size must be 0 or greater.",
+  },
+  syncGuardMinimumFiles: {
+    schema: z.int().min(1),
+    min: 1,
+    max: undefined,
+    message: "SyncGuard minimum files must be a positive integer",
+  },
+};
+const editableSettingsPatchSchema = z
+  .object({
+    couchDB_URI: z.string(),
+    couchDB_USER: z.string(),
+    couchDB_DBNAME: z.string(),
+    useRequestAPI: z.boolean(),
+    couchDB_CustomHeaders: z.string(),
+    encrypt: z.boolean(),
+    usePathObfuscation: z.boolean(),
+    periodicReplicationInterval: numericSettingEdits.periodicReplicationInterval.schema,
+    syncMaxSizeInMB: numericSettingEdits.syncMaxSizeInMB.schema,
+    useIgnoreFiles: z.boolean(),
+    ignoreFiles: z.string(),
+    showStatusOnStatusbar: z.boolean(),
+    showStatusOnEditor: z.boolean(),
+    keepReplicationActiveInBackground: z.boolean(),
+  })
+  .partial();
+const editableSettingKeySchema = editableSettingsPatchSchema.keyof();
+const uiSettingEditSchema = z
+  .discriminatedUnion("key", [
+    z.object({ key: z.literal("syncMode"), value: z.enum(["LIVESYNC", "PERIODIC", "ONEVENTS"]) }),
+    z.object({ key: z.literal("syncOnEvents"), value: z.boolean() }),
+    z.object({ key: z.literal("conflictResolution"), value: z.enum(["auto-merge", "newer", "ask"]) }),
+    z.object({ key: z.literal("verboseLogging"), value: z.boolean() }),
+  ])
+  .transform((edit): Partial<ObsidianLiveSyncSettings> => {
+    switch (edit.key) {
+      case "syncMode":
+        return { liveSync: edit.value === "LIVESYNC", periodicReplication: edit.value === "PERIODIC" };
+      case "syncOnEvents":
+        return { syncOnStart: edit.value, syncOnSave: edit.value, syncOnFileOpen: edit.value };
+      case "conflictResolution":
+        return { resolveConflictsByNewerFile: edit.value === "newer", disableMarkdownAutoMerge: edit.value === "ask" };
+      case "verboseLogging":
+        return { showVerboseLog: edit.value, lessInformationInLog: !edit.value };
+    }
+  });
 const reconstructionKeys = new Set(["encrypt", "usePathObfuscation", "passphrase"]);
 
 export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
@@ -123,11 +166,10 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
 
   private number(
     name: string,
-    key: string,
-    min: number,
-    max?: number,
+    key: keyof typeof numericSettingEdits,
     visible?: () => boolean,
   ): SettingDefinitionControl {
+    const { schema, min, max } = numericSettingEdits[key];
     return {
       name,
       visible,
@@ -137,7 +179,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
         min,
         max,
         validate: (value) =>
-          Number.isFinite(value) && value >= min && (max === undefined || value <= max)
+          schema.safeParse(value).success
             ? undefined
             : `Enter a number from ${min}${max === undefined ? " or greater" : ` to ${max}`}.`,
       },
@@ -227,32 +269,25 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
       await this.saveIgnorePatterns(patterns);
     } else {
       let patch: Partial<ObsidianLiveSyncSettings>;
-      if (key === "syncMode" && (value === "LIVESYNC" || value === "PERIODIC" || value === "ONEVENTS")) {
-        patch = { liveSync: value === "LIVESYNC", periodicReplication: value === "PERIODIC" };
-      } else if (key === "syncOnEvents" && typeof value === "boolean") {
-        patch = { syncOnStart: value, syncOnSave: value, syncOnFileOpen: value };
-      } else if (key === "conflictResolution" && (value === "auto-merge" || value === "newer" || value === "ask")) {
-        patch = { resolveConflictsByNewerFile: value === "newer", disableMarkdownAutoMerge: value === "ask" };
-      } else if (key === "verboseLogging" && typeof value === "boolean") {
-        patch = { showVerboseLog: value, lessInformationInLog: !value };
+      const uiEdit = uiSettingEditSchema.safeParse({ key, value });
+      if (uiEdit.success) {
+        patch = uiEdit.data;
       } else if ((key === "couchDB_PASSWORD" || key === "passphrase") && typeof value === "string") {
         patch = key === "passphrase" ? { passphrase: value } : { couchDB_PASSWORD: value };
-      } else if (
-        editableKeys.some((candidate) => candidate === key) &&
-        typeof value === typeof Reflect.get(this.settings, key)
-      ) {
-        patch = { [key]: value };
       } else {
-        throw new TypeError(`Invalid setting value: ${key}`);
+        const parsedKey = editableSettingKeySchema.safeParse(key);
+        if (!parsedKey.success) throw new TypeError(`Invalid setting value: ${key}`);
+        const parsedPatch = editableSettingsPatchSchema.safeParse({ [parsedKey.data]: value });
+        if (!parsedPatch.success) {
+          if (typeof value === "number" && key === "periodicReplicationInterval")
+            throw new RangeError(numericSettingEdits.periodicReplicationInterval.message);
+          if (typeof value === "number" && key === "syncMaxSizeInMB")
+            throw new RangeError(numericSettingEdits.syncMaxSizeInMB.message);
+          throw new TypeError(`Invalid setting value: ${key}`);
+        }
+        patch = parsedPatch.data;
       }
       if (key === "usePathObfuscation" && typeof value === "boolean") patch.encryptInternalMetadata = value;
-      if (
-        key === "periodicReplicationInterval" &&
-        (typeof value !== "number" || !Number.isFinite(value) || value < 5 || value > 5000)
-      )
-        throw new RangeError("The interval must be from 5 to 5000 seconds.");
-      if (key === "syncMaxSizeInMB" && (typeof value !== "number" || !Number.isFinite(value) || value < 0))
-        throw new RangeError("The size must be 0 or greater.");
       if (key === "encrypt" && value === true && !this.settingService.getE2EEPassphrase()) {
         throw new Error("Enter an encryption passphrase before enabling encryption.");
       }
@@ -372,7 +407,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           type: "group",
           cls: "kagami-setting-group",
           items: [
-            this.number("Max file size (MB)", "syncMaxSizeInMB", 0),
+            this.number("Max file size (MB)", "syncMaxSizeInMB"),
             this.toggle("Use ignore files", "useIgnoreFiles"),
             { ...this.text("Ignore file names", "ignoreFiles", true), visible: () => this.settings.useIgnoreFiles },
           ],
@@ -688,13 +723,7 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
               },
             },
           },
-          this.number(
-            "Periodic interval (seconds)",
-            "periodicReplicationInterval",
-            5,
-            5000,
-            () => this.syncMode === "PERIODIC",
-          ),
+          this.number("Periodic interval (seconds)", "periodicReplicationInterval", () => this.syncMode === "PERIODIC"),
           this.toggle("Sync on startup and save", "syncOnEvents", () => this.syncMode === "ONEVENTS"),
           this.toggle(
             "Keep syncing in background",
@@ -732,8 +761,6 @@ export class ObsidianLiveSyncSettingTab extends PluginSettingTab {
           this.number(
             "Minimum files for deletion protection",
             "syncGuardMinimumFiles",
-            1,
-            undefined,
             () => getSyncGuardSettings(this.services.setting).syncGuardEnabled,
           ),
           this.maintenancePage(),

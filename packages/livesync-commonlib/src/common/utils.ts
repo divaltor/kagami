@@ -440,9 +440,9 @@ export function isDirty(key: string, value: unknown) {
   return true;
 }
 
-export function tryParseJSON<T extends object>(str: string, fallbackValue?: T): T | undefined {
+export function tryParseJSON(str: string, fallbackValue?: unknown): unknown {
   try {
-    return JSON.parse(str) as T;
+    return JSON.parse(str);
   } catch {
     return fallbackValue;
   }
@@ -461,7 +461,10 @@ export function parseHeaderValues(strHeader: string): Record<string, string> {
   const headers: Record<string, string> = {};
   const lines = strHeader.split("\n");
   for (const line of lines) {
-    const [key, value] = line.split(":", 2).map((e) => e.trim());
+    const separator = line.indexOf(":");
+    if (separator < 0) continue;
+    const key = line.slice(0, separator).trim();
+    const value = line.slice(separator + 1).trim();
     if (key && value) {
       headers[key] = value;
     }
@@ -483,15 +486,13 @@ export function parseCustomRegExp(regexp: CustomRegExpSource): ParsedCustomRegEx
   return [false, regexp];
 }
 export function matchRegExp(regexp: CustomRegExpSource, target: string) {
-  const [negate, regexpWithoutNegate] = parseCustomRegExp(regexp);
-  if (regexpWithoutNegate.length == 0) return false;
-  const re = new RegExp(regexpWithoutNegate);
-  return negate ? !re.test(target) : re.test(target);
+  const parsed = cachedCustomRegExp(regexp);
+  if (parsed.pattern.length == 0) return false;
+  return parsed.test(target);
 }
 export function isValidRegExp(regexp: CustomRegExpSource) {
   try {
-    const [, exp] = parseCustomRegExp(regexp);
-    new RegExp(exp);
+    cachedCustomRegExp(regexp);
     return true;
   } catch {
     return false;
@@ -538,6 +539,15 @@ export class CustomRegExp {
   test(str: string) {
     return this.negate ? !this.regexp.test(str) : this.regexp.test(str);
   }
+}
+
+const customRegExpCache = new LRUCache<CustomRegExpSource, CustomRegExp>(100, 100000, true);
+function cachedCustomRegExp(source: CustomRegExpSource): CustomRegExp {
+  const cached = customRegExpCache.get(source);
+  if (cached) return cached;
+  const parsed = new CustomRegExp(source);
+  customRegExpCache.set(source, parsed);
+  return parsed;
 }
 
 type RegExpSettingKey =

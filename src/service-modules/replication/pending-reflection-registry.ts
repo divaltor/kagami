@@ -1,5 +1,6 @@
 import type { ContentReadFailure } from "@vrtmrz/livesync-commonlib/replication";
 import { isInternalMetadata } from "@vrtmrz/livesync-commonlib/compat/common/type-utils";
+import { z } from "zod";
 
 /** A retained document revision, its remaining dependencies, and its finite retry allowance. */
 export interface PendingReflection {
@@ -70,52 +71,33 @@ type FailureObservation = {
   currentRevision?: string;
 };
 
-type StoredPendingReflectionHeader = Pick<
-  PendingReflectionRecord,
-  "documentId" | "revision" | "source" | "state" | "automaticAttempted" | "reason"
-> & { resources?: unknown };
+const recoveryResourcesSchema = z.array(z.enum(["local-database", "remote"]));
+const storedResourcesSchema = z
+  .unknown()
+  .optional()
+  .transform((value) => {
+    if (value === undefined) return { kind: "absent" } as const;
+    const parsed = recoveryResourcesSchema.safeParse(value);
+    return parsed.success ? ({ kind: "valid", resources: parsed.data } as const) : ({ kind: "invalid" } as const);
+  });
+const storedPendingReflectionSchema = z.object({
+  documentId: z.string(),
+  revision: z.string(),
+  source: z.enum(["scan", "received"]),
+  state: z.enum(["waiting", "review"]),
+  automaticAttempted: z.boolean(),
+  reason: z.string(),
+  resources: storedResourcesSchema,
+});
+type StoredPendingReflection = z.infer<typeof storedPendingReflectionSchema>;
+const storedRecoveryAttemptSchema = z.object({
+  documentId: z.string(),
+  revision: z.string(),
+  kind: z.enum(["automatic", "manual"]),
+});
 
 function recoveryKey(documentId: string, revision: string): string {
   return JSON.stringify([documentId, revision]);
-}
-
-/** Validate the required snapshot header while leaving optional resources untrusted for restore. */
-function isStoredPendingReflectionHeader(value: unknown): value is StoredPendingReflectionHeader {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-
-  // Identity names the retained document revision.
-  if (
-    !("documentId" in value) ||
-    typeof value.documentId !== "string" ||
-    !("revision" in value) ||
-    typeof value.revision !== "string"
-  ) {
-    return false;
-  }
-
-  // Source and state must be from the supported snapshot vocabulary.
-  if (
-    !("source" in value) ||
-    (value.source !== "scan" && value.source !== "received") ||
-    !("state" in value) ||
-    (value.state !== "waiting" && value.state !== "review")
-  ) {
-    return false;
-  }
-
-  // The finite retry allowance and its reason are required before restore normalises resources.
-  if (
-    !("automaticAttempted" in value) ||
-    typeof value.automaticAttempted !== "boolean" ||
-    !("reason" in value) ||
-    typeof value.reason !== "string"
-  ) {
-    return false;
-  }
-
-  return true;
 }
 
 function isRecoveryResource(value: unknown): value is RecoveryResource {
@@ -472,25 +454,26 @@ export class PendingReflectionRegistry {
    */
   restore(snapshot: ReflectionSnapshot): (documentId: string, revision: string) => boolean {
     const interrupted = new Set(
-      (snapshot.recoveryAttempts ?? []).map((attempt) => recoveryKey(attempt.documentId, attempt.revision)),
+      (snapshot.recoveryAttempts ?? []).flatMap((attempt) => {
+        const parsed = storedRecoveryAttemptSchema.safeParse(attempt);
+        return parsed.success ? [recoveryKey(parsed.data.documentId, parsed.data.revision)] : [];
+      }),
     );
-    for (const stored of snapshot.pendingReflections ?? []) {
-      const storedSnapshotValue: unknown = stored;
-      if (!isStoredPendingReflectionHeader(storedSnapshotValue)) {
-        continue;
-      }
-      const storedResourcesField = storedSnapshotValue.resources;
-      const validResources = Array.isArray(storedResourcesField) && storedResourcesField.every(isRecoveryResource);
-      const storedResources = validResources
-        ? storedResourcesField
-        : storedResourcesField === undefined
-          ? legacyResources(stored.reason)
-          : [];
+    for (const value of snapshot.pendingReflections ?? []) {
+      const parsed = storedPendingReflectionSchema.safeParse(value);
+      if (!parsed.success) continue;
+      const stored: StoredPendingReflection = parsed.data;
+      const storedResources =
+        stored.resources.kind === "valid"
+          ? stored.resources.resources
+          : stored.resources.kind === "absent"
+            ? legacyResources(stored.reason)
+            : [];
       const record: MutablePendingReflection = {
         ...stored,
         resources: [...new Set(storedResources)].sort(),
       };
-      if (!validResources && storedResourcesField !== undefined) {
+      if (stored.resources.kind === "invalid") {
         record.reason = "unavailable";
       }
       if (interrupted.has(recoveryKey(record.documentId, record.revision))) {

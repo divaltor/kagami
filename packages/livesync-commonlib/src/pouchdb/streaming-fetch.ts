@@ -4,14 +4,32 @@ import type { EntryDoc } from "@lib/common/models/db.definition";
 import { VERSIONING_DOCID } from "@lib/common/types";
 import { assessRemoteFeatureDocument, describeRemoteFeatureRejection } from "./remote-feature-compatibility";
 import { assertMatchingPathIdentityFeature } from "./path-identity-compatibility";
+import { z } from "zod";
 
-interface CouchChangeLine {
-  seq: number | string;
-  id: string;
-  changes: Array<{ rev: string }>;
-  doc?: EntryDoc;
-  deleted?: boolean;
-}
+const sequenceSchema = z.union([z.string(), z.number()]);
+const terminatorSchema = z.looseObject({ last_seq: sequenceSchema });
+const objectSchema = z.looseObject({});
+const revisionIdentitySchema = z.looseObject({ _id: z.string(), _rev: z.string() });
+const revisionAncestrySchema = z.looseObject({
+  start: z.number().int().safe(),
+  ids: z.array(z.string().min(1)).min(1),
+});
+const revisionDocumentSchema = revisionIdentitySchema.extend({
+  _deleted: z.literal(true).optional(),
+  _revisions: revisionAncestrySchema,
+});
+type RevisionDocument = z.infer<typeof revisionDocumentSchema>;
+const changeLineSchema = z.looseObject({
+  seq: sequenceSchema,
+  id: z.string().min(1),
+  changes: z.array(z.looseObject({ rev: z.string().min(1) })).min(1),
+  doc: objectSchema.optional(),
+});
+type CouchChangeLine = z.infer<typeof changeLineSchema>;
+const bulkGetEnvelopeSchema = z.looseObject({ results: z.array(z.unknown()) });
+const bulkGetResultSchema = z.looseObject({ id: z.string(), docs: z.array(z.unknown()) });
+const bulkGetDocumentSchema = z.looseObject({ _rev: z.string() });
+const bulkGetErrorSchema = z.looseObject({ error: z.string(), reason: z.unknown().optional() });
 
 interface AnyDecryptedDoc {
   _id: string;
@@ -43,52 +61,51 @@ function parseRevisionIdentifier(rev: string): { generation: number; hash: strin
   return { generation, hash };
 }
 
-function ensureRevisionIdentity(value: unknown, ref: RevisionRef): Record<string, unknown> {
-  if (!isObject(value) || value._id !== ref.id || value._rev !== ref.rev) {
+function ensureRevisionIdentity(value: unknown, ref: RevisionRef): z.infer<typeof revisionIdentitySchema> {
+  const parsed = revisionIdentitySchema.safeParse(value);
+  if (!parsed.success || parsed.data._id !== ref.id || parsed.data._rev !== ref.rev) {
     throw new StreamingFetchFailure(
       "protocol",
       `Fast Fetch received an invalid body for revision ${ref.id}@${ref.rev}.`,
       false,
     );
   }
-  if (value._deleted !== undefined && value._deleted !== true) {
+  if (parsed.data._deleted !== undefined && parsed.data._deleted !== true) {
     throw new StreamingFetchFailure(
       "protocol",
       `Fast Fetch received an invalid deletion marker for revision ${ref.id}@${ref.rev}.`,
       false,
     );
   }
-  return value;
+  return parsed.data;
 }
 
 function hasValidRevisionAncestry(
   value: Record<string, unknown>,
   revision: { generation: number; hash: string },
 ): boolean {
-  const revisions = value._revisions;
+  const parsed = revisionAncestrySchema.safeParse(value._revisions);
+  if (!parsed.success) return false;
+  const revisions = parsed.data;
   return (
-    isObject(revisions) &&
-    Number.isSafeInteger(revisions.start) &&
     revisions.start === revision.generation &&
-    Array.isArray(revisions.ids) &&
-    revisions.ids.length > 0 &&
     revisions.ids.length <= revision.generation &&
-    revisions.ids[0] === revision.hash &&
-    revisions.ids.every((id) => typeof id === "string" && id.length > 0)
+    revisions.ids[0] === revision.hash
   );
 }
 
-function ensureRevisionDocument(value: unknown, ref: RevisionRef): EntryDoc {
+function ensureRevisionDocument(value: unknown, ref: RevisionRef): RevisionDocument {
   const document = ensureRevisionIdentity(value, ref);
+  const parsed = revisionDocumentSchema.safeParse(document);
   const revision = parseRevisionIdentifier(ref.rev);
-  if (revision === undefined || !hasValidRevisionAncestry(document, revision)) {
+  if (!parsed.success || revision === undefined || !hasValidRevisionAncestry(parsed.data, revision)) {
     throw new StreamingFetchFailure(
       "protocol",
       `Fast Fetch received revision ${ref.id}@${ref.rev} without valid revision ancestry.`,
       false,
     );
   }
-  return document as unknown as EntryDoc;
+  return parsed.data;
 }
 
 class BulkGetResponseTooLargeError extends Error {
@@ -329,6 +346,9 @@ function generatePouchDBBatchWriter(
   onCheckpoint?: (sequence: DBSequence) => void | Promise<void>,
   onStoredRevisions?: (revisions: readonly { id: string; rev: string }[]) => void | Promise<void>,
 ) {
+  // The existing callback interprets application fields, whereas Fast Fetch
+  // establishes transport identity and ancestry without claiming an EntryDoc.
+  const decryptRevision = decryptFunction as (doc: RevisionDocument | EntryDoc) => Promise<EntryDoc>;
   // The buffered documents and checkpoint candidate form one persistence unit.
   // A checkpoint may describe it only after every document has been accepted by
   // PouchDB, preserving a contiguous durable prefix of the feed.
@@ -399,8 +419,8 @@ function generatePouchDBBatchWriter(
     batchCheckpointSequence = undefined;
   };
 
-  const prepare = async (doc: EntryDoc): Promise<{ document: EntryDoc; serialisedSize: number }> => {
-    let decryptedDoc: EntryDoc;
+  const prepare = async (doc: RevisionDocument): Promise<{ document: AnyDecryptedDoc; serialisedSize: number }> => {
+    let decryptedDoc: AnyDecryptedDoc;
     if (doc._deleted) {
       // A deletion tombstone carries no encrypted payload to decrypt.
       // Pass it through unchanged so the local database records the
@@ -411,7 +431,7 @@ function generatePouchDBBatchWriter(
       decryptedDoc = doc;
     } else {
       try {
-        decryptedDoc = await decryptFunction(doc);
+        decryptedDoc = await decryptRevision(doc);
       } catch (error) {
         throw new StreamingFetchFailure(
           "decryption",
@@ -438,7 +458,10 @@ function generatePouchDBBatchWriter(
     return { document: decryptedDoc, serialisedSize: serialisedDoc.length };
   };
 
-  const writePrepared = async (prepared: { document: EntryDoc; serialisedSize: number }, revision: RevisionRef) => {
+  const writePrepared = async (
+    prepared: { document: AnyDecryptedDoc; serialisedSize: number },
+    revision: RevisionRef,
+  ) => {
     const key = revisionRefKey(revision);
     if (batchRevisionKeys.has(key)) return;
     batchBuffer.push(prepared.document);
@@ -451,7 +474,7 @@ function generatePouchDBBatchWriter(
     }
   };
 
-  const write = async (doc: EntryDoc, revision: RevisionRef) => {
+  const write = async (doc: RevisionDocument, revision: RevisionRef) => {
     await writePrepared(await prepare(doc), revision);
   };
 
@@ -496,11 +519,12 @@ export type FetchChangesForInitialSyncProgress = {
   totalBytes: number;
 };
 
-type DatabaseSyncStatus = {
-  last_seq?: DBSequence;
-  pending?: number;
-  results?: unknown[];
-};
+const databaseSyncStatusSchema = z.looseObject({
+  last_seq: sequenceSchema.optional(),
+  pending: z.number().int().safe().nonnegative().optional(),
+  results: z.array(z.unknown()).optional(),
+});
+type DatabaseSyncStatus = z.infer<typeof databaseSyncStatusSchema>;
 
 type ParsedChangesFeedLine =
   | { type: "change"; change: CouchChangeLine }
@@ -513,13 +537,29 @@ function parseStatusSource(source: string): DatabaseSyncStatus {
   }
 
   const candidates = [trimmed, ...trimmed.split("\n").reverse().filter(Boolean)];
+  let invalidStatus: z.ZodError | undefined;
   for (const candidate of candidates) {
     try {
-      const parsed = JSON.parse(candidate) as unknown;
-      if (parsed && typeof parsed === "object") return parsed as DatabaseSyncStatus;
+      const parsed = databaseSyncStatusSchema.safeParse(JSON.parse(candidate));
+      if (parsed.success) return parsed.data;
+      invalidStatus = parsed.error;
     } catch {
       // Try the final non-blank line when a proxy has returned an NDJSON response.
     }
+  }
+  if (invalidStatus?.issues.some((issue) => issue.path[0] === "results")) {
+    throw new StreamingFetchFailure(
+      "protocol",
+      "Fast Fetch received changes status without a valid results list.",
+      false,
+    );
+  }
+  if (invalidStatus?.issues.some((issue) => issue.path[0] === "pending")) {
+    throw new StreamingFetchFailure(
+      "protocol",
+      "Fast Fetch received changes status without a valid pending count.",
+      false,
+    );
   }
   throw new StreamingFetchFailure("protocol", "Fast Fetch received an invalid changes status from CouchDB.", false);
 }
@@ -533,28 +573,37 @@ function parseChangesFeedLine(line: string): ParsedChangesFeedLine {
       cause: error,
     });
   }
-  if (!parsed || typeof parsed !== "object") {
+  const envelope = objectSchema.safeParse(parsed);
+  if (!envelope.success) {
     throw new StreamingFetchFailure("protocol", "Fast Fetch received an invalid changes-feed line.", false);
   }
-  if (!("seq" in parsed) && "last_seq" in parsed) {
-    const lastSequence = (parsed as DatabaseSyncStatus).last_seq;
-    if (lastSequence === undefined) {
+  const fields = envelope.data;
+  if (!("seq" in fields) && "last_seq" in fields) {
+    const terminator = terminatorSchema.safeParse(fields);
+    if (!terminator.success) {
       throw new StreamingFetchFailure(
         "protocol",
         "Fast Fetch received a changes-feed terminator without a sequence.",
         false,
       );
     }
-    return { type: "terminator", lastSequence };
+    return { type: "terminator", lastSequence: terminator.data.last_seq };
   }
-  if (!("seq" in parsed)) {
+  if (!("seq" in fields)) {
     throw new StreamingFetchFailure("protocol", "Fast Fetch received a changes-feed row without a sequence.", false);
   }
-  const change = parsed as Partial<CouchChangeLine>;
-  if (change.seq === undefined || (change.doc !== undefined && (!change.doc || typeof change.doc !== "object"))) {
-    throw new StreamingFetchFailure("protocol", "Fast Fetch received an invalid changes-feed row.", false);
+  const change = changeLineSchema.safeParse(fields);
+  if (!change.success) {
+    const invalidLeaves = change.error.issues.some((issue) => issue.path[0] === "id" || issue.path[0] === "changes");
+    throw new StreamingFetchFailure(
+      "protocol",
+      invalidLeaves
+        ? "Fast Fetch received a changes row without valid leaf revisions."
+        : "Fast Fetch received an invalid changes-feed row.",
+      false,
+    );
   }
-  return { type: "change", change: change as CouchChangeLine };
+  return { type: "change", change: change.data };
 }
 
 /**
@@ -652,7 +701,7 @@ export async function fetchChangesForInitialSync(
   interface PendingRevision {
     ref: RevisionRef;
     rows: Set<ChangeRowProgress>;
-    includedDocument?: { document: EntryDoc; serialisedSize: number };
+    includedDocument?: { document: AnyDecryptedDoc; serialisedSize: number };
   }
 
   const rowProgress: ChangeRowProgress[] = [];
@@ -676,14 +725,14 @@ export async function fetchChangesForInitialSync(
     }
   };
 
-  const markRevisionDurable = async (revision: PendingRevision, doc: EntryDoc) => {
+  const markRevisionDurable = async (revision: PendingRevision, doc: RevisionDocument) => {
     await batchWriter.write(doc, revision.ref);
     settleRevision(revision);
   };
 
   const markPreparedRevisionDurable = async (
     revision: PendingRevision,
-    prepared: { document: EntryDoc; serialisedSize: number },
+    prepared: { document: AnyDecryptedDoc; serialisedSize: number },
   ) => {
     await batchWriter.writePrepared(prepared, revision.ref);
     settleRevision(revision);
@@ -695,7 +744,7 @@ export async function fetchChangesForInitialSync(
     return url;
   };
 
-  const parseBulkGetDocuments = (source: string, refs: PendingRevision[]): Map<string, EntryDoc> => {
+  const parseBulkGetDocuments = (source: string, refs: PendingRevision[]): Map<string, RevisionDocument> => {
     let parsed: unknown;
     try {
       parsed = JSON.parse(source);
@@ -704,29 +753,35 @@ export async function fetchChangesForInitialSync(
         cause,
       });
     }
-    if (!isObject(parsed) || !Array.isArray(parsed.results)) {
+    const envelope = bulkGetEnvelopeSchema.safeParse(parsed);
+    if (!envelope.success) {
       throw new StreamingFetchFailure("protocol", "Fast Fetch received an invalid _bulk_get response.", false);
     }
 
     const expected = new Map(refs.map((revision) => [revisionRefKey(revision.ref), revision.ref]));
-    const documents = new Map<string, EntryDoc>();
-    for (const result of parsed.results) {
-      if (!isObject(result) || typeof result.id !== "string" || !Array.isArray(result.docs)) {
+    const documents = new Map<string, RevisionDocument>();
+    for (const rawResult of envelope.data.results) {
+      const parsedResult = bulkGetResultSchema.safeParse(rawResult);
+      if (!parsedResult.success) {
         throw new StreamingFetchFailure("protocol", "Fast Fetch received a malformed _bulk_get result.", false);
       }
-      for (const item of result.docs) {
-        if (!isObject(item)) {
+      const result = parsedResult.data;
+      for (const rawItem of result.docs) {
+        const parsedItem = objectSchema.safeParse(rawItem);
+        if (!parsedItem.success) {
           throw new StreamingFetchFailure(
             "protocol",
             "Fast Fetch received a malformed _bulk_get document result.",
             false,
           );
         }
+        const item = parsedItem.data;
         if ("ok" in item) {
-          const body = item.ok;
-          if (!isObject(body) || typeof body._rev !== "string") {
+          const parsedBody = bulkGetDocumentSchema.safeParse(item.ok);
+          if (!parsedBody.success) {
             throw new StreamingFetchFailure("protocol", "Fast Fetch received a malformed _bulk_get document.", false);
           }
+          const body = parsedBody.data;
           const ref = { id: result.id, rev: body._rev };
           const key = revisionRefKey(ref);
           if (!expected.has(key) || documents.has(key)) {
@@ -740,8 +795,10 @@ export async function fetchChangesForInitialSync(
           continue;
         }
 
-        if (typeof item.error === "string") {
-          if (item.error === "forbidden" || item.error === "unauthorized") {
+        const parsedError = bulkGetErrorSchema.safeParse(item);
+        if (parsedError.success) {
+          const error = parsedError.data;
+          if (error.error === "forbidden" || error.error === "unauthorized") {
             throw new StreamingFetchFailure(
               "authentication",
               `Fast Fetch could not read revision ${result.id}: CouchDB denied access.`,
@@ -750,7 +807,7 @@ export async function fetchChangesForInitialSync(
           }
           throw new StreamingFetchFailure(
             "protocol",
-            `Fast Fetch could not read a required revision for ${result.id}: ${String(item.reason ?? item.error)}.`,
+            `Fast Fetch could not read a required revision for ${result.id}: ${String(error.reason ?? error.error)}.`,
             false,
           );
         }
@@ -925,7 +982,7 @@ export async function fetchChangesForInitialSync(
   const enqueueRevision = async (
     ref: RevisionRef,
     row: ChangeRowProgress,
-    includedDocument?: { document: EntryDoc; serialisedSize: number },
+    includedDocument?: { document: AnyDecryptedDoc; serialisedSize: number },
   ) => {
     const key = revisionRefKey(ref);
     const remoteExisting = pendingRemoteRevisions.get(key);
@@ -994,7 +1051,7 @@ export async function fetchChangesForInitialSync(
       "read changes status",
     );
     const status = parseStatusSource(await readResponseText(response, "read changes status"));
-    if (!Array.isArray(status.results)) {
+    if (status.results === undefined) {
       throw new StreamingFetchFailure(
         "protocol",
         "Fast Fetch received changes status without a valid results list.",
@@ -1002,7 +1059,7 @@ export async function fetchChangesForInitialSync(
       );
     }
     const pending = status.pending;
-    if (typeof pending !== "number" || !Number.isSafeInteger(pending) || pending < 0) {
+    if (pending === undefined) {
       throw new StreamingFetchFailure(
         "protocol",
         "Fast Fetch received changes status without a valid pending count.",
@@ -1075,31 +1132,19 @@ export async function fetchChangesForInitialSync(
       fetchedRows++;
       totalFetched++;
 
-      if (
-        typeof change.id !== "string" ||
-        change.id.length === 0 ||
-        !Array.isArray(change.changes) ||
-        change.changes.length === 0 ||
-        change.changes.some((entry) => !isObject(entry) || typeof entry.rev !== "string" || entry.rev.length === 0)
-      ) {
-        throw new StreamingFetchFailure(
-          "protocol",
-          "Fast Fetch received a changes row without valid leaf revisions.",
-          false,
-        );
-      }
       const leafRevisions = [...new Set(change.changes.map(({ rev }) => rev))];
-      let includedDocument: { document: EntryDoc; serialisedSize: number } | undefined;
+      let includedDocument: { document: AnyDecryptedDoc; serialisedSize: number } | undefined;
       if (change.doc !== undefined) {
-        if (!isObject(change.doc) || typeof change.doc._rev !== "string" || !leafRevisions.includes(change.doc._rev)) {
+        const included = bulkGetDocumentSchema.safeParse(change.doc);
+        if (!included.success || !leafRevisions.includes(included.data._rev)) {
           throw new StreamingFetchFailure(
             "protocol",
             "Fast Fetch received a changes row with an invalid included document.",
             false,
           );
         }
-        const includedRef = { id: change.id, rev: change.doc._rev };
-        const includedBody = ensureRevisionIdentity(change.doc, includedRef);
+        const includedRef = { id: change.id, rev: included.data._rev };
+        const includedBody = ensureRevisionIdentity(included.data, includedRef);
         const revision = parseRevisionIdentifier(includedRef.rev);
         if (revision === undefined) {
           throw new StreamingFetchFailure(

@@ -7,9 +7,29 @@ import { decompressDoc } from "../pouchdb/compress.ts";
 import { createCouchDBAuth, generateCredentialObject } from "../replication/httplib.ts";
 import { base64ToArrayBuffer } from "../string-and-binary/convert.ts";
 import { DiagnosticReadError, type DiagnosticDatabaseSource, type DiagnosticDocumentReadResult } from "./types.ts";
+import { z } from "zod";
 
 const MAX_BULK_DOCUMENTS = 64;
 const MAX_BULK_URL_LENGTH = 6000;
+const storedDocumentSchema = z.looseObject({ _id: z.string(), _rev: z.string() });
+const databaseInfoSchema = z.looseObject({
+  update_seq: z.union([z.string(), z.number()]).optional(),
+  doc_count: z.number().optional(),
+});
+const enumerationPageSchema = z.looseObject({ rows: z.array(z.unknown()) });
+const enumerationRowSchema = z.looseObject({
+  id: z.string(),
+  value: z.looseObject({ deleted: z.boolean().optional() }).optional(),
+});
+const bulkPageSchema = z.looseObject({ rows: z.array(z.unknown()) });
+const bulkRowSchema = z.looseObject({
+  key: z.string(),
+  id: z.string().optional(),
+  error: z.unknown().optional(),
+  value: z.looseObject({ deleted: z.boolean().optional() }).optional(),
+  doc: z.unknown().optional(),
+});
+const securitySeedSchema = z.looseObject({ pbkdf2salt: z.string().min(1) });
 
 export interface CouchDBDiagnosticSourceOptions {
   settings: RemoteDBSettings;
@@ -70,10 +90,7 @@ export function createCouchDBDiagnosticSource({
   const readSalt = () =>
     (salt ??= (async () => {
       try {
-        const parameters = (await readJSON(`/${DOCID_SYNC_PARAMETERS}`)) as { pbkdf2salt?: unknown };
-        if (typeof parameters.pbkdf2salt !== "string" || !parameters.pbkdf2salt) {
-          throw new DiagnosticReadError("security-seed-unavailable");
-        }
+        const parameters = securitySeedSchema.parse(await readJSON(`/${DOCID_SYNC_PARAMETERS}`));
         const bytes = new Uint8Array(base64ToArrayBuffer(parameters.pbkdf2salt));
         if (!bytes.length) throw new DiagnosticReadError("security-seed-unavailable");
         return bytes;
@@ -95,17 +112,12 @@ export function createCouchDBDiagnosticSource({
       ).outgoing
     : async (doc: EntryDoc) => doc;
   const decode = async (id: string, value: unknown): Promise<EntryDoc> => {
-    if (
-      !value ||
-      typeof value !== "object" ||
-      !("_id" in value) ||
-      value._id !== id ||
-      !("_rev" in value) ||
-      typeof value._rev !== "string"
-    ) {
+    const stored = storedDocumentSchema.safeParse(value);
+    if (!stored.success || stored.data._id !== id) {
       throw new DiagnosticReadError("document-unreadable");
     }
-    const decoded = await decompressDoc(await decrypt(value as EntryDoc));
+    // Decoders accept the stored envelope; document-specific fields are inspected after decoding.
+    const decoded = await decompressDoc(await decrypt(stored.data as unknown as EntryDoc));
     if (
       ("e_" in decoded && decoded.e_ === true) ||
       ("path" in decoded &&
@@ -118,8 +130,9 @@ export function createCouchDBDiagnosticSource({
   };
   const source: DiagnosticDatabaseSource & { close(): Promise<void> } = {
     async info() {
-      const info = (await readJSON("")) as { update_seq?: string | number; doc_count?: number };
-      return { update_seq: info.update_seq, doc_count: info.doc_count };
+      const info = databaseInfoSchema.safeParse(await readJSON(""));
+      if (!info.success) throw new DiagnosticReadError("source-unavailable");
+      return { update_seq: info.data.update_seq, doc_count: info.data.doc_count };
     },
     async *enumerateIds() {
       let previous: string | undefined;
@@ -129,17 +142,18 @@ export function createCouchDBDiagnosticSource({
           parameters.startkey = JSON.stringify(previous);
           parameters.skip = "1";
         }
-        const page = (await readJSON("/_all_docs", parameters)) as {
-          rows?: { id: string; value?: { deleted?: boolean } }[];
-        };
-        if (!Array.isArray(page.rows)) throw new DiagnosticReadError("source-unavailable");
+        const parsed = enumerationPageSchema.safeParse(await readJSON("/_all_docs", parameters));
+        if (!parsed.success) throw new DiagnosticReadError("source-unavailable");
+        const page = parsed.data;
         if (page.rows.length === 0) return;
-        for (const row of page.rows) {
+        let last = previous;
+        for (const value of page.rows) {
           checkCancelled();
-          if (typeof row.id !== "string") throw new DiagnosticReadError("source-unavailable");
-          if (!row.value?.deleted) yield row.id;
+          const row = enumerationRowSchema.safeParse(value);
+          if (!row.success) throw new DiagnosticReadError("source-unavailable");
+          last = row.data.id;
+          if (!row.data.value?.deleted) yield row.data.id;
         }
-        const last = page.rows.at(-1)!.id;
         if (last === previous) throw new DiagnosticReadError("source-unavailable");
         previous = last;
         if (page.rows.length < 256) return;
@@ -162,16 +176,9 @@ export function createCouchDBDiagnosticSource({
       });
       const readBatch = async (keys: string[]) => {
         if (!keys.length) return;
-        let rows: {
-          key?: string;
-          id?: string;
-          error?: unknown;
-          value?: { deleted?: boolean };
-          doc?: unknown;
-        }[];
+        let rows: unknown[];
         try {
-          const page = (await readJSON("/_all_docs", parameters(keys))) as { rows?: typeof rows };
-          if (!Array.isArray(page.rows)) throw new DiagnosticReadError("document-unreadable");
+          const page = bulkPageSchema.parse(await readJSON("/_all_docs", parameters(keys)));
           rows = page.rows;
         } catch {
           checkCancelled();
@@ -184,8 +191,8 @@ export function createCouchDBDiagnosticSource({
           const decoded = await Promise.allSettled(
             keys.slice(offset, offset + 4).map(async (id, index): Promise<DiagnosticDocumentReadResult> => {
               try {
-                const row = rows[offset + index];
-                if (!row || row.key !== id) throw new DiagnosticReadError("document-unreadable");
+                const row = bulkRowSchema.parse(rows[offset + index]);
+                if (row.key !== id) throw new DiagnosticReadError("document-unreadable");
                 if (row.error === "not_found" || row.value?.deleted)
                   throw new DiagnosticReadError("document-unreadable", true);
                 if (row.error || row.id !== id) throw new DiagnosticReadError("document-unreadable");

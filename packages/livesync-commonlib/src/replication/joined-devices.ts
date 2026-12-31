@@ -1,4 +1,5 @@
 import { DEVICE_ID_PREFERRED, type EntryMilestoneInfo } from "@lib/common/types.ts";
+import { z } from "zod";
 
 export interface JoinedDevice {
   readonly id: string;
@@ -16,35 +17,54 @@ export interface JoinedDevicesSnapshot {
   readonly devices: readonly JoinedDevice[];
 }
 
+const nodeInfoProjectionSchema = z
+  .object({
+    platform: z.string().optional().catch(undefined),
+    plugin_version: z.string().optional().catch(undefined),
+    app_version: z.string().optional().catch(undefined),
+    last_connected: z.number().nonnegative().optional().catch(undefined),
+  })
+  .catch({});
+const milestoneProjectionSchema = z.object({
+  locked: z.boolean().catch(false),
+  cleaned: z.boolean().catch(false),
+  accepted_nodes: z
+    .array(z.unknown())
+    .catch([])
+    .transform((ids) => ids.filter((id): id is string => typeof id === "string")),
+  node_info: z.record(z.string(), nodeInfoProjectionSchema).catch({}),
+  node_chunk_info: z.record(z.string(), z.unknown()).catch({}),
+  tweak_values: z.record(z.string(), z.unknown()).catch({}),
+});
+
 export function projectJoinedDevices(milestone: EntryMilestoneInfo | undefined): JoinedDevicesSnapshot {
   if (milestone === undefined) {
     return { milestonePresent: false, locked: false, cleaned: false, devices: [] };
   }
 
-  const source = milestone as unknown as Record<string, unknown>;
-  const nodeInfo = asRecord(source.node_info);
-  const acceptedNodes = Array.isArray(source.accepted_nodes)
-    ? source.accepted_nodes.filter((id): id is string => typeof id === "string")
-    : [];
+  const source = milestoneProjectionSchema.parse(milestone);
+  const acceptedNodes = source.accepted_nodes;
   const accepted = new Set(acceptedNodes);
   const ids = new Set<string>();
 
   for (const id of acceptedNodes) {
     if (id !== DEVICE_ID_PREFERRED) ids.add(id);
   }
-  addRecordKeys(ids, source.node_info);
-  addRecordKeys(ids, source.node_chunk_info);
-  addRecordKeys(ids, source.tweak_values);
+  for (const record of [source.node_info, source.node_chunk_info, source.tweak_values]) {
+    for (const id of Object.keys(record)) {
+      if (id !== DEVICE_ID_PREFERRED) ids.add(id);
+    }
+  }
 
   const devices = [...ids]
     .filter((id) => id !== DEVICE_ID_PREFERRED)
     .sort()
     .map((id): JoinedDevice => {
-      const nodeData = nodeInfo && hasOwn(nodeInfo, id) ? asRecord(nodeInfo[id]) : undefined;
-      const platform = readString(nodeData, "platform");
-      const pluginVersion = readString(nodeData, "plugin_version");
-      const appVersion = readString(nodeData, "app_version");
-      const lastConnected = readTimestamp(nodeData?.last_connected);
+      const nodeData = hasOwn(source.node_info, id) ? source.node_info[id] : undefined;
+      const platform = nodeData?.platform;
+      const pluginVersion = nodeData?.plugin_version;
+      const appVersion = nodeData?.app_version;
+      const lastConnected = nodeData?.last_connected;
 
       return {
         id,
@@ -117,23 +137,6 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
 
 function hasOwn(record: Record<string, unknown>, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(record, key);
-}
-
-function addRecordKeys(ids: Set<string>, value: unknown): void {
-  const record = asRecord(value);
-  if (!record) return;
-  for (const id of Object.keys(record)) {
-    if (id !== DEVICE_ID_PREFERRED) ids.add(id);
-  }
-}
-
-function readString(record: Record<string, unknown> | undefined, key: string): string | undefined {
-  const value = record?.[key];
-  return typeof value === "string" ? value : undefined;
-}
-
-function readTimestamp(value: unknown): number | undefined {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
 function hasDevice(milestone: EntryMilestoneInfo, deviceId: string): boolean {

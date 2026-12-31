@@ -1,15 +1,22 @@
 import { _fetch } from "@lib/common/core-env-functions.ts";
 import { generateBasicAuthHeader, generateBasicCredentials } from "@lib/replication/httplib.ts";
 
+function parseRemoteURL(uri: string): URL | undefined {
+  try {
+    return new URL(uri);
+  } catch {
+    return undefined;
+  }
+}
+
 export const isValidRemoteCouchDBURI = (uri: string): boolean => {
-  if (uri.startsWith("https://")) return true;
-  if (uri.startsWith("http://")) return true;
-  return false;
+  const url = parseRemoteURL(uri);
+  return url?.protocol === "https:" || url?.protocol === "http:";
 };
 
 export function isCloudantURI(uri: string): boolean {
-  if (uri.indexOf(".cloudantnosqldb.") !== -1 || uri.indexOf(".cloudant.com") !== -1) return true;
-  return false;
+  const hostname = parseRemoteURL(uri)?.hostname;
+  return hostname !== undefined && (hostname.includes(".cloudantnosqldb.") || hostname.includes(".cloudant.com"));
 }
 
 export function isErrorOfMissingDoc(ex: unknown): boolean {

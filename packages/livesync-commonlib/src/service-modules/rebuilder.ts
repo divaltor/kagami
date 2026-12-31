@@ -48,15 +48,17 @@ import { sizeToHumanReadable } from "octagonal-wheels/number";
 import { REMOTE_RESOURCE_KINDS } from "@lib/replication";
 import type { ReplicatorInstance } from "@lib/replication/replicator-instance.ts";
 import type { InitialFetchFastForward, InitialFetchFastForwardResource } from "@lib/replication";
+import { z } from "zod";
 
 const FAST_FETCH_CHECKPOINT_KEY = "fast-fetch-checkpoint";
 const FAST_FETCH_RETRY_DELAYS = [2000, 5000, 10000, 20000];
 
-type FastFetchCheckpoint = {
-  remote: string;
-  sequence: number | string;
-  pathNormalizationVersion?: number;
-};
+const fastFetchCheckpointSchema = z.object({
+  remote: z.string(),
+  sequence: z.union([z.number(), z.string()]),
+  pathNormalizationVersion: z.number().optional(),
+});
+type FastFetchCheckpoint = z.infer<typeof fastFetchCheckpointSchema>;
 
 /** Legacy reset facet used only by the central-remote rebuild workflow. */
 interface CentralRemoteResetter extends ReplicatorInstance {
@@ -820,10 +822,9 @@ Are you sure you wish to proceed?`;
     if (!rawCheckpoint) return undefined;
 
     try {
-      const checkpoint = JSON.parse(rawCheckpoint) as Partial<FastFetchCheckpoint>;
+      const checkpoint = fastFetchCheckpointSchema.parse(JSON.parse(rawCheckpoint));
       if (
         checkpoint.remote === remote &&
-        checkpoint.sequence !== undefined &&
         getPathNormalizationVersion(checkpoint) === getPathNormalizationVersion(this.setting.currentSettings())
       ) {
         return {

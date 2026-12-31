@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 const LEGACY_KEY = "replicationResultProcessorSnapshot";
 const QUEUE_PREFIX = "replication-result-queue:";
 const ROW_PREFIX = `${QUEUE_PREFIX}v1:`;
@@ -75,23 +77,21 @@ const LEGACY_FIELDS = {
   recoveryAttempt: "recoveryAttempts",
 } as const satisfies Record<RowKind, string>;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isStoredRow(value: unknown): value is StoredRow {
-  return (
-    isRecord(value) &&
-    ROW_KINDS.some((kind) => kind === value.kind) &&
-    typeof value.id === "string" &&
-    value.id.length > 0 &&
-    typeof value.order === "number" &&
-    Number.isSafeInteger(value.order) &&
-    value.order >= 0 &&
-    Object.hasOwn(value, "payload") &&
-    value.payload !== undefined
+const recordSchema = z.looseObject({});
+const definedPayloadSchema = z.unknown().refine((value) => value !== undefined);
+const recoveryPayloadSchema = definedPayloadSchema.refine((value) => value !== null);
+const storedRowSchema = z
+  .unknown()
+  .refine((value) => Object.hasOwn(value ?? {}, "payload"))
+  .pipe(
+    z.looseObject({
+      kind: z.enum(ROW_KINDS),
+      id: z.string().min(1),
+      order: z.number().int().nonnegative(),
+      payload: definedPayloadSchema,
+    }),
   );
-}
+const legacyArraySchema = z.array(z.unknown());
 
 function rowKey(id: string): string {
   if (typeof id !== "string" || id.length === 0) {
@@ -113,7 +113,8 @@ function upsertRow(value: StoredRow): ReplicationResultQueueWrite {
  * @throws If the snapshot, a queue array, or an entry has an invalid storage format.
  */
 export function rowsFromLegacyReplicationResultSnapshot(snapshot: unknown): StoredRow[] {
-  if (!isRecord(snapshot)) {
+  const parsedSnapshot = z.safeParse(recordSchema, snapshot);
+  if (!parsedSnapshot.success) {
     throw new Error("Invalid legacy replication result queue snapshot.");
   }
 
@@ -121,23 +122,27 @@ export function rowsFromLegacyReplicationResultSnapshot(snapshot: unknown): Stor
   // Older snapshots also carried control metadata. Only queue fields take part in migration.
   for (const kind of ROW_KINDS) {
     const field = LEGACY_FIELDS[kind];
-    const records = snapshot[field];
+    const records = parsedSnapshot.data[field];
     const optional = kind === "pendingReflection" || kind === "recoveryAttempt";
     if (optional && (records === undefined || records === null)) {
       continue;
     }
-    if (!Array.isArray(records)) {
+    const parsedRecords = z.safeParse(legacyArraySchema, records);
+    if (!parsedRecords.success) {
       throw new Error(`Invalid '${field}' array in the legacy replication result queue snapshot.`);
     }
-    for (const [order, payload] of records.entries()) {
+    for (const [order, payload] of parsedRecords.data.entries()) {
       // LiveSync validates pending headers and reads attempt identities from non-null values.
-      const validPayload = optional
-        ? payload !== undefined && (kind === "pendingReflection" || payload !== null)
-        : isRecord(payload);
-      if (!validPayload) {
+      const schema = optional
+        ? kind === "pendingReflection"
+          ? definedPayloadSchema
+          : recoveryPayloadSchema
+        : recordSchema;
+      const parsedPayload = z.safeParse(schema, payload);
+      if (!parsedPayload.success) {
         throw new Error(`Invalid '${field}' entry in the legacy replication result queue snapshot.`);
       }
-      rows.push({ kind, id: `legacy:${kind}:${order}`, order, payload });
+      rows.push({ kind, id: `legacy:${kind}:${order}`, order, payload: parsedPayload.data });
     }
   }
   return rows;
@@ -192,11 +197,11 @@ export async function loadReplicationResultQueueRows(backing: ReplicationResultQ
     if (!key.startsWith(ROW_PREFIX)) {
       throw new Error("Unsupported replication result queue row version.");
     }
-    const value = await backing.read(key);
-    if (!isStoredRow(value) || key !== rowKey(value.id)) {
+    const value = z.safeParse(storedRowSchema, await backing.read(key));
+    if (!value.success || key !== rowKey(value.data.id)) {
       throw new Error("Invalid replication result queue row or missing listed value.");
     }
-    rows.push(value);
+    rows.push(value.data);
   }
   return rows.sort(compareReplicationResultQueueRows);
 }
@@ -214,11 +219,13 @@ export function toReplicationResultQueueWrites(
 ): ReplicationResultQueueWrite[] {
   return delta.map<ReplicationResultQueueWrite>((change) => {
     switch (change.kind) {
-      case "upsert":
-        if (!isStoredRow(change.row)) {
+      case "upsert": {
+        const row = z.safeParse(storedRowSchema, change.row);
+        if (!row.success) {
           throw new TypeError("Invalid replication result queue row.");
         }
-        return upsertRow(change.row);
+        return upsertRow(row.data);
+      }
       case "delete":
         return { kind: "delete", key: rowKey(change.id) };
       default:

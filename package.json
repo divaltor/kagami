@@ -90,7 +90,8 @@
     "obsidian": "^1.13.1",
     "octagonal-wheels": "0.1.57",
     "qrcode-generator": "^1.4.4",
-    "xxhash-wasm-102": "npm:xxhash-wasm@^1.0.2"
+    "xxhash-wasm-102": "npm:xxhash-wasm@^1.0.2",
+    "zod": "4.6.7"
   },
   "overrides": {
     "obsidian": {

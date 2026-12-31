@@ -41,7 +41,7 @@ describe("normaliseObsidianSettingsData", () => {
   it("preserves stored settings", () => {
     const settings = { isConfigured: false } as ObsidianLiveSyncSettings;
 
-    expect(normaliseObsidianSettingsData(settings)).toBe(settings);
+    expect<unknown>(normaliseObsidianSettingsData(settings)).toEqual(settings);
   });
 });
 

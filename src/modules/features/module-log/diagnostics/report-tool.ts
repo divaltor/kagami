@@ -30,7 +30,7 @@ function redactObject(obj: Record<string, unknown>, dotted: string, redactedValu
 /** Format the settings and the host's diagnostic observations for the full Report. */
 export async function generateReport(host: NecessaryServicesInterfaces<"setting" | "vault" | "database", never>) {
   // Both the comparison and the redacted length must describe the settings before any await.
-  const pluginConfig = JSON.parse(JSON.stringify(host.services.setting.currentSettings())) as ObsidianLiveSyncSettings;
+  const pluginConfig = structuredClone(host.services.setting.currentSettings());
   const identitySource = pluginConfig.localDatabaseIdentity;
   const fileSystem = host.services.vault.isStorageInsensitive() ? "insensitive" : "sensitive";
   const identityComparison = await host.services.database.compareSavedIdentity();

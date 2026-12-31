@@ -7,6 +7,7 @@ import { SettingService } from "@vrtmrz/livesync-commonlib/compat/services/base/
 import type { SettingServiceDependencies } from "@vrtmrz/livesync-commonlib/compat/services/base/setting-service";
 import type { ObsidianServiceContext } from "@/modules/services/obsidian-service-context";
 import { EVENT_SYNC_GUARD_PREFERENCES_CHANGED } from "@/common/events.ts";
+import { z } from "zod";
 
 export type SyncGuardSettings = {
   syncGuardEnabled: boolean;
@@ -37,9 +38,20 @@ export async function setSyncGuardSetting<K extends SyncGuardSettingKey>(
   await (setting as ObsidianSettingService<ObsidianServiceContext>).setSyncGuardSetting(key, value);
 }
 
-export function normaliseObsidianSettingsData(data: unknown): ObsidianLiveSyncSettings | undefined {
-  if (typeof data !== "object" || data === null || Array.isArray(data)) return undefined;
-  return data as ObsidianLiveSyncSettings;
+const persistedSyncGuardFields = {
+  syncGuardEnabled: z.boolean().optional().catch(undefined),
+  // Older builds accepted fractional persisted thresholds. New edits remain integral.
+  syncGuardMinimumFiles: z.number().min(1).optional().catch(undefined),
+};
+const obsidianSettingsDataSchema = z.looseObject(persistedSyncGuardFields);
+const syncGuardPreferencesSchema = z.object(persistedSyncGuardFields);
+const syncGuardEditSchema = z.object({
+  syncGuardEnabled: z.boolean(),
+  syncGuardMinimumFiles: z.int().min(1),
+});
+
+export function normaliseObsidianSettingsData(data: unknown) {
+  return obsidianSettingsDataSchema.safeParse(data).data;
 }
 
 export class ObsidianSettingService<T extends ObsidianServiceContext> extends SettingService<T> {
@@ -87,11 +99,12 @@ export class ObsidianSettingService<T extends ObsidianServiceContext> extends Se
     this.settings.passphrase = this.getE2EEPassphrase();
     const storedEnabled = await this.config.getObject("syncGuardEnabled");
     const storedMinimumFiles = await this.config.getObject("syncGuardMinimumFiles");
-    const enabled = typeof storedEnabled === "boolean" ? storedEnabled : this.legacySyncGuardSettings.syncGuardEnabled;
-    const minimumFiles =
-      typeof storedMinimumFiles === "number" && Number.isFinite(storedMinimumFiles) && storedMinimumFiles >= 1
-        ? storedMinimumFiles
-        : this.legacySyncGuardSettings.syncGuardMinimumFiles;
+    const stored = syncGuardPreferencesSchema.parse({
+      syncGuardEnabled: storedEnabled,
+      syncGuardMinimumFiles: storedMinimumFiles,
+    });
+    const enabled = stored.syncGuardEnabled ?? this.legacySyncGuardSettings.syncGuardEnabled;
+    const minimumFiles = stored.syncGuardMinimumFiles ?? this.legacySyncGuardSettings.syncGuardMinimumFiles;
 
     this._syncGuardSettings = {
       syncGuardEnabled: enabled ?? DEFAULT_SYNC_GUARD_SETTINGS.syncGuardEnabled,
@@ -106,12 +119,14 @@ export class ObsidianSettingService<T extends ObsidianServiceContext> extends Se
   }
 
   async setSyncGuardSetting<K extends SyncGuardSettingKey>(key: K, value: SyncGuardSettings[K]): Promise<void> {
-    if (key === "syncGuardMinimumFiles" && (typeof value !== "number" || !Number.isInteger(value) || value < 1)) {
-      throw new RangeError("SyncGuard minimum files must be a positive integer");
+    const parsed = syncGuardEditSchema.shape[key].safeParse(value);
+    if (!parsed.success) {
+      if (key === "syncGuardMinimumFiles") throw new RangeError("SyncGuard minimum files must be a positive integer");
+      throw new TypeError("Expected a toggle value");
     }
-    if (this._syncGuardSettings[key] === value) return;
-    await this.config.setObject(key, value);
-    this._syncGuardSettings = { ...this._syncGuardSettings, [key]: value };
+    if (this._syncGuardSettings[key] === parsed.data) return;
+    await this.config.setObject(key, parsed.data);
+    this._syncGuardSettings = { ...this._syncGuardSettings, [key]: parsed.data };
     // These preferences change only the workspace overlay. Re-applying all
     // replication settings would unnecessarily interrupt an active sync.
     this.context.events.emitEvent(EVENT_SYNC_GUARD_PREFERENCES_CHANGED);
@@ -123,21 +138,11 @@ export class ObsidianSettingService<T extends ObsidianServiceContext> extends Se
     delete persisted.syncGuardMinimumFiles;
     return await this.context.liveSyncPlugin.saveData(persisted);
   }
-  protected override async loadData(): Promise<ObsidianLiveSyncSettings | undefined> {
+  protected override async loadData() {
     const data = normaliseObsidianSettingsData(await this.context.liveSyncPlugin.loadData());
-    if (!data) return undefined;
-    const persisted: Record<string, unknown> = { ...data };
-    const { syncGuardEnabled, syncGuardMinimumFiles } = persisted;
-    this.legacySyncGuardSettings = {
-      ...(typeof syncGuardEnabled === "boolean" ? { syncGuardEnabled } : {}),
-      ...(typeof syncGuardMinimumFiles === "number" &&
-      Number.isFinite(syncGuardMinimumFiles) &&
-      syncGuardMinimumFiles >= 1
-        ? { syncGuardMinimumFiles }
-        : {}),
-    };
-    delete persisted.syncGuardEnabled;
-    delete persisted.syncGuardMinimumFiles;
-    return persisted as unknown as ObsidianLiveSyncSettings;
+    if (!data) return;
+    const { syncGuardEnabled, syncGuardMinimumFiles, ...persisted } = data;
+    this.legacySyncGuardSettings = { syncGuardEnabled, syncGuardMinimumFiles };
+    return persisted;
   }
 }

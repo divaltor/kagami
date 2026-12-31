@@ -1,4 +1,5 @@
 import MarkdownIt from "markdown-it";
+import { z } from "zod";
 
 export interface FetchFlagState {
   type: "livesync-fast-setup";
@@ -8,6 +9,12 @@ export interface FetchFlagState {
 }
 
 const STATE_TYPE = "livesync-fast-setup";
+const fetchFlagStateSchema = z.object({
+  type: z.literal(STATE_TYPE),
+  version: z.literal(1),
+  stage1: z.string(),
+  stage2: z.string(),
+});
 const markdownParser = new MarkdownIt({ html: true });
 
 type MarkdownStateBlock = {
@@ -17,22 +24,7 @@ type MarkdownStateBlock = {
 };
 
 function parseFetchFlagState(value: unknown): FetchFlagState | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
-  const record = value as Record<string, unknown>;
-  if (
-    record.type !== STATE_TYPE ||
-    record.version !== 1 ||
-    typeof record.stage1 !== "string" ||
-    typeof record.stage2 !== "string"
-  ) {
-    return undefined;
-  }
-  return {
-    type: STATE_TYPE,
-    version: 1,
-    stage1: record.stage1,
-    stage2: record.stage2,
-  };
+  return fetchFlagStateSchema.safeParse(value).data;
 }
 
 function getLineStartOffsets(markdown: string): number[] {
@@ -70,9 +62,7 @@ function getStateBlocks(markdown: string): MarkdownStateBlock[] | undefined {
     } catch {
       return undefined;
     }
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) continue;
-    const record = parsed as Record<string, unknown>;
-    if (record.type !== STATE_TYPE) continue;
+    if (!fetchFlagStateSchema.pick({ type: true }).safeParse(parsed).success) continue;
 
     if (!token.map) return undefined;
     const start = starts[token.map[0]];

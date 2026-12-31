@@ -101,7 +101,7 @@ export abstract class SettingService<T extends ServiceContext = ServiceContext>
   protected abstract saveData(setting: PersistedSettings): Promise<void>;
 
   // Load setting from the runtime storage.
-  protected abstract loadData(): Promise<ObsidianLiveSyncSettings | undefined>;
+  protected abstract loadData(): Promise<unknown>;
 
   private _lastPersistedSettings?: ObsidianLiveSyncSettings;
   private _settingsMigrationState?: SettingsMigrationState;
@@ -1033,10 +1033,10 @@ export abstract class SettingService<T extends ServiceContext = ServiceContext>
     void this.onSettingLoaded(dispatch);
     void this.onSettingChanged(dispatch);
   }
-  private tryDecodeJson(encoded: string | false): object | false {
+  private tryDecodeJson(encoded: string | false): unknown {
     try {
       if (!encoded) return false;
-      return JSON.parse(encoded) as object;
+      return JSON.parse(encoded);
     } catch {
       return false;
     }

@@ -125,6 +125,7 @@
     "diff-match-patch": "^1.0.5",
     "fflate": "^0.8.2",
     "ignore": "7.0.17",
+    "jose": "6.3.1",
     "octagonal-wheels": "0.1.57",
     "pouchdb-adapter-http": "^9.0.0",
     "pouchdb-adapter-idb": "^9.0.0",
@@ -140,6 +141,7 @@
     "pouchdb-utils": "^9.0.0",
     "qrcode-generator": "^1.4.4",
     "transform-pouch": "^2.0.0",
-    "xxhash-wasm-102": "npm:xxhash-wasm@^1.0.2"
+    "xxhash-wasm-102": "npm:xxhash-wasm@^1.0.2",
+    "zod": "4.6.7"
   }
 }

@@ -5,14 +5,17 @@ import { isObjectDifferent, mergeObject, waitForSignal } from "@vrtmrz/livesync-
 import { $msg as translateMessage } from "@/common/translation";
 import { readHiddenFileContentAsString } from "./hidden-file-content";
 import type { HiddenFileRevision } from "./hidden-file-content";
+import { z } from "zod";
 
-type JSONData = Record<string | number | symbol, unknown> | [unknown];
+const mergeableJsonSchema = z.union([z.record(z.string(), z.json()), z.array(z.json())]);
+type JSONData = z.infer<typeof mergeableJsonSchema>;
 type SelectMode = "" | "A" | "B" | "AB" | "BA";
 
 function parseJson(json: string | false): JSONData | false {
   if (json === false) return false;
   try {
-    return JSON.parse(json) as JSONData;
+    const parsed = mergeableJsonSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : false;
   } catch {
     return false;
   }
@@ -23,7 +26,7 @@ function revStringToRevNumber(rev?: string) {
   return rev.split("-")[0];
 }
 
-function getJsonDiff(a: object, b: object): Diff[] {
+function getJsonDiff(a: unknown, b: unknown): Diff[] {
   const dmp = new diff_match_patch();
   const map = dmp.diff_linesToChars_(JSON.stringify(a, null, 2), JSON.stringify(b, null, 2));
   const diffs = dmp.diff_main(map.chars1, map.chars2, false);
@@ -96,12 +99,18 @@ export class JsonResolveModal extends Modal {
     const [docA, docB] = this.keepOrder || docs[0].mtime < docs[1].mtime ? [docs[0], docs[1]] : [docs[1], docs[0]];
     const docAContent = readHiddenFileContentAsString(docA);
     const docBContent = readHiddenFileContentAsString(docB);
-    const objA = parseJson(docAContent) || {};
-    const objB = parseJson(docBContent) || {};
-    const objAB = mergeObject(objA, objB) as JSONData;
-    const objBAw = mergeObject(objB, objA) as JSONData;
-    const objBA = isObjectDifferent(objBAw, objAB) ? objBAw : false;
-    const mergedObjs: Record<SelectMode, JSONData | false> = { "": false, A: objA, B: objB, AB: objAB, BA: objBA };
+    const objA = parseJson(docAContent);
+    const objB = parseJson(docBContent);
+    const objAB = objA !== false && objB !== false ? mergeableJsonSchema.parse(mergeObject(objA, objB)) : false;
+    const objBAw = objA !== false && objB !== false ? mergeableJsonSchema.parse(mergeObject(objB, objA)) : false;
+    const objBA = objBAw !== false && objAB !== false && isObjectDifferent(objBAw, objAB) ? objBAw : false;
+    const mergedObjs: Record<SelectMode, JSONData | string | false> = {
+      "": false,
+      A: objA === false ? docAContent : objA,
+      B: objB === false ? docBContent : objB,
+      AB: objAB,
+      BA: objBA,
+    };
     const nameA = this.nameA || "A";
     const nameB = this.nameB || "B";
     const modes: [SelectMode, string][] = [];
@@ -131,7 +140,7 @@ export class JsonResolveModal extends Modal {
       }
       const source = previewEl.createDiv({ cls: "op-scrollable kagami-code-box ls-dialog" });
       source.setCssStyles({ whiteSpace: "pre", overflow: "auto" });
-      for (const [op, text] of getJsonDiff(objA, selectedObj)) {
+      for (const [op, text] of getJsonDiff(objA === false ? docAContent : objA, selectedObj)) {
         source.createSpan({
           cls: op === DIFF_DELETE ? "deleted" : op === DIFF_INSERT ? "added" : "normal",
           text,
@@ -189,8 +198,8 @@ export class JsonResolveModal extends Modal {
           if (mode === "A") return void this.UICallback(undefined, docAContent);
           if (mode === "B") return void this.UICallback(undefined, docBContent);
         }
-        if (mode === "BA") return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
-        if (mode === "AB") return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
+        if (mode === "BA" && objBA !== false) return void this.UICallback(undefined, JSON.stringify(objBA, null, 2));
+        if (mode === "AB" && objAB !== false) return void this.UICallback(undefined, JSON.stringify(objAB, null, 2));
         void this.UICallback(undefined, undefined);
       });
   }
