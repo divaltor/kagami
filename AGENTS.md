@@ -52,9 +52,13 @@ checking invariants and discarding the proof.
 
 - Use `zod` (imported as `import { z } from "zod"` to satisfy
   `import/no-namespace`) for boundary parsing and codecs: `z.safeParse` for
-  recoverable failures, `z.codec` for bidirectional formats, `z.looseObject`
+  recoverable failures, `z.url` for URL and protocol validation, `z.codec` for
+  bidirectional formats (such as Setup URIs and recovery codes), `z.looseObject`
   when unknown fields must survive (for example CouchDB documents or
   future-schema settings), and `z.object` when projecting approved fields.
+- Do not write hand-rolled `try/catch` URL or URI-decoding validators (`new URL`
+  / `URL.parse`, `decodeURI(Component)`, or manual `.protocol` checks), and do
+  not introduce stateless utility/parser classes. Lint enforces both rules.
 - Return the parsed value or a discriminated result rather than boolean/`void`
   validators followed by casts or repeated runtime checks. Keep core logic
   total on parsed types.

@@ -16,6 +16,35 @@ const MIN_VALID_CLOCK_MS = Date.UTC(2020, 0, 1);
 
 const WirePayload = z.record(z.string(), z.unknown());
 
+const SaltedCipher = z
+  .string()
+  .startsWith(Cipher.SALTED_PREFIX, "Unsupported Setup URI encryption format. Generate a fresh Setup URI.");
+
+const SaltedPayload = z.codec(z.string(), SaltedCipher, {
+  decode: (raw) => {
+    const trimmed = raw.trim();
+    const decoded =
+      trimmed.startsWith(Cipher.SALTED_PREFIX) || trimmed.includes("&")
+        ? trimmed
+        : (new URLSearchParams(`s=${trimmed}`).get("s") ?? trimmed);
+    return decoded.startsWith(Cipher.SALTED_PREFIX) ? decoded.replaceAll(" ", "+") : decoded;
+  },
+  encode: (cipher) => cipher,
+});
+
+const SetupUrl = z.url({
+  protocol: /^obsidian$/u,
+  hostname: new RegExp(`^(?:${PROTOCOL}|${LEGACY_PROTOCOL})$`, "iu"),
+  error: `Setup URI must start with ${BASE} or ${LEGACY_BASE}.`,
+});
+
+const Uri = z
+  .codec(SetupUrl, z.string().min(1, "Setup URI must include a non-empty settings parameter."), {
+    decode: (uri) => new URL(uri).searchParams.get("settings") ?? "",
+    encode: (payload) => `${BASE}${encodeURIComponent(payload)}`,
+  })
+  .pipe(SaltedPayload);
+
 export interface Encoded {
   readonly uri: string;
   readonly usableUntil: number;
@@ -25,11 +54,11 @@ export async function encode(settings: Settings.Info, passphrase: string, nowMs 
   const slot = windowSlot(nowMs);
   if (slot === null) throw new Error("Device clock is invalid for time-bound Setup URIs.");
   const encrypted = await Cipher.encryptSalted(JSON.stringify(toWire(settings)), windowPassphrase(passphrase, slot));
-  return { uri: `${BASE}${encodeURIComponent(encrypted)}`, usableUntil: (slot + 1) * WINDOW_MS };
+  return { uri: Uri.encode(encrypted), usableUntil: (slot + 1) * WINDOW_MS };
 }
 
 export async function decode(rawUri: string, passphrase: string, nowMs = Date.now()): Promise<Settings.Info> {
-  return await decodePayload(extractPayload(rawUri), passphrase, nowMs);
+  return await decryptAndParse(decodeOrThrow(Uri, rawUri.trim()), passphrase, nowMs);
 }
 
 export async function decodePayload(
@@ -37,8 +66,7 @@ export async function decodePayload(
   passphrase: string,
   nowMs = Date.now(),
 ): Promise<Settings.Info> {
-  const decrypted = await decryptPayload(normalizePayload(rawPayload), passphrase, nowMs);
-  return Settings.Stored.parse({ ...WirePayload.parse(JSON.parse(decrypted)), isConfigured: true });
+  return await decryptAndParse(decodeOrThrow(SaltedPayload, rawPayload), passphrase, nowMs);
 }
 
 export function qrSvg(uri: string): string {
@@ -56,45 +84,18 @@ function windowPassphrase(passphrase: string, slot: number): string {
   return `${KEY_VERSION}:${slot}:${passphrase}`;
 }
 
-function extractPayload(rawUri: string): string {
-  const url = parseSetupUrl(rawUri.trim());
-  const action = (url.hostname.length > 0 ? url.hostname : url.pathname.replace(/^\/+/u, "")).toLowerCase();
-  if (url.protocol !== "obsidian:" || (action !== PROTOCOL && action !== LEGACY_PROTOCOL)) {
-    throw new Error(`Setup URI must start with ${BASE} or ${LEGACY_BASE}.`);
-  }
-  const payload = url.searchParams.get("settings");
-  if (payload === null || payload.length === 0) {
-    throw new Error("Setup URI must include a non-empty settings parameter.");
-  }
-  return payload;
+function decodeOrThrow(codec: z.ZodType<string, string>, input: string): string {
+  const parsed = codec.safeDecode(input);
+  if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Invalid Setup URI.");
+  return parsed.data;
 }
 
-function parseSetupUrl(rawUri: string): URL {
-  try {
-    return new URL(rawUri);
-  } catch {
-    throw new Error(`Setup URI must start with ${BASE} or ${LEGACY_BASE}.`);
-  }
-}
-
-function normalizePayload(rawPayload: string): string {
-  const trimmed = rawPayload.trim();
-  const decoded = trimmed.startsWith(Cipher.SALTED_PREFIX) ? trimmed : safeDecodeComponent(trimmed);
-  return decoded.startsWith(Cipher.SALTED_PREFIX) ? decoded.replaceAll(" ", "+") : decoded;
-}
-
-function safeDecodeComponent(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
+async function decryptAndParse(encrypted: string, passphrase: string, nowMs: number): Promise<Settings.Info> {
+  const decrypted = await decryptPayload(encrypted, passphrase, nowMs);
+  return Settings.Stored.parse({ ...WirePayload.parse(JSON.parse(decrypted)), isConfigured: true });
 }
 
 async function decryptPayload(encrypted: string, passphrase: string, nowMs: number): Promise<string> {
-  if (!encrypted.startsWith(Cipher.SALTED_PREFIX)) {
-    throw new Error("Unsupported Setup URI encryption format. Generate a fresh Setup URI.");
-  }
   const slot = windowSlot(nowMs);
   const candidates = slot === null ? [passphrase] : [windowPassphrase(passphrase, slot), passphrase];
   for (const key of candidates) {

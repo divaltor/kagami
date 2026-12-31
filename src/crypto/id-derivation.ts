@@ -1,5 +1,6 @@
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/ciphers/utils.js";
 import xxhashFactory from "xxhash-wasm-102";
+import { z } from "zod";
 
 export * as IdDerivation from "@/crypto/id-derivation";
 
@@ -7,25 +8,33 @@ export const RECOVERY_CODE_PREFIX = "sls-id-v1:";
 
 const SOURCE_SALT = utf8ToBytes("self-hosted-livesync:id-source:v1");
 const SOURCE_ITERATIONS = 310_000;
-const HEX_KEY_RE = /^[0-9a-f]{64}$/u;
 const CHUNK_KEY_CONTEXT = utf8ToBytes("self-hosted-livesync:id-v1:chunk-key:xxhash64");
 const CHUNK_ID_PREFIX = "self-hosted-livesync:id-v1:chunk:xxhash64\0";
 const DOCUMENT_ID_PREFIX = "self-hosted-livesync:id-v1:document\0";
 
+const INVALID_KEY_MESSAGE = "The configured ID key is invalid.";
+const HexKey = z.string().regex(/^[0-9a-f]{64}$/u, INVALID_KEY_MESSAGE);
+const RecoveryCode = z.codec(z.string().startsWith(RECOVERY_CODE_PREFIX), HexKey, {
+  decode: (code) => code.slice(RECOVERY_CODE_PREFIX.length),
+  encode: (key) => `${RECOVERY_CODE_PREFIX}${key}`,
+});
+
 export function isValidKey(key: string): boolean {
-  return HEX_KEY_RE.test(key);
+  return HexKey.safeParse(key).success;
 }
 
 export function recoveryCode(key: string): string {
-  return `${RECOVERY_CODE_PREFIX}${requireKey(key)}`;
+  const encoded = RecoveryCode.safeEncode(key);
+  if (!encoded.success) throw new Error(encoded.error.issues[0]?.message ?? INVALID_KEY_MESSAGE);
+  return encoded.data;
 }
 
 export async function importKey(input: string): Promise<string> {
   const candidate = input.trim();
   if (candidate.startsWith(RECOVERY_CODE_PREFIX)) {
-    const key = candidate.slice(RECOVERY_CODE_PREFIX.length);
-    if (!isValidKey(key)) throw new Error("The ID recovery code is invalid.");
-    return key;
+    const parsed = RecoveryCode.safeDecode(candidate);
+    if (!parsed.success) throw new Error("The ID recovery code is invalid.");
+    return parsed.data;
   }
   if (candidate.startsWith("sls-id-v")) throw new Error("The ID recovery code version is unsupported.");
   if (input.length === 0) throw new Error("An ID source is required.");
@@ -56,8 +65,9 @@ export async function chunkIdGenerator(key: string): Promise<(piece: string) => 
 }
 
 function requireKey(key: string): string {
-  if (!isValidKey(key)) throw new Error("The configured ID key is invalid.");
-  return key;
+  const parsed = HexKey.safeParse(key);
+  if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? INVALID_KEY_MESSAGE);
+  return parsed.data;
 }
 
 async function importHmacKey(raw: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {

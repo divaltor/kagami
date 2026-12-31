@@ -119,6 +119,7 @@ export default defineConfig({
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/no-unnecessary-condition": "error",
+    "typescript/no-extraneous-class": "error",
 
     // ── Anti-slop & Landmines (AI honesty rules) ──────────────────────
     "landmines-testing/no-fixed-sleep": "error",
