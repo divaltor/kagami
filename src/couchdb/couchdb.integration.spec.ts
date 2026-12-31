@@ -602,3 +602,220 @@ describe("Sync engine rebuild from CouchDB", () => {
     }
   });
 });
+
+interface LiveHarness {
+  readonly db: LocalDb.Store;
+  readonly vault: MemoryVault;
+  readonly logs: Log.Store;
+  readonly engine: Sync.Engine;
+  readonly waitForState: (match: (state: Sync.State) => boolean) => Promise<Sync.State>;
+}
+
+function createLiveHarness(
+  label: string,
+  settings: Settings.Info,
+  customTransport: Http.Transport = transport,
+): LiveHarness {
+  const db = new LocalDb.Store(
+    () => Pouch.open(`kagami-it-live-${label}-${crypto.randomUUID()}`, { adapter: "memory" }),
+    LocalDb.config(settings),
+  );
+  const vault = new MemoryVault();
+  const logs = new Log.Store();
+  const listeners = new Set<(state: Sync.State) => void>();
+  let latest: Sync.State = { status: "unconfigured" };
+  const engine = new Sync.Engine(
+    {
+      db,
+      vault,
+      logs,
+      deviceId: `device-${label}`,
+      transport: customTransport,
+      promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+      onSyncGuardTripped: () => {},
+      onStateChange: (state) => {
+        latest = state;
+        for (const listener of listeners) listener(state);
+      },
+      onNotice: () => {},
+      scheduleTimeout: (task, ms) => {
+        const handle = setTimeout(task, ms);
+        return () => {
+          clearTimeout(handle);
+        };
+      },
+      scheduleInterval: () => () => {},
+    },
+    settings,
+  );
+  const waitForState = async (match: (state: Sync.State) => boolean): Promise<Sync.State> => {
+    if (match(latest)) return latest;
+    return await new Promise((resolve) => {
+      const listener = (state: Sync.State) => {
+        if (!match(state)) return;
+        listeners.delete(listener);
+        resolve(state);
+      };
+      listeners.add(listener);
+    });
+  };
+  return { db, vault, logs, engine, waitForState };
+}
+
+describe("Live sync lifecycle, error reporting, and out-of-order chunks", () => {
+  it("keeps live sync active after syncNow and after rebuild so subsequent remote edits propagate", async () => {
+    const env = readCouchEnv();
+    const settings = makeSettings(env, uniqueRemoteDbName("live-lifecycle"), { syncMode: "live" });
+    const desktop = createLiveHarness("desktop", settings);
+    const mobile = createLiveHarness("mobile", settings);
+
+    try {
+      await createRemoteDb(settings);
+      desktop.vault.putText("Weekly/53 Decisions.md", "- [ ] Goal 1\n", 1000);
+      await desktop.engine.applySettings(settings);
+      await desktop.engine.scanVault();
+
+      const syncOutcome = await desktop.engine.syncNow();
+      expect(syncOutcome.status).toBe("completed");
+      expect(desktop.engine.state.status).toBe("live");
+
+      const rebuildOutcome = await mobile.engine.rebuild("pull");
+      expect(rebuildOutcome.status).toBe("completed");
+      expect(mobile.engine.state.status).toBe("live");
+      expect(mobile.vault.files.get("Weekly/53 Decisions.md")?.content).toEqual({
+        kind: "text",
+        text: "- [ ] Goal 1\n",
+      });
+
+      const desktopUpdated = desktop.vault.waitForWrite(
+        "Weekly/53 Decisions.md",
+        (content) => content.kind === "text" && content.text.includes("Goal 2"),
+      );
+      mobile.vault.putText("Weekly/53 Decisions.md", "- [ ] Goal 1\n- [ ] Goal 2\n", 5000);
+      mobile.engine.enqueueVaultEvent({ kind: "upsert", path: "Weekly/53 Decisions.md" });
+      await mobile.engine.flushPendingVaultEvents();
+
+      expect(await desktopUpdated).toEqual({ kind: "text", text: "- [ ] Goal 1\n- [ ] Goal 2\n" });
+    } finally {
+      await desktop.engine.dispose();
+      await mobile.engine.dispose();
+      await desktop.db.destroy();
+      await mobile.db.destroy();
+      await deleteRemoteDb(settings);
+    }
+  });
+
+  it("surfaces transient HTTP failures with automatic recovery and halts on fatal E2EE errors in live mode", async () => {
+    const env = readCouchEnv();
+    const recoverySettings = makeSettings(env, uniqueRemoteDbName("live-recover"), {
+      syncMode: "live",
+      encrypt: false,
+    });
+    let injected503 = false;
+    const flakyTransport: Http.Transport = async (input, init) => {
+      const url = input instanceof Request ? input.url : input;
+      if (!injected503 && url.includes("feed=longpoll")) {
+        injected503 = true;
+        return Response.json({ error: "unavailable", reason: "proxy timeout" }, { status: 503 });
+      }
+      return await transport(input, init);
+    };
+    const receiver = createLiveHarness("recover", recoverySettings, flakyTransport);
+    const sender = createLiveHarness("sender", recoverySettings);
+
+    const cryptoSettings = makeSettings(env, uniqueRemoteDbName("live-crypto"), { syncMode: "live" });
+    const guarded = createLiveHarness("crypto", cryptoSettings);
+
+    try {
+      await createRemoteDb(recoverySettings);
+      const sawError = receiver.waitForState((state) => state.status === "error");
+      await receiver.engine.applySettings(recoverySettings);
+      const errorState = await sawError;
+      expect(errorState.status).toBe("error");
+
+      const recovered = receiver.waitForState((state) => state.status === "live");
+      const liveState = await recovered;
+      expect(liveState.status).toBe("live");
+
+      const receivedAfterRecovery = receiver.vault.waitForWrite(
+        "Recovered.md",
+        (content) => content.kind === "text" && content.text === "back online",
+      );
+      await sender.engine.applySettings(recoverySettings);
+      sender.vault.putText("Recovered.md", "back online", 4000);
+      sender.engine.enqueueVaultEvent({ kind: "upsert", path: "Recovered.md" });
+      await sender.engine.flushPendingVaultEvents();
+      expect(await receivedAfterRecovery).toEqual({ kind: "text", text: "back online" });
+
+      await createRemoteDb(cryptoSettings);
+      const sawCryptoError = guarded.waitForState((state) => state.status === "error" && state.error.kind === "crypto");
+      await guarded.engine.applySettings(cryptoSettings);
+      const putRes = await server(cryptoSettings).fetch(
+        `${env.uri}/${cryptoSettings.couchDB_DBNAME}/h%3Aplaintext_live`,
+        {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ _id: "h:plaintext_live", type: "leaf", data: "cleartext" }),
+        },
+      );
+      expect(putRes.ok).toBe(true);
+      const cryptoState = await sawCryptoError;
+      expect(cryptoState.status).toBe("error");
+      if (cryptoState.status === "error") expect(cryptoState.error.kind).toBe("crypto");
+    } finally {
+      await receiver.engine.dispose();
+      await sender.engine.dispose();
+      await guarded.engine.dispose();
+      await receiver.db.destroy();
+      await sender.db.destroy();
+      await guarded.db.destroy();
+      await deleteRemoteDb(recoverySettings);
+      await deleteRemoteDb(cryptoSettings);
+    }
+  });
+
+  it("reflects a pulled note in live mode once its missing chunk arrives in a later remote write", async () => {
+    const env = readCouchEnv();
+    const settings = makeSettings(env, uniqueRemoteDbName("live-late-chunk"), {
+      syncMode: "live",
+      encrypt: false,
+    });
+    const device = createLiveHarness("late-chunk", settings);
+
+    try {
+      await createRemoteDb(settings);
+      const pulledNote = device.waitForState((state) => state.status === "live" && state.received >= 1);
+      await device.engine.applySettings(settings);
+
+      const noteRes = await server(settings).fetch(`${env.uri}/${settings.couchDB_DBNAME}/ordered.md`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          _id: "ordered.md",
+          path: "Ordered.md",
+          children: ["h:latechunk01"],
+          ctime: 1000,
+          mtime: 2000,
+          size: 15,
+          type: "plain",
+        }),
+      });
+      expect(noteRes.ok).toBe(true);
+      await pulledNote;
+      expect(device.vault.files.has("Ordered.md")).toBe(false);
+
+      const reflected = device.vault.waitForWrite("Ordered.md", (content) => content.kind === "text");
+      const chunkRes = await server(settings).fetch(`${env.uri}/${settings.couchDB_DBNAME}/h%3Alatechunk01`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ _id: "h:latechunk01", type: "leaf", data: "arrived second!" }),
+      });
+      expect(chunkRes.ok).toBe(true);
+      expect(await reflected).toEqual({ kind: "text", text: "arrived second!" });
+    } finally {
+      await device.engine.dispose();
+      await device.db.destroy();
+      await deleteRemoteDb(settings);
+    }
+  });
+});

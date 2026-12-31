@@ -7,6 +7,7 @@ import { EventQueue } from "@/vault/event-queue";
 import { SyncGuard } from "@/vault/sync-guard";
 import { Conflicts } from "@/sync/conflicts";
 import { Log } from "@/sync/log";
+import { Reflector } from "@/sync/reflector";
 import { Sync } from "@/sync/sync";
 import { MemoryVault } from "@test/fixtures/memory-vault";
 
@@ -252,6 +253,119 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
       expect(cancelledTimers).toBe(2);
     } finally {
       await engine.dispose();
+      await db.destroy();
+    }
+  });
+
+  it("flushes pending edits before background pause and keeps periodic sync active when foreground returns mid-pause", async () => {
+    const db = openMemoryStore("bg-race");
+    const vault = new MemoryVault();
+    const settings = Settings.Stored.parse({
+      isConfigured: true,
+      couchDB_URI: "https://couch.example.test",
+      couchDB_DBNAME: "vault",
+      encrypt: false,
+      syncMode: "periodic",
+      periodicReplicationInterval: 30,
+      keepReplicationActiveInBackground: false,
+    });
+
+    let activeIntervals = 0;
+    const readGate = Promise.withResolvers<null>();
+    const baseRead = vault.readFile.bind(vault);
+    const gatedVault = Object.assign(vault, {
+      readFile: async (path: string) => {
+        if (path === "Race.md") await readGate.promise;
+        return await baseRead(path);
+      },
+    });
+
+    const engine = new Sync.Engine(
+      {
+        db,
+        vault: gatedVault,
+        logs: new Log.Store(),
+        deviceId: "dev-bg",
+        transport: async () => await Promise.reject(new Error("Periodic timer does not run automatically here.")),
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: () => {},
+        onStateChange: () => {},
+        onNotice: () => {},
+        scheduleTimeout: () => () => {},
+        scheduleInterval: () => {
+          activeIntervals++;
+          return () => {
+            activeIntervals--;
+          };
+        },
+      },
+      settings,
+    );
+
+    try {
+      await engine.applySettings(settings);
+      expect(activeIntervals).toBe(1);
+
+      vault.putText("BeforePause.md", "flushed edit", 2000);
+      engine.enqueueVaultEvent({ kind: "upsert", path: "BeforePause.md" });
+      await engine.pauseForBackground();
+      expect(engine.state).toEqual({ status: "paused", reason: "background" });
+      expect(activeIntervals).toBe(0);
+      const flushed = await db.findNote("BeforePause.md");
+      expect(flushed === null ? null : await db.readContent(flushed)).toEqual({ kind: "text", text: "flushed edit" });
+
+      await engine.resumeFromBackground();
+      expect(engine.state).toEqual({ status: "idle" });
+      expect(activeIntervals).toBe(1);
+
+      vault.putText("Race.md", "mid-pause edit", 3000);
+      engine.enqueueVaultEvent({ kind: "upsert", path: "Race.md" });
+      const pausing = engine.pauseForBackground();
+      await engine.resumeFromBackground();
+      readGate.resolve(null);
+      await pausing;
+
+      expect(engine.state).toEqual({ status: "idle" });
+      expect(activeIntervals).toBe(1);
+    } finally {
+      await engine.dispose();
+      await db.destroy();
+    }
+  });
+
+  it("retries reflecting a pulled note once its missing chunk arrives in a later batch", async () => {
+    const db = openMemoryStore("missing-chunk-retry");
+    const vault = new MemoryVault();
+    const guard = new SyncGuard.Guard({ enabled: false, minimumFiles: 20 }, () => {});
+    const mirror = new Reflector.Mirror({
+      db,
+      vault,
+      logs: new Log.Store(),
+      guard,
+      promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+    });
+
+    try {
+      const note = {
+        _id: "late.md",
+        path: "Late.md",
+        children: ["h:latechunk1"],
+        ctime: 1000,
+        mtime: 2000,
+        size: 16,
+        type: "plain" as const,
+      };
+      await db.pouch.put(note);
+
+      await mirror.reflectPulled(note, "auto-merge");
+      expect(vault.files.has("Late.md")).toBe(false);
+
+      const written = vault.waitForWrite("Late.md", (content) => content.kind === "text");
+      await db.pouch.put({ _id: "h:latechunk1", type: "leaf", data: "arrived in batch" });
+      mirror.retryReady(["h:latechunk1"], "auto-merge");
+
+      expect(await written).toEqual({ kind: "text", text: "arrived in batch" });
+    } finally {
       await db.destroy();
     }
   });

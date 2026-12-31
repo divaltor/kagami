@@ -1,20 +1,17 @@
 import type { Http } from "@/couchdb/http";
 import { CouchRemote } from "@/couchdb/remote";
 import { Replication } from "@/couchdb/replication";
-import type { CouchDoc } from "@/domain/couch-doc";
 import { Settings } from "@/domain/settings";
 import { LocalDb } from "@/storage/local-db";
-import { PathCodec } from "@/storage/path-codec";
 import type { Pouch } from "@/storage/pouchdb";
 import { EventQueue } from "@/vault/event-queue";
 import { SyncGuard } from "@/vault/sync-guard";
 import type { Vault } from "@/vault/vault";
-import { Conflicts } from "@/sync/conflicts";
+import type { Conflicts } from "@/sync/conflicts";
 import type { Log } from "@/sync/log";
+import { Reflector } from "@/sync/reflector";
 
 export * as Sync from "@/sync/sync";
-
-const MTIME_TOLERANCE_MS = 2000;
 
 export type State =
   | { readonly status: "unconfigured" }
@@ -24,10 +21,7 @@ export type State =
   | { readonly status: "paused"; readonly reason: "suspended" | "background" | "sync-guard" | "locked" }
   | { readonly status: "error"; readonly error: Replication.Failure };
 
-export interface ScanResult {
-  readonly uploaded: number;
-  readonly reflected: number;
-}
+export type ScanResult = Reflector.ScanResult;
 
 export interface Host {
   readonly db: LocalDb.Store;
@@ -45,7 +39,7 @@ export interface Host {
 
 export class Engine {
   private readonly replication = new Replication.Runner();
-  private readonly conflicts: Conflicts.Resolver;
+  private readonly reflector: Reflector.Mirror;
   private readonly queue: EventQueue.Queue;
   private readonly guard: SyncGuard.Guard;
   private settings: Settings.Info;
@@ -53,6 +47,7 @@ export class Engine {
   private current: State = { status: "unconfigured" };
   private cancelPeriodic: EventQueue.Cancel | null = null;
   private activeScan: Promise<ScanResult> | null = null;
+  private hidden = false;
 
   constructor(
     private readonly host: Host,
@@ -60,11 +55,17 @@ export class Engine {
   ) {
     this.settings = settings;
     this.server = new CouchRemote.Server(settings, host.transport);
-    this.conflicts = new Conflicts.Resolver(host.db, host.promptConflict);
     this.guard = new SyncGuard.Guard(guardConfig(settings), (paths) => {
       this.setState({ status: "paused", reason: "sync-guard" });
       void this.replication.stop();
       host.onSyncGuardTripped(paths);
+    });
+    this.reflector = new Reflector.Mirror({
+      db: host.db,
+      vault: host.vault,
+      logs: host.logs,
+      guard: this.guard,
+      promptConflict: host.promptConflict,
     });
     this.queue = new EventQueue.Queue(async (event) => {
       await this.handleVaultEvent(event);
@@ -128,7 +129,7 @@ export class Engine {
   }
 
   async scanVault(): Promise<ScanResult> {
-    this.activeScan ??= this.runVaultScan().finally(() => {
+    this.activeScan ??= this.reflector.scan(this.settings.conflictPolicy).finally(() => {
       this.activeScan = null;
     });
     return await this.activeScan;
@@ -140,16 +141,24 @@ export class Engine {
     }
     await this.activeScan;
     await this.queue.flush();
-    return await this.replicate("sync");
+    const outcome = await this.replicate("sync");
+    await this.resumeLiveIfNeeded(outcome);
+    return outcome;
   }
 
   async rebuild(direction: "pull" | "push"): Promise<Replication.Outcome> {
+    this.stopPeriodic();
     await this.replication.stop();
+    this.reflector.clear();
     if (direction === "push") await this.server.recreate();
     await this.host.db.reset();
     if (direction === "push") await this.scanVault();
     const outcome = await this.replicate(direction);
     if (direction === "pull" && outcome.status === "completed") await this.scanVault();
+    if (outcome.status === "completed" && this.current.status === "idle") {
+      if (this.shouldPauseInBackground()) this.setState({ status: "paused", reason: "background" });
+      else await this.applySettings(this.settings);
+    }
     return outcome;
   }
 
@@ -165,15 +174,22 @@ export class Engine {
   }
 
   async pauseForBackground(): Promise<void> {
+    this.hidden = true;
     if (this.settings.keepReplicationActiveInBackground) return;
+    const shouldResume = this.isActiveForBackground();
+    await this.queue.flush();
+    if (!this.isHidden()) return;
     this.stopPeriodic();
     await this.replication.stop();
-    if (this.current.status === "live" || this.current.status === "syncing") {
-      this.setState({ status: "paused", reason: "background" });
+    if (!this.isHidden()) {
+      if (shouldResume) await this.applySettings(this.settings);
+      return;
     }
+    if (shouldResume && this.current.status !== "paused") this.setState({ status: "paused", reason: "background" });
   }
 
   async resumeFromBackground(): Promise<void> {
+    this.hidden = false;
     if (this.current.status === "paused" && this.current.reason === "background") {
       await this.applySettings(this.settings);
     }
@@ -187,6 +203,7 @@ export class Engine {
   async dispose(): Promise<void> {
     this.stopPeriodic();
     this.queue.stop();
+    this.reflector.clear();
     await this.replication.stop();
   }
 
@@ -198,6 +215,38 @@ export class Engine {
   private stopPeriodic(): void {
     this.cancelPeriodic?.();
     this.cancelPeriodic = null;
+  }
+
+  private isHidden(): boolean {
+    return this.hidden;
+  }
+
+  private isActiveForBackground(): boolean {
+    switch (this.current.status) {
+      case "live":
+      case "syncing":
+      case "error":
+        return true;
+      case "idle":
+        return this.cancelPeriodic !== null;
+      case "unconfigured":
+      case "paused":
+        return false;
+    }
+  }
+
+  private shouldPauseInBackground(): boolean {
+    return this.hidden && !this.settings.keepReplicationActiveInBackground;
+  }
+
+  private async resumeLiveIfNeeded(outcome: Replication.Outcome): Promise<void> {
+    if (outcome.status !== "completed" || this.current.status !== "idle") return;
+    if (!Settings.isConnected(this.settings) || this.settings.suspended) return;
+    if (this.shouldPauseInBackground()) {
+      if (this.settings.syncMode === "live") this.setState({ status: "paused", reason: "background" });
+      return;
+    }
+    if (this.settings.syncMode === "live") await this.startLive();
   }
 
   private async startLive(): Promise<void> {
@@ -243,8 +292,9 @@ export class Engine {
 
   private callbacks(): Replication.Callbacks {
     return {
-      onPulled: (notes) => {
-        for (const note of notes) void this.reflectPulledNote(note);
+      onPulled: (notes, chunkIds) => {
+        for (const note of notes) void this.reflector.reflectPulled(note, this.settings.conflictPolicy);
+        if (chunkIds.length > 0) this.reflector.retryReady(chunkIds, this.settings.conflictPolicy);
       },
       onProgress: (sent, received) => {
         this.setState({ status: "syncing", sent, received });
@@ -285,66 +335,6 @@ export class Engine {
     if (await this.host.vault.isIgnored(path, 0)) return;
     if (!this.guard.recordDeletion(path)) return;
     if (await this.host.db.markDeleted(path)) this.host.logs.add("debug", `Recorded deletion: ${path}`);
-  }
-
-  private async reflectPulledNote(note: CouchDoc.Note): Promise<void> {
-    try {
-      await this.reflectRemoteNote(note);
-    } catch (error) {
-      this.host.logs.add("error", `Failed reflecting ${note._id}: ${String(error)}`);
-    }
-  }
-
-  private async reflectRemoteNote(note: CouchDoc.Note): Promise<void> {
-    const resolution = await this.conflicts.resolve(note._id, this.settings.conflictPolicy);
-    if (resolution.status === "postponed") return;
-    const latest = (await this.host.db.getNote(note._id)) ?? note;
-    const vaultPath = PathCodec.fromNote(latest);
-    if (await this.host.vault.isIgnored(vaultPath, latest.size)) return;
-    if (latest.deleted === true) {
-      if (!this.guard.recordDeletion(vaultPath)) return;
-      await this.host.vault.deleteFile(vaultPath);
-      this.host.logs.add("debug", `Reflected deletion: ${vaultPath}`);
-      return;
-    }
-    const content = await this.host.db.readContent(latest);
-    if (content.kind === "missing-chunks") {
-      this.host.logs.add("info", `Skipped ${vaultPath}: missing ${content.missingIds.length} chunk(s).`);
-      return;
-    }
-    await this.host.vault.writeFile(vaultPath, content, latest.mtime, latest.ctime);
-    this.host.logs.add("debug", `Reflected remote file: ${vaultPath}`);
-  }
-
-  private async runVaultScan(): Promise<ScanResult> {
-    const localMtimes = new Map<string, number>();
-    let uploaded = 0;
-    for (const stat of this.host.vault.listFiles()) {
-      if (await this.host.vault.isIgnored(stat.path, stat.size)) continue;
-      localMtimes.set(stat.path, stat.mtime);
-      if (await this.storeIfNewer(stat)) uploaded++;
-    }
-    let reflected = 0;
-    for (const note of await this.host.db.listNotes()) {
-      const path = PathCodec.fromNote(note);
-      if (note.deleted === true || (await this.host.vault.isIgnored(path, note.size))) continue;
-      const localMtime = localMtimes.get(path);
-      if (localMtime === undefined || note.mtime > localMtime + MTIME_TOLERANCE_MS) {
-        await this.reflectRemoteNote(note);
-        reflected++;
-      }
-    }
-    this.host.logs.add("info", `Vault scan complete: ${uploaded} stored, ${reflected} reflected.`);
-    return { uploaded, reflected };
-  }
-
-  private async storeIfNewer(stat: Vault.FileStat): Promise<boolean> {
-    const stored = await this.host.db.findNote(stat.path);
-    if (stored !== null && stored.deleted !== true && stat.mtime <= stored.mtime + MTIME_TOLERANCE_MS) return false;
-    const file = await this.host.vault.readFile(stat.path);
-    if (file === null) return false;
-    await this.host.db.putFile(file);
-    return true;
   }
 
   private async withRemote<T>(run: (pouch: Pouch.Database) => Promise<T>): Promise<T> {

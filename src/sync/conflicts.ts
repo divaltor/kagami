@@ -24,9 +24,13 @@ export interface Context {
 
 export type Prompt = (context: Context) => Promise<Choice>;
 
-export type Result = { readonly status: "none" } | { readonly status: "resolved" } | { readonly status: "postponed" };
+export type Result =
+  | { readonly status: "none" }
+  | { readonly status: "resolved" }
+  | { readonly status: "postponed"; readonly missingIds: readonly string[] };
 
 const KEEP_LOCAL: Choice = { kind: "keep-local" };
+const MISSING_CHUNKS = "missing-chunks";
 
 interface Pair {
   readonly path: string;
@@ -65,7 +69,11 @@ export class Resolver {
 
   private async load(
     docId: string,
-  ): Promise<{ readonly status: "loaded"; readonly pair: Pair } | { readonly status: "none" | "postponed" }> {
+  ): Promise<
+    | { readonly status: "loaded"; readonly pair: Pair }
+    | { readonly status: "none" }
+    | { readonly status: "postponed"; readonly missingIds: readonly string[] }
+  > {
     const winning = await this.db.getNote(docId, { conflicts: true });
     const conflictRev = winning?._conflicts?.[0];
     if (winning?._rev === undefined || conflictRev === undefined) return { status: "none" };
@@ -73,8 +81,8 @@ export class Resolver {
     if (remote === null) return { status: "none" };
     const localContent = await this.db.readContent(winning);
     const remoteContent = await this.db.readContent(remote);
-    if (localContent.kind === "missing-chunks" || remoteContent.kind === "missing-chunks") {
-      return { status: "postponed" };
+    if (localContent.kind === MISSING_CHUNKS || remoteContent.kind === MISSING_CHUNKS) {
+      return { status: "postponed", missingIds: missingChunkIds(localContent, remoteContent) };
     }
     const pair = {
       path: PathCodec.fromNote(winning),
@@ -116,7 +124,7 @@ export class Resolver {
     };
     switch (choice.kind) {
       case "cancel":
-        return { status: "postponed" };
+        return { status: "postponed", missingIds: [] };
       case "keep-local":
         return await resolveWith(null);
       case "keep-remote":
@@ -144,6 +152,14 @@ function context(pair: Pair): Context {
   const pairTexts = texts(pair);
   const content = pairTexts === null ? { kind: "binary" as const } : { kind: "text" as const, ...pairTexts };
   return { path: pair.path, local: pair.winning, remote: pair.remote, content };
+}
+
+function missingChunkIds(local: LocalDb.ReadResult, remote: LocalDb.ReadResult): string[] {
+  const missing = [
+    ...(local.kind === MISSING_CHUNKS ? local.missingIds : []),
+    ...(remote.kind === MISSING_CHUNKS ? remote.missingIds : []),
+  ];
+  return [...new Set(missing)];
 }
 
 function texts(pair: Pair): { readonly local: string; readonly remote: string } | null {

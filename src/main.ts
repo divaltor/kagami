@@ -89,7 +89,6 @@ export default class KagamiPlugin extends Plugin {
       this.renderStatus(this.engine.state);
       this.settingTab.update();
       if (outcome.status === "failed") throw new Error(`Initial sync failed: ${outcome.error.message}`);
-      if (outcome.status === "completed") await this.engine.applySettings(next);
     } else {
       await this.engine.applySettings(next);
       if (next.isConfigured && !next.suspended) await this.engine.scanVault();
