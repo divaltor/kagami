@@ -23,7 +23,7 @@
     "verify": "bun run typecheck && bun run lint && bun run test:unit && bun run build",
     "test:unit": "bun test --parallel .unit.spec.ts",
     "test:unit:coverage": "bun test --parallel --coverage .unit.spec.ts",
-    "test:integration": "sh -c 'set -a; [ -f .env ] && . ./.env; [ -f .test.env ] && . ./.test.env; set +a; exec bun test .integration.spec.ts'",
+    "test:integration": "sh -c 'if [ -z \"${hostname:-}\" ]; then set -a; [ -f .env ] && . ./.env; [ -f .test.env ] && . ./.test.env; set +a; fi; exec bun test .integration.spec.ts'",
     "test:e2e-runner": "bun test --parallel test/e2e-obsidian/runner",
     "version": "bun scripts/version-bump.ts && bun fmt manifest.json versions.json && git add manifest.json versions.json"
   },
