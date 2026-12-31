@@ -1,6 +1,6 @@
 {
   "name": "kagami",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Self-hosted CouchDB vault synchronisation with end-to-end encryption.",
   "repository": "https://github.com/divaltor/kagami",
   "main": "main.js",
