@@ -80,8 +80,21 @@ export default class KagamiPlugin extends Plugin {
   }
 
   async applySetup(next: Settings.Info, initialSync: "download" | "merge"): Promise<void> {
-    await this.updateSettings(next);
-    if (initialSync === "download") await this.engine.rebuild("pull");
+    await this.saveData(Secrets.persist(this.app, next));
+    this.current = next;
+    this.vault.configure(next);
+    if (initialSync === "download") {
+      this.engine.configure(next);
+      const outcome = await this.engine.rebuild("pull");
+      this.renderStatus(this.engine.state);
+      this.settingTab.update();
+      if (outcome.status === "failed") throw new Error(`Initial sync failed: ${outcome.error.message}`);
+      if (outcome.status === "completed") await this.engine.applySettings(next);
+    } else {
+      await this.engine.applySettings(next);
+      if (next.isConfigured && !next.suspended) await this.engine.scanVault();
+    }
+    this.renderStatus(this.engine.state);
     this.settingTab.update();
   }
 
@@ -223,13 +236,24 @@ export default class KagamiPlugin extends Plugin {
     const handle = (params: Record<string, string>) => {
       const encoded = params.settings;
       if (encoded === undefined || encoded.length === 0) return;
-      const apply: SetupModal.Apply = async (next, initialSync) => {
-        await this.applySetup(next, initialSync);
-      };
-      void SetupModal.importUri(this.app, apply, `${SetupUri.BASE}${encoded}`);
+      void this.importProtocolPayload(encoded);
     };
     this.registerObsidianProtocolHandler(SetupUri.PROTOCOL, handle);
     this.registerObsidianProtocolHandler(SetupUri.LEGACY_PROTOCOL, handle);
+  }
+
+  private async importProtocolPayload(payload: string): Promise<void> {
+    try {
+      await SetupModal.importPayload(
+        this.app,
+        async (next, initialSync) => {
+          await this.applySetup(next, initialSync);
+        },
+        payload,
+      );
+    } catch (error) {
+      new Notice(error instanceof Error ? error.message : "Failed to import setup URI.");
+    }
   }
 }
 

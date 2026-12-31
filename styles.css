@@ -105,13 +105,27 @@ body.is-phone
   font-size: var(--font-ui-smaller);
 }
 
+.kagami-qr-modal {
+  max-width: min(92vw, 28rem);
+}
+
+.kagami-qr-modal .setting-item-description {
+  margin: 0 0 var(--size-4-3);
+}
+
 .kagami-qr-container {
   display: flex;
   justify-content: center;
-  padding: var(--size-4-4);
-  margin-block: var(--size-4-3);
-  border-radius: var(--radius-m);
-  background: var(--background-primary);
+  align-items: center;
+}
+
+.kagami-qr-container svg {
+  display: block;
+  width: min(100%, 24rem, 55vh);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-s);
+  shape-rendering: crispEdges;
 }
 
 .kagami-conflict-meta {

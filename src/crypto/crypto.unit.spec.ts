@@ -111,7 +111,11 @@ describe("ID derivation v1 and Setup URI codec", () => {
     const encoded = await SetupUri.encode(original, "transfer-pass", nowMs);
     expect(encoded.uri.startsWith(SetupUri.BASE)).toBe(true);
     expect(encoded.usableUntil).toBe(Date.UTC(2026, 6, 16));
-    expect(SetupUri.qrSvg(encoded.uri)).toContain("<svg");
+
+    const svg = SetupUri.qrSvg(encoded.uri);
+    expect(svg).toContain("<svg");
+    expect(svg).toContain("viewBox=");
+    expect(svg).not.toMatch(/<svg[^>]*\b(?:width|height)=/u);
 
     const decoded = await SetupUri.decode(encoded.uri, "transfer-pass", nowMs + 60_000);
     expect(decoded.couchDB_URI).toBe("https://couch.example.test");
@@ -123,6 +127,28 @@ describe("ID derivation v1 and Setup URI codec", () => {
     const legacyPrefixUri = encoded.uri.replace(SetupUri.BASE, SetupUri.LEGACY_BASE);
     const decodedLegacy = await SetupUri.decode(legacyPrefixUri, "transfer-pass", nowMs + 60_000);
     expect(decodedLegacy.couchDB_DBNAME).toBe("vault");
+
+    const withVaultParam = encoded.uri.replace("?settings=", "?vault=Mobile&settings=");
+    const decodedWithVault = await SetupUri.decode(withVaultParam, "transfer-pass", nowMs + 60_000);
+    expect(decodedWithVault.couchDB_DBNAME).toBe("vault");
+
+    const protocolSettingsParam = new URL(encoded.uri).searchParams.get("settings");
+    expect(protocolSettingsParam?.startsWith("%$")).toBe(true);
+    const decodedFromProtocol = await SetupUri.decodePayload(
+      protocolSettingsParam ?? "",
+      "transfer-pass",
+      nowMs + 60_000,
+    );
+    expect(decodedFromProtocol.couchDB_URI).toBe("https://couch.example.test");
+    expect(decodedFromProtocol.couchDB_DBNAME).toBe("vault");
+
+    const spaceMangledParam = (protocolSettingsParam ?? "").replaceAll("+", " ");
+    const decodedFromSpaceMangled = await SetupUri.decodePayload(spaceMangledParam, "transfer-pass", nowMs + 60_000);
+    expect(decodedFromSpaceMangled.couchDB_DBNAME).toBe("vault");
+
+    const rawEncodedParam = encoded.uri.slice(SetupUri.BASE.length);
+    const decodedFromPercentEncoded = await SetupUri.decodePayload(rawEncodedParam, "transfer-pass", nowMs + 60_000);
+    expect(decodedFromPercentEncoded.couchDB_DBNAME).toBe("vault");
 
     await expect(SetupUri.decode(encoded.uri, "transfer-pass", nextWindowMs)).rejects.toThrow("Failed to decrypt");
   });

@@ -27,7 +27,7 @@ export function connection(tab: SettingTab.Tab): SettingDefinitionGroup {
           await Promise.resolve();
         }),
         tab.action("Connect with setup URI", async () => {
-          await SetupModal.importUri(tab.app, apply, null);
+          await SetupModal.importUri(tab.app, apply);
         }),
       ],
     };
@@ -41,7 +41,7 @@ export function connection(tab: SettingTab.Tab): SettingDefinitionGroup {
       encryption(tab),
       shareDevice(tab),
       tab.action("Import setup URI", async () => {
-        await SetupModal.importUri(tab.app, apply, null);
+        await SetupModal.importUri(tab.app, apply);
       }),
     ],
   };

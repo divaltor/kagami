@@ -29,7 +29,15 @@ export async function encode(settings: Settings.Info, passphrase: string, nowMs 
 }
 
 export async function decode(rawUri: string, passphrase: string, nowMs = Date.now()): Promise<Settings.Info> {
-  const decrypted = await decryptPayload(extractPayload(rawUri), passphrase, nowMs);
+  return await decodePayload(extractPayload(rawUri), passphrase, nowMs);
+}
+
+export async function decodePayload(
+  rawPayload: string,
+  passphrase: string,
+  nowMs = Date.now(),
+): Promise<Settings.Info> {
+  const decrypted = await decryptPayload(normalizePayload(rawPayload), passphrase, nowMs);
   return Settings.Stored.parse({ ...WirePayload.parse(JSON.parse(decrypted)), isConfigured: true });
 }
 
@@ -37,7 +45,7 @@ export function qrSvg(uri: string): string {
   const qr = qrcode(0, "L");
   qr.addData(uri);
   qr.make();
-  return qr.createSvgTag(4);
+  return qr.createSvgTag({ scalable: true });
 }
 
 function windowSlot(nowMs: number): number | null {
@@ -49,10 +57,38 @@ function windowPassphrase(passphrase: string, slot: number): string {
 }
 
 function extractPayload(rawUri: string): string {
-  const trimmed = rawUri.trim();
-  const base = [BASE, LEGACY_BASE].find((prefix) => trimmed.startsWith(prefix));
-  if (base === undefined) throw new Error(`Setup URI must start with ${BASE} or ${LEGACY_BASE}.`);
-  return decodeURIComponent(trimmed.slice(base.length));
+  const url = parseSetupUrl(rawUri.trim());
+  const action = (url.hostname.length > 0 ? url.hostname : url.pathname.replace(/^\/+/u, "")).toLowerCase();
+  if (url.protocol !== "obsidian:" || (action !== PROTOCOL && action !== LEGACY_PROTOCOL)) {
+    throw new Error(`Setup URI must start with ${BASE} or ${LEGACY_BASE}.`);
+  }
+  const payload = url.searchParams.get("settings");
+  if (payload === null || payload.length === 0) {
+    throw new Error("Setup URI must include a non-empty settings parameter.");
+  }
+  return payload;
+}
+
+function parseSetupUrl(rawUri: string): URL {
+  try {
+    return new URL(rawUri);
+  } catch {
+    throw new Error(`Setup URI must start with ${BASE} or ${LEGACY_BASE}.`);
+  }
+}
+
+function normalizePayload(rawPayload: string): string {
+  const trimmed = rawPayload.trim();
+  const decoded = trimmed.startsWith(Cipher.SALTED_PREFIX) ? trimmed : safeDecodeComponent(trimmed);
+  return decoded.startsWith(Cipher.SALTED_PREFIX) ? decoded.replaceAll(" ", "+") : decoded;
+}
+
+function safeDecodeComponent(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 async function decryptPayload(encrypted: string, passphrase: string, nowMs: number): Promise<string> {

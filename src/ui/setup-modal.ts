@@ -59,16 +59,26 @@ export function openCouchSetup(app: App, initial: Settings.Info, apply: Apply): 
   modal.open();
 }
 
-export async function importUri(app: App, apply: Apply, prefilledUri: string | null): Promise<void> {
-  const uri =
-    prefilledUri ??
-    (await Dialogs.prompt(app, {
-      title: "Import setup URI",
-      description: "Paste an obsidian://setupkagami or obsidian://setuplivesync URI.",
-      placeholder: "obsidian://setupkagami?settings=...",
-      secret: false,
-    }));
+export async function importUri(app: App, apply: Apply): Promise<void> {
+  const uri = await Dialogs.prompt(app, {
+    title: "Import setup URI",
+    description: "Paste an obsidian://setupkagami or obsidian://setuplivesync URI.",
+    placeholder: "obsidian://setupkagami?settings=...",
+    secret: false,
+  });
   if (uri === null || uri.trim().length === 0) return;
+  await finishImport(app, apply, async (passphrase) => await SetupUri.decode(uri, passphrase));
+}
+
+export async function importPayload(app: App, apply: Apply, payload: string): Promise<void> {
+  await finishImport(app, apply, async (passphrase) => await SetupUri.decodePayload(payload, passphrase));
+}
+
+async function finishImport(
+  app: App,
+  apply: Apply,
+  decode: (passphrase: string) => Promise<Settings.Info>,
+): Promise<void> {
   const passphrase = await Dialogs.prompt(app, {
     title: "Setup URI passphrase",
     description: "Enter the passphrase used to encrypt this Setup URI.",
@@ -76,7 +86,7 @@ export async function importUri(app: App, apply: Apply, prefilledUri: string | n
     secret: true,
   });
   if (passphrase === null) return;
-  const decoded = await SetupUri.decode(uri, passphrase);
+  const decoded = await decode(passphrase);
   const download = await Dialogs.confirm(app, {
     title: "Initial synchronisation",
     message: "Download everything from the server into this vault now? Cancel to keep local files and merge.",

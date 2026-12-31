@@ -150,12 +150,12 @@ export function showQr(
   options: { readonly title: string; readonly description: string; readonly svg: string },
 ): void {
   const modal = new Modal(app);
+  modal.modalEl.addClass("kagami-qr-modal");
   modal.setTitle(options.title);
   modal.contentEl.createEl("p", { cls: DESCRIPTION_CLASS, text: options.description });
   const container = modal.contentEl.createDiv({ cls: "kagami-qr-container" });
   const svg = new DOMParser().parseFromString(options.svg, "image/svg+xml").documentElement;
   if (svg.tagName.toLowerCase() === "svg") container.append(activeDocument.importNode(svg, true));
-  addCloseButton(modal);
   modal.open();
 }
 
