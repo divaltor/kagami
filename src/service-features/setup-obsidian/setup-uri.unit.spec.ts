@@ -36,7 +36,7 @@ describe("setupObsidian/setupUri", () => {
     expect(askString).toHaveBeenCalledWith(
       "Encrypt your settings",
       "The passphrase to encrypt the setup URI",
-      "",
+      "Optional",
       true,
     );
   });

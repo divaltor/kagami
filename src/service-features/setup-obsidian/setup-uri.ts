@@ -19,7 +19,7 @@ export async function askEncryptingPassphrase(host: SetupFeatureHost): Promise<s
   return await host.services.UI.confirm.askString(
     "Encrypt your settings",
     "The passphrase to encrypt the setup URI",
-    "",
+    "Optional",
     true,
   );
 }

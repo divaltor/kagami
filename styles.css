@@ -904,6 +904,18 @@ body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-step
     padding: 0;
 }
 
+.kagami-form .setting-item.kagami-form-row.kagami-form-row-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--size-4-2);
+}
+
+.kagami-form .kagami-form-row.kagami-form-row-stacked .setting-item-control {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
 .kagami-form .kagami-form-row .setting-item-control > input,
 .kagami-form .kagami-form-row .setting-item-control > .kagami-password-field {
     width: 100%;
@@ -926,8 +938,8 @@ body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-step
 .kagami-password-field .kagami-input-action-btn {
     position: absolute;
     inset-inline-end: 4px;
-    top: 50%;
-    transform: translateY(-50%);
+    inset-block: 0;
+    margin-block: auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -941,9 +953,7 @@ body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-step
     box-shadow: none;
     cursor: pointer;
     touch-action: manipulation;
-    transition-property: color, background-color, transform;
-    transition-duration: 150ms;
-    transition-timing-function: ease-out;
+    transition: none;
 }
 
 .kagami-input-action-btn::before {
@@ -962,10 +972,6 @@ body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-step
         color: var(--text-normal);
         background: var(--background-modifier-hover);
     }
-}
-
-.kagami-input-action-btn:active {
-    transform: translateY(-50%) scale(0.97);
 }
 
 .kagami-input-action-btn:focus-visible {
@@ -1029,13 +1035,13 @@ body.is-phone .kagami-setting-group .setting-item:not(:is(.mod-toggle, .mod-step
     transform: rotate(90deg);
 }
 
-.kagami-form button {
+.kagami-form button:not(.kagami-input-action-btn) {
     transition-property: transform, background-color, color, border-color;
     transition-duration: 150ms;
     transition-timing-function: ease-out;
 }
 
-.kagami-form button:active:not(:disabled) {
+.kagami-form button:not(.kagami-input-action-btn):active:not(:disabled) {
     transform: scale(0.97);
 }
 
@@ -1832,11 +1838,10 @@ body.is-phone .kagami-form .kagami-form-row .setting-item-control {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .kagami-form button,
+    .kagami-form button:not(.kagami-input-action-btn),
     .kagami-form-details > summary,
     .kagami-form-details-icon,
     .kagami-segmented-option,
-    .kagami-input-action-btn,
     .kagami-code-copy-btn,
     .kagami-devices-list,
     .kagami-device-row,
@@ -1845,13 +1850,9 @@ body.is-phone .kagami-form .kagami-form-row .setting-item-control {
         transition: none;
     }
 
-    .kagami-form button:active:not(:disabled),
+    .kagami-form button:not(.kagami-input-action-btn):active:not(:disabled),
     .kagami-code-copy-btn:active,
     .kagami-danger-btn:active:not(:disabled) {
         transform: none;
-    }
-
-    .kagami-input-action-btn:active {
-        transform: translateY(-50%);
     }
 }

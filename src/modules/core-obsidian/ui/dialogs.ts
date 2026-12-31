@@ -110,7 +110,7 @@ export class InputStringDialog extends AutoClosableModal {
     const { contentEl } = this;
     this.titleEl.setText(this.title);
     const formEl = contentEl.createEl("form", { cls: "kagami-form", attr: { novalidate: "" } });
-    const row = formEl.createEl("label", { cls: "setting-item kagami-form-row" });
+    const row = formEl.createEl("label", { cls: "setting-item kagami-form-row kagami-form-row-stacked" });
     const info = row.createDiv({ cls: "setting-item-info" });
     info.createDiv({ text: this.key, cls: "setting-item-name" });
     const control = row.createDiv({ cls: "setting-item-control" });
