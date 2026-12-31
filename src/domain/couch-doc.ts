@@ -3,7 +3,8 @@ import { z } from "zod";
 export * as CouchDoc from "@/domain/couch-doc";
 
 export const MILESTONE_ID = "obsydian_livesync_milestone";
-export const SYNC_PARAMS_ID = "sync-parameters";
+export const SYNC_PARAMS_ID = "_local/obsidian_livesync_sync_parameters";
+export const LEGACY_SYNC_PARAMS_ID = "sync-parameters";
 export const SYNC_INFO_ID = "syncinfo";
 
 export const CHUNK_PREFIX = "h:";
@@ -80,8 +81,8 @@ export const SyncParams = z.looseObject({
   _id: z.string().min(1),
   _rev: z.string().min(1).optional(),
   type: z.literal("sync-parameters"),
-  protocolVersion: z.number(),
-  pbkdf2salt: z.string(),
+  protocolVersion: z.number().optional(),
+  pbkdf2salt: z.string().min(1),
 });
 export type SyncParams = z.infer<typeof SyncParams>;
 

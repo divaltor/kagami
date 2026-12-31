@@ -1,6 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import MemoryAdapter from "pouchdb-adapter-memory";
-import type { CouchDoc } from "@/domain/couch-doc";
+import { Cipher } from "@/crypto/cipher";
+import { DocCodec } from "@/crypto/doc-codec";
+import { SetupUri } from "@/crypto/setup-uri";
+import { Bytes } from "@/domain/bytes";
+import { CouchDoc } from "@/domain/couch-doc";
 import { Settings } from "@/domain/settings";
 import { LocalDb } from "@/storage/local-db";
 import { Pouch } from "@/storage/pouchdb";
@@ -406,6 +410,195 @@ describe("Sync engine rebuild from CouchDB", () => {
       await db.destroy();
       await source.destroy();
       await deleteRemoteDb(settings);
+    }
+  });
+
+  it("onboards a second device end-to-end from a QR Setup URI protocol payload and pulls encrypted files", async () => {
+    const env = readCouchEnv();
+    const deviceASettings = makeSettings(env, uniqueRemoteDbName("qr-e2e"), { syncMode: "manual" });
+    const dbA = openLocalMemoryDb("qr-a", deviceASettings);
+    const repA = new Replication.Runner();
+    const dbB = new LocalDb.Store(
+      () => Pouch.open(`kagami-it-qr-b-${crypto.randomUUID()}`, { adapter: "memory" }),
+      LocalDb.config(Settings.DEFAULT),
+    );
+    const vaultB = new MemoryVault();
+    const engineB = new Sync.Engine(
+      {
+        db: dbB,
+        vault: vaultB,
+        logs: new Log.Store(),
+        deviceId: "device-mobile",
+        transport,
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: () => {},
+        onStateChange: () => {},
+        onNotice: () => {},
+        scheduleTimeout: () => () => {},
+        scheduleInterval: () => () => {},
+      },
+      Settings.DEFAULT,
+    );
+
+    try {
+      await createRemoteDb(deviceASettings);
+      const noteText = "Synced to mobile via QR Setup URI\n";
+      const imageBytes = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
+      await dbA.putFile({
+        path: "Mobile/Welcome.md",
+        ctime: 1000,
+        mtime: 2000,
+        size: noteText.length,
+        content: { kind: "text", text: noteText },
+      });
+      await dbA.putFile({
+        path: "Mobile/icon.png",
+        ctime: 1000,
+        mtime: 2100,
+        size: imageBytes.byteLength,
+        content: { kind: "binary", bytes: imageBytes },
+      });
+      await assertSyncCompleted(repA, dbA, deviceASettings, "device-desktop");
+
+      const saltRes = await server(deviceASettings).fetch(
+        `${env.uri}/${deviceASettings.couchDB_DBNAME}/${CouchDoc.SYNC_PARAMS_ID}`,
+        { method: "GET" },
+      );
+      expect(saltRes.ok).toBe(true);
+
+      const nowMs = Date.UTC(2026, 6, 10, 12, 0, 0);
+      const encoded = await SetupUri.encode(deviceASettings, "qr-transfer-secret", nowMs);
+      const protocolParam = new URL(encoded.uri).searchParams.get("settings");
+      expect(protocolParam?.startsWith(Cipher.SALTED_PREFIX)).toBe(true);
+
+      const deviceBSettings = await SetupUri.decodePayload(protocolParam ?? "", "qr-transfer-secret", nowMs + 5000);
+      expect(deviceBSettings.passphrase).toBe(deviceASettings.passphrase);
+      expect(deviceBSettings.couchDB_PASSWORD).toBe(deviceASettings.couchDB_PASSWORD);
+
+      engineB.configure(deviceBSettings);
+      const outcome = await engineB.rebuild("pull");
+      expect(outcome.status).toBe("completed");
+      await engineB.applySettings(deviceBSettings);
+
+      expect(vaultB.files.get("Mobile/Welcome.md")?.content).toEqual({ kind: "text", text: noteText });
+      const pulledBinary = vaultB.files.get("Mobile/icon.png")?.content;
+      expect(pulledBinary?.kind).toBe("binary");
+      if (pulledBinary?.kind === "binary") expect([...pulledBinary.bytes]).toEqual([...imageBytes]);
+    } finally {
+      await engineB.dispose();
+      await repA.stop();
+      await dbA.destroy();
+      await dbB.destroy();
+      await deleteRemoteDb(deviceASettings);
+    }
+  });
+
+  it("prefers LiveSync _local/obsidian_livesync_sync_parameters salt over stray sync-parameters and falls back when absent", async () => {
+    const env = readCouchEnv();
+    const liveSyncSettings = makeSettings(env, uniqueRemoteDbName("livesync-salt"));
+    const legacyKagamiSettings = makeSettings(env, uniqueRemoteDbName("legacy-salt"));
+    const dbLiveSync = openLocalMemoryDb("livesync-pull", liveSyncSettings);
+    const dbLegacy = openLocalMemoryDb("legacy-pull", legacyKagamiSettings);
+    const repLiveSync = new Replication.Runner();
+    const repLegacy = new Replication.Runner();
+
+    const seedEncryptedRemote = async (
+      targetSettings: Settings.Info,
+      saltDocId: string,
+      saltByte: number,
+      strayDocId: string | null,
+    ) => {
+      await createRemoteDb(targetSettings);
+      const salt = new Uint8Array(new ArrayBuffer(32));
+      salt.fill(saltByte);
+      const putDoc = async (docId: string, doc: CouchDoc.Any) => {
+        const res = await server(targetSettings).fetch(`${env.uri}/${targetSettings.couchDB_DBNAME}/${docId}`, {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(doc),
+        });
+        if (!res.ok) throw new Error(`Failed to seed ${docId}: HTTP ${res.status}`);
+      };
+      await putDoc(saltDocId, {
+        _id: saltDocId,
+        type: "sync-parameters",
+        protocolVersion: 2,
+        pbkdf2salt: Bytes.toBase64(salt),
+      });
+      if (strayDocId !== null) {
+        const straySalt = new Uint8Array(new ArrayBuffer(32));
+        straySalt.fill(saltByte + 1);
+        await putDoc(strayDocId, {
+          _id: strayDocId,
+          type: "sync-parameters",
+          protocolVersion: 3,
+          pbkdf2salt: Bytes.toBase64(straySalt),
+        });
+      }
+      const codec: DocCodec.Options = {
+        passphrase: targetSettings.passphrase,
+        salt,
+        acceptUnencryptedContent: false,
+      };
+      const chunk = await DocCodec.encode(
+        { _id: "h:+seedchunk01", type: "leaf", data: "Encrypted with server PBKDF2 salt" },
+        codec,
+      );
+      const note = await DocCodec.encode(
+        {
+          _id: "f:0123456789abcdef",
+          path: "LiveSync/Note.md",
+          children: ["h:+seedchunk01"],
+          ctime: 1000,
+          mtime: 2000,
+          size: 33,
+          type: "plain",
+        },
+        codec,
+      );
+      await putDoc(encodeURIComponent(chunk._id), chunk);
+      await putDoc(encodeURIComponent(note._id), note);
+    };
+
+    try {
+      await seedEncryptedRemote(liveSyncSettings, CouchDoc.SYNC_PARAMS_ID, 42, CouchDoc.LEGACY_SYNC_PARAMS_ID);
+      const liveSyncOutcome = await repLiveSync.run(
+        "pull",
+        dbLiveSync.pouch,
+        server(liveSyncSettings),
+        "device-livesync",
+        makeSyncRecorder().callbacks,
+      );
+      expect(liveSyncOutcome.status).toBe("completed");
+      const liveSyncNote = await dbLiveSync.getNote("f:0123456789abcdef");
+      expect(liveSyncNote?.path).toBe("LiveSync/Note.md");
+      expect(liveSyncNote === null ? null : await dbLiveSync.readContent(liveSyncNote)).toEqual({
+        kind: "text",
+        text: "Encrypted with server PBKDF2 salt",
+      });
+
+      await seedEncryptedRemote(legacyKagamiSettings, CouchDoc.LEGACY_SYNC_PARAMS_ID, 77, null);
+      const legacyOutcome = await repLegacy.run(
+        "pull",
+        dbLegacy.pouch,
+        server(legacyKagamiSettings),
+        "device-legacy",
+        makeSyncRecorder().callbacks,
+      );
+      expect(legacyOutcome.status).toBe("completed");
+      const legacyNote = await dbLegacy.getNote("f:0123456789abcdef");
+      expect(legacyNote?.path).toBe("LiveSync/Note.md");
+      expect(legacyNote === null ? null : await dbLegacy.readContent(legacyNote)).toEqual({
+        kind: "text",
+        text: "Encrypted with server PBKDF2 salt",
+      });
+    } finally {
+      await repLiveSync.stop();
+      await repLegacy.stop();
+      await dbLiveSync.destroy();
+      await dbLegacy.destroy();
+      await deleteRemoteDb(liveSyncSettings);
+      await deleteRemoteDb(legacyKagamiSettings);
     }
   });
 });

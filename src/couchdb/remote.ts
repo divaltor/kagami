@@ -10,6 +10,10 @@ import { Http } from "@/couchdb/http";
 export * as CouchRemote from "@/couchdb/remote";
 
 const DbInfo = z.looseObject({ doc_count: z.number().catch(0) });
+const ServerUrl = z
+  .string()
+  .trim()
+  .pipe(z.url({ protocol: /^https?$/u }));
 
 export type ConnectionCheck =
   | { readonly ok: true; readonly docCount: number }
@@ -22,12 +26,7 @@ export interface Session {
 }
 
 export function isValidUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw.trim());
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
-  } catch {
-    return false;
-  }
+  return ServerUrl.safeParse(raw).success;
 }
 
 export class Server {
@@ -114,13 +113,15 @@ export class Server {
 }
 
 export async function ensureSalt(db: Pouch.Database): Promise<Uint8Array<ArrayBuffer>> {
-  const existing = await Pouch.getOrNull(db, CouchDoc.SYNC_PARAMS_ID, CouchDoc.SyncParams);
+  const existing =
+    (await Pouch.getOrNull(db, CouchDoc.SYNC_PARAMS_ID, CouchDoc.SyncParams)) ??
+    (await Pouch.getOrNull(db, CouchDoc.LEGACY_SYNC_PARAMS_ID, CouchDoc.SyncParams));
   if (existing !== null) return Bytes.fromBase64(existing.pbkdf2salt);
   const salt = crypto.getRandomValues(new Uint8Array(new ArrayBuffer(32)));
   await db.put({
     _id: CouchDoc.SYNC_PARAMS_ID,
     type: "sync-parameters",
-    protocolVersion: 3,
+    protocolVersion: 2,
     pbkdf2salt: Bytes.toBase64(salt),
   });
   return salt;
