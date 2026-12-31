@@ -49,7 +49,7 @@ jobs:
           VERSION="$(bun -e 'console.log((await Bun.file("manifest.json").json()).version)')"
           PACKAGE_VERSION="$(bun -e 'console.log((await Bun.file("package.json").json()).version)')"
           MIN_APP_VERSION="$(bun -e 'console.log((await Bun.file("manifest.json").json()).minAppVersion)')"
-          MAPPED_MIN="$(bun -e 'const v = await Bun.file("versions.json").json(); console.log(v[process.env.VERSION] ?? "")' VERSION="$VERSION")"
+          MAPPED_MIN="$(VERSION="$VERSION" bun -e 'const v = await Bun.file("versions.json").json(); console.log(v[process.env.VERSION] ?? "")')"
           if [[ "${RELEASE_TAG}" != "${VERSION}" || "${VERSION}" != "${PACKAGE_VERSION}" ]]; then
             echo "Release tag (${RELEASE_TAG}), manifest.json (${VERSION}), and package.json (${PACKAGE_VERSION}) must match." >&2
             exit 1
