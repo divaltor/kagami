@@ -1,40 +1,19 @@
 import {
   startObsidianPluginSession,
   type ObsidianPluginSession,
-  type ObsidianPluginSessionLifecycle,
-  type ObsidianPluginStartupMode,
+  type StartObsidianPluginSessionOptions,
 } from "@vrtmrz/obsidian-test-session";
-import type { TemporaryVault } from "./vault.ts";
 
-export type ObsidianLiveSyncSession = ObsidianPluginSession;
-
-export type StartObsidianLiveSyncSessionOptions = {
-  binary: string;
-  cliBinary: string;
-  vault: TemporaryVault;
+export type StartObsidianKagamiSessionOptions = Omit<StartObsidianPluginSessionOptions, "pluginId" | "artifactRoot"> & {
   artifactRoot?: string;
-  startupGraceMs?: number;
-  pluginData?: Record<string, unknown>;
-  localStorageEntries?: Readonly<Record<string, string>>;
-  pluginStartup?: ObsidianPluginStartupMode;
-  lifecycle?: ObsidianPluginSessionLifecycle;
-  env?: NodeJS.ProcessEnv;
 };
 
-export async function startObsidianLiveSyncSession(
-  options: StartObsidianLiveSyncSessionOptions,
-): Promise<ObsidianLiveSyncSession> {
+export async function startObsidianKagamiSession(
+  options: StartObsidianKagamiSessionOptions,
+): Promise<ObsidianPluginSession> {
   return await startObsidianPluginSession({
-    binary: options.binary,
-    cliBinary: options.cliBinary,
-    vault: options.vault,
-    pluginId: "obsidian-livesync",
+    ...options,
+    pluginId: "kagami",
     artifactRoot: options.artifactRoot ?? process.cwd(),
-    startupGraceMs: options.startupGraceMs,
-    pluginData: options.pluginData,
-    localStorageEntries: options.localStorageEntries,
-    pluginStartup: options.pluginStartup,
-    lifecycle: options.lifecycle,
-    env: options.env,
   });
 }

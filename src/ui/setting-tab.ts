@@ -1,149 +1,96 @@
-import { Component, Notice, Platform, PluginSettingTab } from "@/deps";
-import type { App, Plugin } from "@/deps";
-import type {
-  SettingDefinitionControl,
-  SettingDefinitionGroup,
-  SettingDefinitionItem,
-  SettingGroupItem,
-} from "obsidian";
+import { Component, Notice, Platform, PluginSettingTab } from "obsidian";
+import type { SettingDefinitionControl, SettingDefinitionItem, SettingGroupItem } from "obsidian";
 import { z } from "zod";
-import { conflictPolicySchema, joinIgnorePatterns, splitIgnorePatterns, syncModeKindSchema } from "@/domain/settings";
-import type { KagamiSettings } from "@/domain/settings";
-import { disableOfficialLiveSync, isOfficialLiveSyncEnabled } from "./coexistence";
-import { attachPasswordToggle, confirmAction } from "./dialogs";
-import { SETTING_GROUP_CLS, buildConnectionGroup, buildIgnoredFilesPage, buildMaintenancePage } from "./setting-pages";
-import type { SettingBuilders, SettingTabActions } from "./setting-pages";
+import { Settings } from "@/domain/settings";
+import type KagamiPlugin from "@/main";
+import { Coexistence } from "@/ui/coexistence";
+import { Dialogs } from "@/ui/dialogs";
+import { SettingPages } from "@/ui/setting-pages";
 
-const numericLimits = {
-  periodicReplicationInterval: { schema: z.number().int().min(5).max(5000), min: 5, max: 5000 },
-  syncMaxSizeInMB: { schema: z.number().min(0), min: 0, max: undefined },
-  syncGuardMinimumFiles: { schema: z.number().int().min(1), min: 1, max: undefined },
-};
+export * as SettingTab from "@/ui/setting-tab";
 
-const directPatchSchema = z
-  .object({
-    couchDB_URI: z.string(),
-    couchDB_USER: z.string(),
-    couchDB_PASSWORD: z.string(),
-    couchDB_DBNAME: z.string(),
-    couchDB_CustomHeaders: z.string(),
-    useRequestAPI: z.boolean(),
-    encrypt: z.boolean(),
-    passphrase: z.string(),
-    usePathObfuscation: z.boolean(),
-    syncMode: syncModeKindSchema,
-    periodicReplicationInterval: numericLimits.periodicReplicationInterval.schema,
-    keepReplicationActiveInBackground: z.boolean(),
-    conflictPolicy: conflictPolicySchema,
-    syncMaxSizeInMB: numericLimits.syncMaxSizeInMB.schema,
-    useIgnoreFiles: z.boolean(),
-    ignoreFiles: z.string(),
-    syncGuardEnabled: z.boolean(),
-    syncGuardMinimumFiles: numericLimits.syncGuardMinimumFiles.schema,
-    showStatusOnStatusbar: z.boolean(),
-    showVerboseLog: z.boolean(),
-  })
-  .partial();
+const IGNORE_KEY_PREFIX = "ignore:";
 
-type DirectSettingKey = keyof z.infer<typeof directPatchSchema>;
+const EDITABLE = [
+  "couchDB_URI",
+  "couchDB_USER",
+  "couchDB_PASSWORD",
+  "couchDB_DBNAME",
+  "couchDB_CustomHeaders",
+  "useRequestAPI",
+  "encrypt",
+  "passphrase",
+  "usePathObfuscation",
+  "syncMode",
+  "periodicReplicationInterval",
+  "keepReplicationActiveInBackground",
+  "conflictPolicy",
+  "syncMaxSizeInMB",
+  "useIgnoreFiles",
+  "ignoreFiles",
+  "syncGuardEnabled",
+  "syncGuardMinimumFiles",
+  "showStatusOnStatusbar",
+  "showVerboseLog",
+] as const;
 
-function isDirectSettingKey(key: string): key is DirectSettingKey {
-  return key in directPatchSchema.shape;
+type EditableKey = (typeof EDITABLE)[number];
+export type NumberKey = "periodicReplicationInterval" | "syncMaxSizeInMB" | "syncGuardMinimumFiles";
+export type SecretKey = "couchDB_PASSWORD" | "passphrase";
+
+function isEditable(key: string): key is EditableKey {
+  return EDITABLE.some((editable) => editable === key);
 }
 
-function isStringValue(value: string | number | boolean | null | undefined): value is string {
-  return typeof value === "string";
-}
-
-function formatNumberRangeError(min: number, max: number | undefined): string {
-  const bound = max === undefined ? " or greater" : ` to ${max}`;
-  return `Enter a number from ${min}${bound}.`;
-}
-
-export class KagamiSettingTab extends PluginSettingTab {
-  constructor(
-    app: App,
-    private readonly plugin: Plugin,
-    private readonly actions: SettingTabActions,
-  ) {
-    super(app, plugin);
+export class Tab extends PluginSettingTab {
+  constructor(readonly plugin: KagamiPlugin) {
+    super(plugin.app, plugin);
     this.containerEl.addClass("kagami-settings");
   }
 
-  private get settings(): KagamiSettings {
-    return this.actions.getSettings();
+  get settings(): Settings.Info {
+    return this.plugin.config;
   }
 
-  private async runAsync(fn: () => Promise<void>): Promise<void> {
-    try {
-      await fn();
-    } catch (error) {
-      new Notice(error instanceof Error ? error.message : "The action could not be completed.");
-    }
+  run(fn: () => Promise<void>): void {
+    void this.runReported(fn);
   }
 
-  private run(fn: () => Promise<void>): void {
-    void this.runAsync(fn);
-  }
-
-  private action(name: string, fn: () => Promise<void>, desc?: string): SettingGroupItem {
+  action(name: string, fn: () => Promise<void>, desc = ""): SettingGroupItem {
     const item: SettingGroupItem = {
       name,
       action: () => {
         this.run(fn);
       },
     };
-    if (desc !== undefined) item.desc = desc;
+    if (desc.length > 0) item.desc = desc;
     return item;
   }
 
-  private toggle(name: string, key: string, visible?: () => boolean): SettingDefinitionControl {
-    const item: SettingDefinitionControl = { name, control: { type: "toggle", key } };
-    if (visible !== undefined) item.visible = visible;
-    return item;
+  toggle(name: string, key: EditableKey, visible = () => true): SettingDefinitionControl {
+    return { name, visible, control: { type: "toggle", key } };
   }
 
-  private text(name: string, key: string, multiline = false): SettingDefinitionControl {
+  text(name: string, key: EditableKey, multiline = false): SettingDefinitionControl {
     return { name, control: { type: multiline ? "textarea" : "text", key } };
   }
 
-  private number(name: string, key: keyof typeof numericLimits, visible?: () => boolean): SettingDefinitionControl {
-    const { schema, min, max } = numericLimits[key];
+  number(name: string, key: NumberKey, visible = () => true): SettingDefinitionControl {
+    const schema = Settings.Info.shape[key].unwrap();
+    const min = schema.minValue ?? 0;
+    const max = schema.maxValue;
+    const range = max === null || !Number.isFinite(max) ? `${min} or greater` : `${min} to ${max}`;
     const control: SettingDefinitionControl["control"] = {
       type: "number",
       key,
       min,
-      validate: (value) => (schema.safeParse(value).success ? undefined : formatNumberRangeError(min, max)),
+      validate: (value) => (schema.safeParse(value).success ? undefined : `Enter a number from ${range}.`),
     };
-    if (max !== undefined) control.max = max;
-    const item: SettingDefinitionControl = { name, control };
-    if (visible !== undefined) item.visible = visible;
-    return item;
+    if (max !== null && Number.isFinite(max)) control.max = max;
+    return { name, visible, control };
   }
 
-  private mountPasswordInput(
-    inputEl: HTMLInputElement,
-    name: string,
-    key: "couchDB_PASSWORD" | "passphrase",
-    lifetime: Component,
-  ): void {
-    const toggleBtn = attachPasswordToggle(inputEl, name, lifetime);
-    const commit = () => {
-      if (inputEl.value !== this.settings[key]) {
-        this.run(async () => {
-          await this.setControlValue(key, inputEl.value);
-        });
-      }
-    };
-    lifetime.registerDomEvent(inputEl, "blur", (event) => {
-      if (event.relatedTarget !== toggleBtn) commit();
-    });
-    lifetime.registerDomEvent(toggleBtn, "blur", (event) => {
-      if (event.relatedTarget !== inputEl) commit();
-    });
-  }
-
-  private password(name: string, key: "couchDB_PASSWORD" | "passphrase"): SettingGroupItem {
+  password(name: string, key: SecretKey): SettingGroupItem {
     return {
       name,
       render: (setting) => {
@@ -152,7 +99,7 @@ export class KagamiSettingTab extends PluginSettingTab {
           text.inputEl.type = "password";
           text.inputEl.autocomplete = "current-password";
           text.setValue(this.settings[key]);
-          this.mountPasswordInput(text.inputEl, name, key, lifetime);
+          this.commitOnBlur(text.inputEl, name, key, lifetime);
         });
         return () => {
           this.plugin.removeChild(lifetime);
@@ -162,78 +109,106 @@ export class KagamiSettingTab extends PluginSettingTab {
   }
 
   override getControlValue(key: string): string | number | boolean | undefined {
-    if (key.startsWith("ignore:")) {
-      return splitIgnorePatterns(this.settings.syncIgnoreRegEx)[Number(key.slice(7))];
+    if (key.startsWith(IGNORE_KEY_PREFIX)) {
+      return Settings.ignorePatterns(this.settings)[Number(key.slice(IGNORE_KEY_PREFIX.length))];
     }
-    if (isDirectSettingKey(key)) return this.settings[key];
-    return undefined;
-  }
-
-  private async updateIgnorePattern(indexStr: string, value: string): Promise<void> {
-    const patterns = splitIgnorePatterns(this.settings.syncIgnoreRegEx);
-    const index = Number(indexStr);
-    if (!Number.isInteger(index) || index < 0 || index >= patterns.length) {
-      throw new RangeError("Unknown ignored-file pattern.");
-    }
-    new RegExp(value, "u");
-    patterns[index] = value;
-    await this.actions.saveSettingsPatch({ syncIgnoreRegEx: joinIgnorePatterns(patterns) });
+    return isEditable(key) ? this.settings[key] : undefined;
   }
 
   override async setControlValue(key: string, value: string | number | boolean | null | undefined): Promise<void> {
-    if (key.startsWith("ignore:") && isStringValue(value)) {
-      await this.updateIgnorePattern(key.slice(7), value);
-      this.update();
-      return;
-    }
-    if (!isDirectSettingKey(key)) throw new TypeError(`Unknown setting: ${key}`);
-    const parsed = directPatchSchema.safeParse({ [key]: value });
-    if (!parsed.success) throw new TypeError(`Invalid value for ${key}.`);
-    if (key === "encrypt" && value === true && this.settings.passphrase.length === 0) {
-      throw new Error("Enter an encryption passphrase before enabling encryption.");
-    }
-    const cleanPatch: Partial<KagamiSettings> = {};
-    for (const [patchKey, patchVal] of Object.entries(parsed.data)) {
-      if (patchVal !== undefined) Object.assign(cleanPatch, { [patchKey]: patchVal });
-    }
-    await this.actions.saveSettingsPatch(cleanPatch);
+    await this.plugin.updateSettings(this.applyControlValue(key, value));
     this.update();
   }
 
-  private createBuilders(): SettingBuilders {
-    return {
-      app: this.app,
-      actions: this.actions,
-      update: () => {
-        this.update();
+  override getSettingDefinitions(): SettingDefinitionItem[] {
+    const items: SettingDefinitionItem[] = [];
+    if (Coexistence.isLiveSyncEnabled(this.app)) items.push(this.coexistenceGroup());
+    items.push(
+      SettingPages.connection(this),
+      this.syncGroup(),
+      { type: "group", cls: SettingPages.GROUP_CLS, heading: "What to sync", items: [SettingPages.ignoredFiles(this)] },
+      {
+        type: "group",
+        cls: SettingPages.GROUP_CLS,
+        heading: "Safety and maintenance",
+        items: [
+          this.toggle("Show sync status in status bar", "showStatusOnStatusbar"),
+          this.toggle("Deletion protection (SyncGuard)", "syncGuardEnabled"),
+          this.number(
+            "Minimum files for deletion protection",
+            "syncGuardMinimumFiles",
+            () => this.settings.syncGuardEnabled,
+          ),
+          SettingPages.maintenance(this),
+        ],
       },
-      run: (fn) => {
-        this.run(fn);
-      },
-      action: (name, fn, desc) => this.action(name, fn, desc),
-      toggle: (name, key, visible) => this.toggle(name, key, visible),
-      text: (name, key, multiline) => this.text(name, key, multiline),
-      number: (name, key, visible) => this.number(name, key, visible),
-      password: (name, key) => this.password(name, key),
-    };
+    );
+    return items;
   }
 
-  private buildCoexistenceGroup(): SettingDefinitionGroup {
-    const actionTitle = "Disable Self-hosted LiveSync";
+  private async runReported(fn: () => Promise<void>): Promise<void> {
+    try {
+      await fn();
+    } catch (error) {
+      new Notice(error instanceof Error ? error.message : "The action could not be completed.");
+    }
+  }
+
+  private applyControlValue(key: string, value: string | number | boolean | null | undefined): Settings.Info {
+    const pattern = z.string().safeParse(value);
+    if (key.startsWith(IGNORE_KEY_PREFIX) && pattern.success) {
+      return this.withIgnorePattern(Number(key.slice(IGNORE_KEY_PREFIX.length)), pattern.data);
+    }
+    if (!isEditable(key)) throw new TypeError(`Unknown setting: ${key}`);
+    if (!Settings.Info.shape[key].unwrap().safeParse(value).success) throw new TypeError(`Invalid value for ${key}.`);
+    if (key === "encrypt" && value === true && this.settings.passphrase.length === 0) {
+      throw new Error("Enter an encryption passphrase before enabling encryption.");
+    }
+    return Settings.Info.parse({ ...this.settings, [key]: value });
+  }
+
+  private withIgnorePattern(index: number, pattern: string): Settings.Info {
+    const patterns = Settings.ignorePatterns(this.settings);
+    if (!Number.isInteger(index) || index < 0 || index >= patterns.length) {
+      throw new RangeError("Unknown ignored-file pattern.");
+    }
+    new RegExp(pattern, "u");
+    patterns[index] = pattern;
+    return { ...this.settings, syncIgnoreRegEx: Settings.joinIgnorePatterns(patterns) };
+  }
+
+  private commitOnBlur(inputEl: HTMLInputElement, name: string, key: SecretKey, lifetime: Component): void {
+    const toggleBtn = Dialogs.passwordToggle(inputEl, name, lifetime);
+    const commit = (event: FocusEvent, partner: HTMLElement) => {
+      if (event.relatedTarget === partner || inputEl.value === this.settings[key]) return;
+      this.run(async () => {
+        await this.setControlValue(key, inputEl.value);
+      });
+    };
+    lifetime.registerDomEvent(inputEl, "blur", (event) => {
+      commit(event, toggleBtn);
+    });
+    lifetime.registerDomEvent(toggleBtn, "blur", (event) => {
+      commit(event, inputEl);
+    });
+  }
+
+  private coexistenceGroup(): SettingDefinitionItem {
+    const title = "Disable Self-hosted LiveSync";
     return {
       type: "group",
-      cls: SETTING_GROUP_CLS,
+      cls: SettingPages.GROUP_CLS,
       heading: "Conflicting sync plugin active",
       items: [
-        this.action(actionTitle, async () => {
-          const ok = await confirmAction(
-            this.app,
-            actionTitle,
-            "Running both Self-hosted LiveSync and Kagami on the same vault can cause conflicts. Disable it now?",
-            actionTitle,
-            true,
-          );
-          if (ok && (await disableOfficialLiveSync(this.app))) {
+        this.action(title, async () => {
+          const ok = await Dialogs.confirm(this.app, {
+            title,
+            message:
+              "Running both Self-hosted LiveSync and Kagami on the same vault can cause conflicts. Disable it now?",
+            action: title,
+            destructive: true,
+          });
+          if (ok && (await Coexistence.disableLiveSync(this.app))) {
             new Notice("Self-hosted LiveSync has been disabled.");
             this.update();
           }
@@ -242,10 +217,10 @@ export class KagamiSettingTab extends PluginSettingTab {
     };
   }
 
-  private buildSyncGroup(): SettingDefinitionGroup {
+  private syncGroup(): SettingDefinitionItem {
     return {
       type: "group",
-      cls: SETTING_GROUP_CLS,
+      cls: SettingPages.GROUP_CLS,
       heading: "Sync",
       items: [
         {
@@ -285,32 +260,5 @@ export class KagamiSettingTab extends PluginSettingTab {
         },
       ],
     };
-  }
-
-  override getSettingDefinitions(): SettingDefinitionItem[] {
-    const builders = this.createBuilders();
-    const items: SettingDefinitionItem[] = [];
-    if (isOfficialLiveSyncEnabled(this.app)) items.push(this.buildCoexistenceGroup());
-    items.push(
-      buildConnectionGroup(builders),
-      this.buildSyncGroup(),
-      { type: "group", cls: SETTING_GROUP_CLS, heading: "What to sync", items: [buildIgnoredFilesPage(builders)] },
-      {
-        type: "group",
-        cls: SETTING_GROUP_CLS,
-        heading: "Safety and maintenance",
-        items: [
-          this.toggle("Show sync status in status bar", "showStatusOnStatusbar"),
-          this.toggle("Deletion protection (SyncGuard)", "syncGuardEnabled"),
-          this.number(
-            "Minimum files for deletion protection",
-            "syncGuardMinimumFiles",
-            () => this.settings.syncGuardEnabled,
-          ),
-          buildMaintenancePage(builders),
-        ],
-      },
-    );
-    return items;
   }
 }

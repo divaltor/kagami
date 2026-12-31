@@ -1,78 +1,83 @@
 import { SignJWT, importPKCS8 } from "jose";
-import type { CouchAuth, JwtAlgorithm } from "@/domain/settings";
-import { bytesToBase64 } from "@/storage/chunker";
+import { Bytes } from "@/domain/bytes";
+import type { Settings } from "@/domain/settings";
 
-interface CachedJwt {
-  readonly token: string;
-  readonly expiresAtSec: number;
-  readonly cacheKey: string;
+export * as CouchAuth from "@/couchdb/auth";
+
+const JWT_REFRESH_MARGIN_SEC = 30;
+
+export interface Jwt {
+  readonly kind: "jwt";
+  readonly algorithm: Settings.JwtAlgorithm;
+  readonly key: string;
+  readonly kid: string;
+  readonly sub: string;
+  readonly expMinutes: number;
 }
 
-export class CouchAuthProvider {
-  private cachedJwt: CachedJwt | undefined;
+export type Info =
+  | { readonly kind: "none" }
+  | { readonly kind: "basic"; readonly username: string; readonly password: string }
+  | Jwt;
 
-  async getAuthorizationHeader(auth: CouchAuth): Promise<string> {
-    switch (auth.kind) {
+export function fromSettings(settings: Settings.Info): Info {
+  if (settings.useJWT) {
+    return {
+      kind: "jwt",
+      algorithm: settings.jwtAlgorithm,
+      key: settings.jwtKey,
+      kid: settings.jwtKid,
+      sub: settings.jwtSub,
+      expMinutes: settings.jwtExpDuration,
+    };
+  }
+  if (settings.couchDB_USER.length === 0 && settings.couchDB_PASSWORD.length === 0) return { kind: "none" };
+  return { kind: "basic", username: settings.couchDB_USER, password: settings.couchDB_PASSWORD };
+}
+
+export class Provider {
+  private signed: { readonly token: string; readonly expiresAtSec: number } | null = null;
+
+  constructor(private readonly info: Info) {}
+
+  async header(): Promise<string | null> {
+    switch (this.info.kind) {
       case "none":
-        return "";
+        return null;
       case "basic": {
-        const bytes = new TextEncoder().encode(`${auth.username}:${auth.password}`);
-        return `Basic ${bytesToBase64(bytes)}`;
+        const credentials = new TextEncoder().encode(`${this.info.username}:${this.info.password}`);
+        return `Basic ${Bytes.toBase64(credentials)}`;
       }
-      case "jwt": {
-        const token = await this.getJwtToken(auth);
-        return `Bearer ${token}`;
-      }
+      case "jwt":
+        return `Bearer ${await this.token(this.info)}`;
     }
   }
 
-  private async getJwtToken(auth: Extract<CouchAuth, { kind: "jwt" }>): Promise<string> {
-    const cacheKey = `${auth.algorithm}:${auth.kid}:${auth.sub}:${auth.key}`;
+  private async token(jwt: Jwt): Promise<string> {
     const nowSec = Math.floor(Date.now() / 1000);
-    if (this.cachedJwt?.cacheKey === cacheKey && this.cachedJwt.expiresAtSec - nowSec > 30) {
-      return this.cachedJwt.token;
-    }
-    const sub = auth.sub.trim();
+    if (this.signed !== null && this.signed.expiresAtSec - nowSec > JWT_REFRESH_MARGIN_SEC) return this.signed.token;
+    const sub = jwt.sub.trim();
     if (sub.length === 0) throw new Error("JWT subject (sub) is required.");
-    const cryptoKey = await importJwtKey(auth.algorithm, auth.key);
-    const exp = nowSec + auth.expMinutes * 60;
+    const exp = nowSec + jwt.expMinutes * 60;
     const header =
-      auth.kid.length > 0
-        ? { alg: auth.algorithm, typ: "JWT" as const, kid: auth.kid }
-        : { alg: auth.algorithm, typ: "JWT" as const };
+      jwt.kid.length > 0 ? { alg: jwt.algorithm, typ: "JWT", kid: jwt.kid } : { alg: jwt.algorithm, typ: "JWT" };
     const token = await new SignJWT({ iat: nowSec, exp, sub, "_couchdb.roles": ["_admin"] })
       .setProtectedHeader(header)
-      .sign(cryptoKey);
-    this.cachedJwt = { token, expiresAtSec: exp, cacheKey };
+      .sign(await signingKey(jwt));
+    this.signed = { token, expiresAtSec: exp };
     return token;
   }
 }
 
-async function importJwtKey(algorithm: JwtAlgorithm, rawKey: string): Promise<Uint8Array | CryptoKey> {
-  const trimmed = rawKey.trim();
-  if (trimmed.length === 0) throw new Error("JWT key is required.");
-  switch (algorithm) {
+async function signingKey(jwt: Jwt): Promise<Uint8Array | CryptoKey> {
+  const key = jwt.key.trim();
+  if (key.length === 0) throw new Error("JWT key is required.");
+  switch (jwt.algorithm) {
     case "HS256":
-    case "HS512": {
-      const binary = atob(trimmed);
-      const bytes = new Uint8Array(new ArrayBuffer(binary.length));
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.codePointAt(i) ?? 0;
-      return bytes;
-    }
+    case "HS512":
+      return Bytes.fromBase64(key);
     case "ES256":
     case "ES512":
-      return await importPKCS8(trimmed, algorithm);
+      return await importPKCS8(key, jwt.algorithm);
   }
-}
-
-export function parseCustomHeaders(raw: string): Map<string, string> {
-  const headers = new Map<string, string>();
-  for (const line of raw.split(/\r?\n/u)) {
-    const colon = line.indexOf(":");
-    if (colon <= 0) continue;
-    const name = line.slice(0, colon).trim();
-    const value = line.slice(colon + 1).trim();
-    if (name.length > 0 && value.length > 0) headers.set(name, value);
-  }
-  return headers;
 }

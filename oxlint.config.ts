@@ -68,13 +68,22 @@ export default defineConfig({
   ],
   overrides: [
     {
+      files: ["src/**/*.ts"],
+      rules: {
+        "eslint/no-restricted-imports": [
+          "error",
+          { patterns: [{ group: ["./*", "../*"], message: "Import from src with the @/ alias." }] },
+        ],
+      },
+    },
+    {
       files: ["src/main.ts", "src/ui/**/*.ts", "src/vault/**/*.ts"],
       rules: {
         ...obsidianRules,
       },
     },
     {
-      files: ["src/**/*.unit.spec.ts", "test/**/*.unit.spec.ts"],
+      files: ["src/**/*.unit.spec.ts", "src/**/*.integration.spec.ts", "test/**/*.unit.spec.ts"],
       rules: {
         "obsidianmd/no-nodejs-modules": "off",
         "obsidianmd/hardcoded-config-path": "off",
@@ -120,6 +129,10 @@ export default defineConfig({
 
     // ── Minimal ergonomic overrides matching Obsidian & oxfmt idioms ──
     "import/no-namespace": "error",
+    // Each module self-exports its namespace (`export * as Settings from "@/domain/settings"`), as in opencode.
+    "import/no-self-import": "off",
+    // A schema and its inferred type share one name (`Settings.Info` is both), as in starlight.
+    "eslint/no-redeclare": "off",
     "unicorn/filename-case": ["error", { case: "kebabCase" }],
     "unicorn/catch-error-name": ["error", { ignore: ["^cause$"] }],
     "anti-slop/require-readable-spacing": "off",

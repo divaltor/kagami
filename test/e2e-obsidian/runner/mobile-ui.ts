@@ -26,7 +26,7 @@ async function applyObsidianMobileTestMode(
   port: number,
   enabled: boolean,
   timeoutMs: number,
-  waitForLiveSync: boolean,
+  waitForKagami: boolean,
 ): Promise<void> {
   await withObsidianPage(port, async (page) => {
     await page.setViewportSize(enabled ? mobileViewport : desktopViewport);
@@ -43,15 +43,15 @@ async function applyObsidianMobileTestMode(
     // renderer.
     try {
       await page.waitForFunction(
-        ({ nextEnabled, waitForLiveSync }) => {
+        ({ nextEnabled, waitForKagami }) => {
           const obsidianApp = (globalThis as ObsidianTestGlobal).app;
           return (
             document.body.classList.contains("is-mobile") === nextEnabled &&
             obsidianApp?.workspace?.layoutReady === true &&
-            (!waitForLiveSync || obsidianApp?.plugins?.plugins["obsidian-livesync"] !== undefined)
+            (!waitForKagami || obsidianApp?.plugins?.plugins["kagami"] !== undefined)
           );
         },
-        { nextEnabled: enabled, waitForLiveSync },
+        { nextEnabled: enabled, waitForKagami },
         { timeout: timeoutMs },
       );
     } catch (error) {
@@ -61,16 +61,16 @@ async function applyObsidianMobileTestMode(
           appIsMobile: obsidianApp?.isMobile ?? null,
           bodyClasses: document.body.className,
           documentReadyState: document.readyState,
-          liveSyncLoaded: obsidianApp?.plugins?.plugins["obsidian-livesync"] !== undefined,
+          kagamiLoaded: obsidianApp?.plugins?.plugins["kagami"] !== undefined,
           viewport: { width: window.innerWidth, height: window.innerHeight },
           workspaceLayoutReady: obsidianApp?.workspace?.layoutReady ?? null,
         };
       });
-      const outputDirectory = process.env.E2E_OBSIDIAN_DIAGNOSTICS_DIR ?? "/tmp/obsidian-livesync-e2e";
+      const outputDirectory = process.env.E2E_OBSIDIAN_DIAGNOSTICS_DIR ?? "/tmp/kagami-e2e";
       await mkdir(outputDirectory, { recursive: true });
       const screenshotPath = join(
         outputDirectory,
-        waitForLiveSync ? "mobile-mode-transition.failure.png" : "mobile-mode-before-plugin-start.failure.png",
+        waitForKagami ? "mobile-mode-transition.failure.png" : "mobile-mode-before-plugin-start.failure.png",
       );
       await page.screenshot({ path: screenshotPath, fullPage: true });
       const detail = error instanceof Error ? error.message : String(error);
@@ -91,7 +91,7 @@ async function applyObsidianMobileTestMode(
   });
 }
 
-/** Enters mobile emulation before LiveSync's first load in a controlled session. */
+/** Enters mobile emulation before Kagami's first load in a controlled session. */
 export async function setObsidianMobileTestModeBeforePluginStart(
   port: number,
   enabled: boolean,

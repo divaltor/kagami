@@ -1,6 +1,6 @@
 # Testing rules
 
-Before writing, proposing, or changing any test in kagami (under `src/`, `packages/`, or `test/`), pass this gate and follow these rules.
+Before writing, proposing, or changing any test in kagami (under `src/` or `test/`), pass this gate and follow these rules.
 
 ## Non-negotiable admission gate
 
@@ -26,6 +26,25 @@ Optimise every test for 4 measurable properties: **behavioural, isolated, determ
 - `*.unit.spec.ts`: pure owned logic and narrow boundaries. No real network, no unnecessary DOM, millisecond-fast.
 - `*.integration.spec.ts`: real collaborators (such as real in-memory `PouchDB` handles via `pouchdb-adapter-memory`) with only external boundaries (like remote HTTP CouchDB) substituted unless explicitly running live-CouchDB integration tests. Every handle must be closed and destroyed in `finally`.
 - `test/e2e-obsidian/`: reserved strictly for critical user journeys in real Obsidian.
+
+## Running CouchDB integration tests
+
+Run `*.integration.spec.ts` against a throwaway CouchDB in Docker, the same
+image and credentials CI uses, whenever a change touches `src/couchdb/`,
+`src/crypto/`, replication, or the wire format. Start the Docker daemon first if
+`docker info` cannot reach it (in an orb:
+`amp orb service start dockerd --command 'sudo dockerd'`).
+
+```sh
+docker run -d --rm --name kagami-couchdb-it -p 5984:5984 \
+  -e COUCHDB_USER=kagami_ci -e COUCHDB_PASSWORD=kagami_ci_password couchdb:3.5.0
+until curl -sf http://localhost:5984/_up; do sleep 1; done
+hostname=http://localhost:5984/ username=kagami_ci password=kagami_ci_password \
+  bun run test:integration
+docker stop kagami-couchdb-it
+```
+
+Never point these tests at a real or shared CouchDB.
 
 Before adding coverage at another layer, name the missing failure mode and why existing tests cannot catch it.
 

@@ -1,0 +1,258 @@
+import { describe, expect, it } from "bun:test";
+import MemoryAdapter from "pouchdb-adapter-memory";
+import { Settings } from "@/domain/settings";
+import { LocalDb } from "@/storage/local-db";
+import { Pouch } from "@/storage/pouchdb";
+import { EventQueue } from "@/vault/event-queue";
+import { SyncGuard } from "@/vault/sync-guard";
+import { Conflicts } from "@/sync/conflicts";
+import { Log } from "@/sync/log";
+import { Sync } from "@/sync/sync";
+import { MemoryVault } from "@test/fixtures/memory-vault";
+
+Pouch.plugin(MemoryAdapter);
+
+let seq = 0;
+
+const PLAIN_CFG: LocalDb.Config = {
+  encryption: { kind: "none" },
+  caseSensitive: false,
+  maxPieceSize: 1024,
+  minChunkSize: 20,
+};
+
+function openMemoryStore(name: string): LocalDb.Store {
+  seq++;
+  const pouch = Pouch.open(`${name}-${seq}-${Math.random().toString(36).slice(2)}`, { adapter: "memory" });
+  return new LocalDb.Store(() => pouch, PLAIN_CFG);
+}
+
+async function conflictsOf(db: LocalDb.Store, docId: string): Promise<readonly string[] | undefined> {
+  const note = await db.getNote(docId, { conflicts: true });
+  return note?._conflicts;
+}
+
+async function readText(db: LocalDb.Store, docId: string): Promise<string | null> {
+  const note = await db.getNote(docId);
+  if (note === null) return null;
+  const content = await db.readContent(note);
+  return content.kind === "text" ? content.text : null;
+}
+
+async function createConflictedPair(
+  dbA: LocalDb.Store,
+  dbB: LocalDb.Store,
+  baseText: string,
+  textA: string,
+  textB: string,
+  mtimeA: number,
+  mtimeB: number,
+): Promise<string> {
+  const base = await dbA.putFile({
+    path: "shared.md",
+    ctime: 1000,
+    mtime: 1000,
+    size: baseText.length,
+    content: { kind: "text", text: baseText },
+  });
+  await dbA.pouch.replicate.to(dbB.pouch);
+  await dbA.putFile({
+    path: "shared.md",
+    ctime: 1000,
+    mtime: mtimeA,
+    size: textA.length,
+    content: { kind: "text", text: textA },
+  });
+  await dbB.putFile({
+    path: "shared.md",
+    ctime: 1000,
+    mtime: mtimeB,
+    size: textB.length,
+    content: { kind: "text", text: textB },
+  });
+  await dbB.pouch.replicate.to(dbA.pouch);
+  return base.id;
+}
+
+describe("VaultEventQueue and SyncGuard invariants", () => {
+  it("coalesces duplicate path mutations and splits renames into delete plus upsert", async () => {
+    const delivered: EventQueue.Event[] = [];
+    const scheduled: (() => void)[] = [];
+    let cancelledCount = 0;
+    const queue = new EventQueue.Queue(
+      async (event) => {
+        delivered.push(event);
+        await Promise.resolve();
+      },
+      (task) => {
+        scheduled.push(task);
+        return () => {
+          cancelledCount++;
+        };
+      },
+    );
+
+    queue.enqueue({ kind: "upsert", path: "a.md" });
+    queue.enqueue({ kind: "upsert", path: "a.md" });
+    queue.enqueue({ kind: "rename", oldPath: "b.md", newPath: "c.md" });
+    expect(scheduled).toHaveLength(3);
+    expect(cancelledCount).toBe(2);
+
+    await queue.flush();
+    expect(delivered).toEqual([
+      { kind: "upsert", path: "a.md" },
+      { kind: "delete", path: "b.md" },
+      { kind: "upsert", path: "c.md" },
+    ]);
+  });
+
+  it("trips SyncGuard at the configured threshold and allows deletions only after bypass or reset", () => {
+    const trippedBatches: (readonly string[])[] = [];
+    const guard = new SyncGuard.Guard({ enabled: true, minimumFiles: 3 }, (paths) => {
+      trippedBatches.push(paths);
+    });
+
+    expect(guard.recordDeletion("1.md")).toBe(true);
+    expect(guard.recordDeletion("2.md")).toBe(true);
+    expect(guard.recordDeletion("3.md")).toBe(false);
+    expect(guard.state).toEqual({ status: "tripped", deletedPaths: ["1.md", "2.md", "3.md"] });
+    expect(trippedBatches).toEqual([["1.md", "2.md", "3.md"]]);
+
+    expect(guard.recordDeletion("4.md")).toBe(false);
+    guard.bypass();
+    expect(guard.recordDeletion("5.md")).toBe(true);
+    guard.reset();
+    expect(guard.state).toEqual({ status: "armed", recentDeletes: [] });
+  });
+});
+
+describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
+  it("auto-merges non-overlapping concurrent edits using their common ancestor revision", async () => {
+    const dbA = openMemoryStore("merge-a");
+    const dbB = openMemoryStore("merge-b");
+    try {
+      const base = "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\n";
+      const localEdit = "Line 1 edited by A\nLine 2\nLine 3\nLine 4\nLine 5\n";
+      const remoteEdit = "Line 1\nLine 2\nLine 3\nLine 4\nLine 5 edited by B\n";
+      const docId = await createConflictedPair(dbA, dbB, base, localEdit, remoteEdit, 2000, 3000);
+
+      let promptCount = 0;
+      const resolver = new Conflicts.Resolver(dbA, async () => {
+        promptCount++;
+        return await Promise.resolve({ kind: "cancel" });
+      });
+
+      const result = await resolver.resolve(docId, "auto-merge");
+      expect(promptCount).toBe(0);
+      expect(result.status).toBe("resolved");
+      expect(await readText(dbA, docId)).toBe("Line 1 edited by A\nLine 2\nLine 3\nLine 4\nLine 5 edited by B\n");
+      expect(await conflictsOf(dbA, docId)).toBeUndefined();
+    } finally {
+      await dbA.destroy();
+      await dbB.destroy();
+    }
+  });
+
+  it("prompts interactively under ask policy and applies keep-both without losing either revision", async () => {
+    const dbA = openMemoryStore("ask-a");
+    const dbB = openMemoryStore("ask-b");
+    try {
+      const docId = await createConflictedPair(dbA, dbB, "seed", "local body", "remote body", 2000, 3000);
+      const resolver = new Conflicts.Resolver(
+        dbA,
+        async (ctx) =>
+          await Promise.resolve({
+            kind: "keep-both" as const,
+            content: ctx.content.kind === "text" ? `${ctx.content.local}\n---\n${ctx.content.remote}` : "",
+          }),
+      );
+
+      const result = await resolver.resolve(docId, "ask");
+      expect(result.status).toBe("resolved");
+      expect(await conflictsOf(dbA, docId)).toBeUndefined();
+      const text = await readText(dbA, docId);
+      expect(text).toContain("local body");
+      expect(text).toContain("remote body");
+    } finally {
+      await dbA.destroy();
+      await dbB.destroy();
+    }
+  });
+
+  it("scans vault changes into LocalDB, reflects newer DB notes into the vault, and trips SyncGuard on bulk deletes", async () => {
+    const db = openMemoryStore("engine-db");
+    const vault = new MemoryVault();
+    const states: Sync.State[] = [];
+    const guardTrips: (readonly string[])[] = [];
+    const settings = Settings.Stored.parse({
+      isConfigured: true,
+      couchDB_URI: "https://couch.example.test",
+      couchDB_DBNAME: "vault",
+      encrypt: false,
+      syncMode: "manual",
+      syncGuardEnabled: true,
+      syncGuardMinimumFiles: 2,
+    });
+
+    const notices: string[] = [];
+    let cancelledTimers = 0;
+    const engine = new Sync.Engine(
+      {
+        db,
+        vault,
+        logs: new Log.Store(),
+        deviceId: "dev-test",
+        transport: async () => await Promise.reject(new Error("Manual mode must not reach CouchDB.")),
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: (paths) => {
+          guardTrips.push(paths);
+        },
+        onStateChange: (state) => {
+          states.push(state);
+        },
+        onNotice: (message) => {
+          notices.push(message);
+        },
+        scheduleTimeout: () => () => {
+          cancelledTimers++;
+        },
+        scheduleInterval: () => () => {
+          cancelledTimers++;
+        },
+      },
+      settings,
+    );
+
+    try {
+      await engine.applySettings(settings);
+      expect(engine.state).toEqual({ status: "idle" });
+
+      vault.putText("Local.md", "from local vault", 10_000);
+      await db.putFile({
+        path: "Remote.md",
+        ctime: 12_000,
+        mtime: 12_000,
+        size: 17,
+        content: { kind: "text", text: "from remote store" },
+      });
+
+      const scan = await engine.scanVault();
+      expect(scan).toEqual({ uploaded: 1, reflected: 1 });
+      expect(vault.files.get("Remote.md")?.content).toEqual({ kind: "text", text: "from remote store" });
+      expect(await db.findNote("Local.md")).not.toBeNull();
+
+      engine.enqueueVaultEvent({ kind: "delete", path: "Local.md" });
+      engine.enqueueVaultEvent({ kind: "delete", path: "Remote.md" });
+      await engine.flushPendingVaultEvents();
+
+      expect(guardTrips).toEqual([["Local.md", "Remote.md"]]);
+      expect(engine.state).toEqual({ status: "paused", reason: "sync-guard" });
+      expect(states.length).toBeGreaterThan(0);
+      expect(notices).toEqual([]);
+      expect(cancelledTimers).toBe(2);
+    } finally {
+      await engine.dispose();
+      await db.destroy();
+    }
+  });
+});

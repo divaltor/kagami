@@ -1,38 +1,36 @@
 import { describe, expect, it } from "bun:test";
 import MemoryAdapter from "pouchdb-adapter-memory";
-import {
-  attachHkdfTransform,
-  ensureRemoteSalt,
-  reclaimUnreachableChunks,
-  writeRemoteLockState,
-} from "@/couchdb/client";
-import type { CouchDoc } from "@/domain/types";
-import { PouchDB } from "@/storage/pouchdb";
-import { LocalDB } from "./local-db";
-import type { LocalDbConfig } from "./local-db";
-import { isSafeVaultPath } from "./path-codec";
+import { CouchRemote } from "@/couchdb/remote";
+import { LocalDb } from "@/storage/local-db";
+import { PathCodec } from "@/storage/path-codec";
+import { Pouch } from "@/storage/pouchdb";
 
-PouchDB.plugin(MemoryAdapter);
+Pouch.plugin(MemoryAdapter);
 
 let dbSeq = 0;
 
-function openMemoryPouch(prefix: string): PouchDB.Database<CouchDoc> {
+function openMemoryPouch(prefix: string): Pouch.Database {
   dbSeq++;
-  return new PouchDB<CouchDoc>(`${prefix}-${dbSeq}-${Math.random().toString(36).slice(2)}`, { adapter: "memory" });
+  return Pouch.open(`${prefix}-${dbSeq}-${Math.random().toString(36).slice(2)}`, { adapter: "memory" });
 }
 
-const PLAIN_CONFIG: LocalDbConfig = {
+function openStore(pouch: Pouch.Database, config: LocalDb.Config): LocalDb.Store {
+  return new LocalDb.Store(() => pouch, config);
+}
+
+const PLAIN_CONFIG: LocalDb.Config = {
   encryption: { kind: "none" },
   caseSensitive: false,
   maxPieceSize: 64,
   minChunkSize: 16,
 };
 
-const HKDF_CONFIG: LocalDbConfig = {
+const HKDF_CONFIG: LocalDb.Config = {
   encryption: {
     kind: "hkdf",
     passphrase: "test-vault-passphrase",
     obfuscatePaths: true,
+    idKey: null,
     acceptUnencryptedContent: false,
   },
   caseSensitive: false,
@@ -42,50 +40,43 @@ const HKDF_CONFIG: LocalDbConfig = {
 
 describe("LocalDB storage, chunking, encryption, and garbage collection", () => {
   it("stores, deduplicates, reads, and tombstones both text and binary files", async () => {
-    const pouch = openMemoryPouch("local-crud");
-    const db = new LocalDB(pouch);
+    const db = openStore(openMemoryPouch("local-crud"), PLAIN_CONFIG);
     try {
       const text = "alpha line\n\nbeta line\n\ngamma paragraph with repeated content\n";
-      await db.putFile(
-        {
-          path: "Notes/Hello.md",
-          ctime: 1000,
-          mtime: 2000,
-          size: text.length,
-          content: { kind: "text", text },
-        },
-        PLAIN_CONFIG,
-      );
+      await db.putFile({
+        path: "Notes/Hello.md",
+        ctime: 1000,
+        mtime: 2000,
+        size: text.length,
+        content: { kind: "text", text },
+      });
 
-      const note = await db.getNoteByPath("notes/hello.md", PLAIN_CONFIG);
-      expect(note).toBeDefined();
-      if (note === undefined) return;
+      const note = await db.findNote("notes/hello.md");
+      expect(note).not.toBeNull();
+      if (note === null) return;
       expect(note.children.length).toBeGreaterThan(0);
 
-      const readBack = await db.readNoteContent(note);
+      const readBack = await db.readContent(note);
       expect(readBack).toEqual({ kind: "text", text });
 
       const binary = new Uint8Array([0, 1, 2, 253, 254, 255, 42, 99]);
-      await db.putFile(
-        {
-          path: "Assets/icon.png",
-          ctime: 1000,
-          mtime: 2500,
-          size: binary.byteLength,
-          content: { kind: "binary", bytes: binary },
-        },
-        PLAIN_CONFIG,
-      );
-      const binNote = await db.getNoteByPath("Assets/icon.png", PLAIN_CONFIG);
-      expect(binNote).toBeDefined();
-      if (binNote === undefined) return;
-      const readBin = await db.readNoteContent(binNote);
+      await db.putFile({
+        path: "Assets/icon.png",
+        ctime: 1000,
+        mtime: 2500,
+        size: binary.byteLength,
+        content: { kind: "binary", bytes: binary },
+      });
+      const binNote = await db.findNote("Assets/icon.png");
+      expect(binNote).not.toBeNull();
+      if (binNote === null) return;
+      const readBin = await db.readContent(binNote);
       expect(readBin.kind).toBe("binary");
       if (readBin.kind !== "binary") return;
       expect([...readBin.bytes]).toEqual([...binary]);
 
-      expect(await db.markDeleted("Notes/Hello.md", PLAIN_CONFIG)).toBe(true);
-      const deletedNote = await db.getNoteByPath("Notes/Hello.md", PLAIN_CONFIG);
+      expect(await db.markDeleted("Notes/Hello.md")).toBe(true);
+      const deletedNote = await db.findNote("Notes/Hello.md");
       expect(deletedNote?.deleted).toBe(true);
     } finally {
       await db.destroy();
@@ -96,29 +87,25 @@ describe("LocalDB storage, chunking, encryption, and garbage collection", () => 
     const deviceAPouch = openMemoryPouch("dev-a");
     const deviceBPouch = openMemoryPouch("dev-b");
     const rawRemotePouch = openMemoryPouch("remote-raw");
-    const dbA = new LocalDB(deviceAPouch);
-    const dbB = new LocalDB(deviceBPouch);
+    const dbA = openStore(deviceAPouch, HKDF_CONFIG);
+    const dbB = openStore(deviceBPouch, HKDF_CONFIG);
 
     try {
-      const salt = await ensureRemoteSalt(rawRemotePouch);
-      const codec = {
+      const salt = await CouchRemote.ensureSalt(rawRemotePouch);
+      const transformedRemote = Pouch.open(rawRemotePouch.name, { adapter: "memory" });
+      CouchRemote.encrypt(transformedRemote, {
         passphrase: "test-vault-passphrase",
-        getSalt: async () => await Promise.resolve(salt),
+        salt,
         acceptUnencryptedContent: false,
-      };
-      const transformedRemote = new PouchDB<CouchDoc>(rawRemotePouch.name, { adapter: "memory" });
-      attachHkdfTransform(transformedRemote, codec);
+      });
 
-      await dbA.putFile(
-        {
-          path: "Private/Diary.md",
-          ctime: 5000,
-          mtime: 6000,
-          size: 27,
-          content: { kind: "text", text: "top-secret journal entry 42" },
-        },
-        HKDF_CONFIG,
-      );
+      await dbA.putFile({
+        path: "Private/Diary.md",
+        ctime: 5000,
+        mtime: 6000,
+        size: 27,
+        content: { kind: "text", text: "top-secret journal entry 42" },
+      });
 
       await deviceAPouch.replicate.to(transformedRemote);
 
@@ -129,10 +116,10 @@ describe("LocalDB storage, chunking, encryption, and garbage collection", () => 
 
       await deviceBPouch.replicate.from(transformedRemote);
 
-      const pulled = await dbB.getNoteByPath("Private/Diary.md", HKDF_CONFIG);
+      const pulled = await dbB.findNote("Private/Diary.md");
       expect(pulled?.path).toBe("Private/Diary.md");
-      if (pulled === undefined) return;
-      const content = await dbB.readNoteContent(pulled);
+      if (pulled === null) return;
+      const content = await dbB.readContent(pulled);
       expect(content).toEqual({ kind: "text", text: "top-secret journal entry 42" });
     } finally {
       await dbA.destroy();
@@ -143,37 +130,30 @@ describe("LocalDB storage, chunking, encryption, and garbage collection", () => 
 
   it("reclaims unreachable chunks while keeping chunks referenced by live notes and conflicts", async () => {
     const remote = openMemoryPouch("gc-remote");
-    const db = new LocalDB(remote);
+    const db = openStore(remote, PLAIN_CONFIG);
     try {
-      await writeRemoteLockState(remote, false, "device-1");
-      await db.putFile(
-        {
-          path: "Doc.md",
-          ctime: 1000,
-          mtime: 1000,
-          size: 32,
-          content: { kind: "text", text: "first revision unique body alpha" },
-        },
-        PLAIN_CONFIG,
-      );
-      await db.putFile(
-        {
-          path: "Doc.md",
-          ctime: 1000,
-          mtime: 2000,
-          size: 33,
-          content: { kind: "text", text: "second revision unique body omega" },
-        },
-        PLAIN_CONFIG,
-      );
+      await CouchRemote.setLock(remote, false, "device-1");
+      await db.putFile({
+        path: "Doc.md",
+        ctime: 1000,
+        mtime: 1000,
+        size: 32,
+        content: { kind: "text", text: "first revision unique body alpha" },
+      });
+      await db.putFile({
+        path: "Doc.md",
+        ctime: 1000,
+        mtime: 2000,
+        size: 33,
+        content: { kind: "text", text: "second revision unique body omega" },
+      });
 
-      const gc = await reclaimUnreachableChunks(remote);
-      expect(gc.deletedChunks).toBe(1);
+      expect(await CouchRemote.reclaimChunks(remote)).toBe(1);
 
-      const note = await db.getNoteByPath("Doc.md", PLAIN_CONFIG);
-      expect(note).toBeDefined();
-      if (note === undefined) return;
-      expect(await db.readNoteContent(note)).toEqual({ kind: "text", text: "second revision unique body omega" });
+      const note = await db.findNote("Doc.md");
+      expect(note).not.toBeNull();
+      if (note === null) return;
+      expect(await db.readContent(note)).toEqual({ kind: "text", text: "second revision unique body omega" });
     } finally {
       await db.destroy();
     }
@@ -186,6 +166,6 @@ describe("LocalDB storage, chunking, encryption, and garbage collection", () => 
     { path: "file:///etc/passwd", safe: false },
     { path: "bad\u0001char.md", safe: false },
   ])("validates vault path safety for $path", ({ path, safe }) => {
-    expect(isSafeVaultPath(path)).toBe(safe);
+    expect(PathCodec.isSafe(path)).toBe(safe);
   });
 });

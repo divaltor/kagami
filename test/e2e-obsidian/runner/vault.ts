@@ -5,10 +5,10 @@ import {
 
 export type { TemporaryVault };
 
-export async function createTemporaryVault(prefix = "obsidian-livesync-e2e-"): Promise<TemporaryVault> {
+export async function createTemporaryVault(prefix = "kagami-e2e-"): Promise<TemporaryVault> {
   return await createGenericTemporaryVault({
     prefix,
-    pluginIds: ["obsidian-livesync"],
-    idPrefix: "livesync-e2e",
+    pluginIds: ["kagami"],
+    idPrefix: "kagami-e2e",
   });
 }

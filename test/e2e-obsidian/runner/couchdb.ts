@@ -134,7 +134,7 @@ export function makeUniqueDatabaseName(prefix: string, label: string): string {
     .replace(/^-+/u, "")
     .slice(0, 80);
   const random = Math.random().toString(36).slice(2, 8);
-  return `${safePrefix || "livesync-e2e"}-${label}-${Date.now()}-${random}`;
+  return `${safePrefix || "kagami-e2e"}-${label}-${Date.now()}-${random}`;
 }
 
 export async function assertCouchDbReachable(config: CouchDbConfig): Promise<void> {

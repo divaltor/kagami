@@ -1,23 +1,27 @@
-import type { VaultEvent } from "@/domain/types";
+export * as EventQueue from "@/vault/event-queue";
 
-export type EventProcessor = (event: VaultEvent) => Promise<void>;
+const DEBOUNCE_MS = 250;
 
-export type CancelTimer = () => void;
-export type ScheduleTimer = (task: () => void, delayMs: number) => CancelTimer;
+export type Event =
+  | { readonly kind: "upsert"; readonly path: string }
+  | { readonly kind: "delete"; readonly path: string }
+  | { readonly kind: "rename"; readonly oldPath: string; readonly newPath: string };
 
-export class VaultEventQueue {
-  private readonly pending = new Map<string, VaultEvent>();
-  private cancelTimer: CancelTimer | undefined;
-  private activeFlush: Promise<void> | undefined;
+export type Cancel = () => void;
+export type Schedule = (task: () => void, delayMs: number) => Cancel;
+
+export class Queue {
+  private readonly pending = new Map<string, Event>();
+  private cancelTimer: Cancel | null = null;
+  private activeFlush: Promise<void> | null = null;
   private stopped = false;
 
   constructor(
-    private readonly processor: EventProcessor,
-    private readonly scheduleTimer: ScheduleTimer,
-    private readonly debounceMs = 250,
+    private readonly process: (event: Event) => Promise<void>,
+    private readonly schedule: Schedule,
   ) {}
 
-  enqueue(event: VaultEvent): void {
+  enqueue(event: Event): void {
     if (this.stopped) return;
     switch (event.kind) {
       case "upsert":
@@ -30,57 +34,46 @@ export class VaultEventQueue {
         this.pending.set(event.newPath, { kind: "upsert", path: event.newPath });
         break;
     }
-    this.scheduleFlush();
-  }
-
-  private scheduleFlush(): void {
-    this.cancelTimer?.();
-    this.cancelTimer = this.scheduleTimer(() => {
-      this.cancelTimer = undefined;
+    this.cancelPendingTimer();
+    this.cancelTimer = this.schedule(() => {
+      this.cancelTimer = null;
       void this.flush();
-    }, this.debounceMs);
-  }
-
-  get pendingCount(): number {
-    return this.pending.size;
+    }, DEBOUNCE_MS);
   }
 
   async flush(): Promise<void> {
-    if (this.cancelTimer !== undefined) {
-      this.cancelTimer();
-      this.cancelTimer = undefined;
-    }
-    if (this.activeFlush !== undefined) {
+    this.cancelPendingTimer();
+    if (this.activeFlush !== null) {
       await this.activeFlush;
       if (this.pending.size === 0) return;
     }
     const batch = [...this.pending.values()];
     this.pending.clear();
     if (batch.length === 0) return;
-
-    const run = async (): Promise<void> => {
-      for (const item of batch) {
-        if (this.stopped) break;
-        await this.processor(item);
-      }
-    };
-    this.activeFlush = run();
+    this.activeFlush = this.processBatch(batch);
     try {
       await this.activeFlush;
     } finally {
-      this.activeFlush = undefined;
+      this.activeFlush = null;
     }
-    if (this.pending.size > 0 && !this.stopped) {
-      await this.flush();
-    }
+    if (this.pending.size > 0 && !this.stopped) await this.flush();
   }
 
   stop(): void {
     this.stopped = true;
-    if (this.cancelTimer !== undefined) {
-      this.cancelTimer();
-      this.cancelTimer = undefined;
-    }
+    this.cancelPendingTimer();
     this.pending.clear();
+  }
+
+  private async processBatch(batch: readonly Event[]): Promise<void> {
+    for (const event of batch) {
+      if (this.stopped) return;
+      await this.process(event);
+    }
+  }
+
+  private cancelPendingTimer(): void {
+    this.cancelTimer?.();
+    this.cancelTimer = null;
   }
 }

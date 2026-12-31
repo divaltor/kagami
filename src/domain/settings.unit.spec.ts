@@ -1,15 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import {
-  DEFAULT_KAGAMI_SETTINGS,
-  getCouchDbUrl,
-  isConnectionConfigured,
-  joinIgnorePatterns,
-  parseSettings,
-  resolveCouchAuth,
-  resolveEncryptionConfig,
-  resolveSyncMode,
-  splitIgnorePatterns,
-} from "./settings";
+import { CouchAuth } from "@/couchdb/auth";
+import { Settings } from "@/domain/settings";
 
 describe("settings parsing and legacy migration", () => {
   it.each([
@@ -30,36 +21,38 @@ describe("settings parsing and legacy migration", () => {
       expected: { kind: "manual" },
     },
   ])("migrates legacy $label into discriminated SyncMode", ({ input, expected }) => {
-    const settings = parseSettings(input);
-    expect(resolveSyncMode(settings)).toEqual(expected);
+    const settings = Settings.Stored.parse(input);
+    expect(Settings.syncMode(settings)).toEqual(expected);
   });
 
   it("migrates legacy conflict policy booleans without overriding explicit conflictPolicy", () => {
-    expect(parseSettings({ resolveConflictsByNewerFile: true }).conflictPolicy).toBe("newer");
-    expect(parseSettings({ disableMarkdownAutoMerge: true }).conflictPolicy).toBe("ask");
-    expect(parseSettings({ resolveConflictsByNewerFile: true, conflictPolicy: "ask" }).conflictPolicy).toBe("ask");
+    expect(Settings.Stored.parse({ resolveConflictsByNewerFile: true }).conflictPolicy).toBe("newer");
+    expect(Settings.Stored.parse({ disableMarkdownAutoMerge: true }).conflictPolicy).toBe("ask");
+    expect(Settings.Stored.parse({ resolveConflictsByNewerFile: true, conflictPolicy: "ask" }).conflictPolicy).toBe(
+      "ask",
+    );
   });
 
   it("recovers valid defaults when persisted fields have out-of-range or corrupted values", () => {
-    const parsed = parseSettings({
+    const parsed = Settings.Stored.parse({
       isConfigured: true,
       couchDB_URI: "https://sync.example.test///",
       couchDB_DBNAME: "///notes",
       periodicReplicationInterval: 1,
       syncGuardMinimumFiles: 0,
     });
-    expect(parsed.periodicReplicationInterval).toBe(DEFAULT_KAGAMI_SETTINGS.periodicReplicationInterval);
-    expect(parsed.syncGuardMinimumFiles).toBe(DEFAULT_KAGAMI_SETTINGS.syncGuardMinimumFiles);
-    expect(getCouchDbUrl(parsed)).toBe("https://sync.example.test/notes");
-    expect(isConnectionConfigured(parsed)).toBe(true);
+    expect(parsed.periodicReplicationInterval).toBe(Settings.DEFAULT.periodicReplicationInterval);
+    expect(parsed.syncGuardMinimumFiles).toBe(Settings.DEFAULT.syncGuardMinimumFiles);
+    expect(Settings.databaseUrl(parsed)).toBe("https://sync.example.test/notes");
+    expect(Settings.isConnected(parsed)).toBe(true);
   });
 
   it("resolves discriminated CouchAuth and EncryptionConfig without ambiguous optional state", () => {
-    const unauth = parseSettings({ encrypt: false });
-    expect(resolveCouchAuth(unauth)).toEqual({ kind: "none" });
-    expect(resolveEncryptionConfig(unauth)).toEqual({ kind: "none" });
+    const unauth = Settings.Stored.parse({ encrypt: false });
+    expect(CouchAuth.fromSettings(unauth)).toEqual({ kind: "none" });
+    expect(Settings.encryption(unauth)).toEqual({ kind: "none" });
 
-    const basic = parseSettings({
+    const basic = Settings.Stored.parse({
       couchDB_USER: "alice",
       couchDB_PASSWORD: "secret",
       encrypt: true,
@@ -67,16 +60,16 @@ describe("settings parsing and legacy migration", () => {
       idDerivationVersion: 1,
       idDerivationKey: "a".repeat(64),
     });
-    expect(resolveCouchAuth(basic)).toEqual({ kind: "basic", username: "alice", password: "secret" });
-    expect(resolveEncryptionConfig(basic)).toEqual({
+    expect(CouchAuth.fromSettings(basic)).toEqual({ kind: "basic", username: "alice", password: "secret" });
+    expect(Settings.encryption(basic)).toEqual({
       kind: "hkdf",
       passphrase: "vault-passphrase",
       obfuscatePaths: true,
-      idDerivationKey: "a".repeat(64),
+      idKey: "a".repeat(64),
       acceptUnencryptedContent: false,
     });
 
-    const jwt = parseSettings({
+    const jwt = Settings.Stored.parse({
       useJWT: true,
       jwtAlgorithm: "ES256",
       jwtKey: "pem-key",
@@ -84,7 +77,7 @@ describe("settings parsing and legacy migration", () => {
       jwtSub: "sub-1",
       jwtExpDuration: 15,
     });
-    expect(resolveCouchAuth(jwt)).toEqual({
+    expect(CouchAuth.fromSettings(jwt)).toEqual({
       kind: "jwt",
       algorithm: "ES256",
       key: "pem-key",
@@ -95,8 +88,14 @@ describe("settings parsing and legacy migration", () => {
   });
 
   it("splits both legacy pipe-bracket and newline ignore lists and joins canonically", () => {
-    expect(splitIgnorePatterns("^\\.git/|[]|\\.tmp$")).toEqual(["^\\.git/", "\\.tmp$"]);
-    expect(splitIgnorePatterns("foo\n\n  bar  \n")).toEqual(["foo", "bar"]);
-    expect(joinIgnorePatterns(["^a$", "^b$"])).toBe("^a$|[]|^b$");
+    expect(Settings.ignorePatterns(Settings.Stored.parse({ syncIgnoreRegEx: "^\\.git/|[]|\\.tmp$" }))).toEqual([
+      "^\\.git/",
+      "\\.tmp$",
+    ]);
+    expect(Settings.ignorePatterns(Settings.Stored.parse({ syncIgnoreRegEx: "foo\n\n  bar  \n" }))).toEqual([
+      "foo",
+      "bar",
+    ]);
+    expect(Settings.joinIgnorePatterns(["^a$", "^b$"])).toBe("^a$|[]|^b$");
   });
 });

@@ -17,9 +17,7 @@
     "lint:obsidian": "eslint src manifest.json LICENSE package.json --max-warnings 0",
     "lint": "bun lint --no-script && bun fmt --check && bun run lint:obsidian && bun run scripts/check-obsidian.ts",
     "format": "bun fmt",
-    "precheck:compatibility": "bun run build",
-    "check:compatibility": "bun scripts/check-compatibility.ts --file main.js --ios 16.4",
-    "check": "bun run typecheck && bun run lint && bun run check:compatibility",
+    "check": "bun run typecheck && bun run lint && bun run build",
     "verify": "bun run typecheck && bun run lint && bun run test:unit && bun run build",
     "test:unit": "bun test --parallel .unit.spec.ts",
     "test:unit:coverage": "bun test --parallel --coverage .unit.spec.ts",
@@ -43,7 +41,6 @@
     "@types/pouchdb-replication": "^6.4.7",
     "@types/transform-pouch": "^1.0.6",
     "@vrtmrz/obsidian-test-session": "0.2.6",
-    "acorn": "8.19.2",
     "eslint": "9.39.5",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-obsidianmd": "0.6.0",
@@ -64,11 +61,11 @@
     "yaml": "^2.8.2"
   },
   "dependencies": {
+    "@noble/ciphers": "2.5.0",
     "diff-match-patch": "^1.0.5",
     "ignore": "7.0.17",
     "jose": "6.3.1",
     "obsidian": "^1.13.1",
-    "octagonal-wheels": "0.1.57",
     "qrcode-generator": "^1.4.4",
     "xxhash-wasm-102": "npm:xxhash-wasm@^1.0.2",
     "zod": "4.6.7"

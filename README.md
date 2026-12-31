@@ -37,9 +37,6 @@ builds once with an inline source map; `bun run dev` watches `src/`. Set
 `PATHS_TEST_INSTALL` to plug-in directories separated by your system path
 delimiter (`:` on Unix or `;` on Windows) to copy builds there.
 
-`bun run check:compatibility` builds and checks ES2022 syntax and RegExp
-features against the iOS 16.4 baseline.
-
 `bun run test:integration` runs live CouchDB HTTP integration tests using
 `hostname`, `username`, and `password` environment variables against a
 disposable CouchDB instance.

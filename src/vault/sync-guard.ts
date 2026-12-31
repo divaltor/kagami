@@ -1,60 +1,68 @@
-export type SyncGuardState =
+export * as SyncGuard from "@/vault/sync-guard";
+
+export type State =
   | { readonly status: "disabled" }
   | { readonly status: "armed"; readonly recentDeletes: readonly string[] }
   | { readonly status: "tripped"; readonly deletedPaths: readonly string[] }
   | { readonly status: "bypassed" };
 
-export class SyncGuard {
-  private state: SyncGuardState;
+export interface Config {
+  readonly enabled: boolean;
+  readonly minimumFiles: number;
+}
+
+export class Guard {
+  private config: Config;
+  private current: State;
 
   constructor(
-    private enabled: boolean,
-    private minimumFiles: number,
-    private readonly onTripped?: (deletedPaths: readonly string[]) => void,
+    config: Config,
+    private readonly onTripped: (deletedPaths: readonly string[]) => void,
   ) {
-    this.state = enabled ? { status: "armed", recentDeletes: [] } : { status: "disabled" };
+    this.config = config;
+    this.current = initial(config);
   }
 
-  get currentState(): SyncGuardState {
-    return this.state;
+  get state(): State {
+    return this.current;
   }
 
-  configure(enabled: boolean, minimumFiles: number): void {
-    this.enabled = enabled;
-    this.minimumFiles = Math.max(1, minimumFiles);
-    if (!enabled) {
-      this.state = { status: "disabled" };
-    } else if (this.state.status === "disabled") {
-      this.state = { status: "armed", recentDeletes: [] };
-    }
+  configure(next: Config): void {
+    this.config = next;
+    if (!next.enabled) this.current = { status: "disabled" };
+    else if (this.current.status === "disabled") this.current = initial(next);
   }
 
   recordDeletion(path: string): boolean {
-    switch (this.state.status) {
+    switch (this.current.status) {
       case "disabled":
       case "bypassed":
         return true;
       case "tripped":
-        this.state = { status: "tripped", deletedPaths: [...this.state.deletedPaths, path] };
+        this.current = { status: "tripped", deletedPaths: [...this.current.deletedPaths, path] };
         return false;
       case "armed": {
-        const next = [...this.state.recentDeletes, path];
-        if (next.length >= this.minimumFiles) {
-          this.state = { status: "tripped", deletedPaths: next };
-          this.onTripped?.(next);
-          return false;
+        const recentDeletes = [...this.current.recentDeletes, path];
+        if (recentDeletes.length < Math.max(1, this.config.minimumFiles)) {
+          this.current = { status: "armed", recentDeletes };
+          return true;
         }
-        this.state = { status: "armed", recentDeletes: next };
-        return true;
+        this.current = { status: "tripped", deletedPaths: recentDeletes };
+        this.onTripped(recentDeletes);
+        return false;
       }
     }
   }
 
   bypass(): void {
-    this.state = { status: "bypassed" };
+    this.current = { status: "bypassed" };
   }
 
   reset(): void {
-    this.state = this.enabled ? { status: "armed", recentDeletes: [] } : { status: "disabled" };
+    this.current = initial(this.config);
   }
+}
+
+function initial(config: Config): State {
+  return config.enabled ? { status: "armed", recentDeletes: [] } : { status: "disabled" };
 }

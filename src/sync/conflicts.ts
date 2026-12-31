@@ -1,179 +1,152 @@
 import DiffMatchPatch from "diff-match-patch";
-import type { ConflictPolicy } from "@/domain/settings";
-import type { ConflictChoice, NoteDoc } from "@/domain/types";
-import type { LocalDB, LocalDbConfig, LocalFileContent, LocalFilePayload } from "@/storage/local-db";
+import type { CouchDoc } from "@/domain/couch-doc";
+import type { Settings } from "@/domain/settings";
+import type { LocalDb } from "@/storage/local-db";
+import { PathCodec } from "@/storage/path-codec";
 
-export interface ConflictContext {
+export * as Conflicts from "@/sync/conflicts";
+
+export type Choice =
+  | { readonly kind: "keep-local" }
+  | { readonly kind: "keep-remote" }
+  | { readonly kind: "use-merged"; readonly content: string }
+  | { readonly kind: "keep-both"; readonly content: string }
+  | { readonly kind: "cancel" };
+
+export interface Context {
   readonly path: string;
-  readonly localDoc: NoteDoc;
-  readonly remoteDoc: NoteDoc;
-  readonly localText?: string;
-  readonly remoteText?: string;
-  readonly isBinary: boolean;
+  readonly local: CouchDoc.Note;
+  readonly remote: CouchDoc.Note;
+  readonly content:
+    | { readonly kind: "text"; readonly local: string; readonly remote: string }
+    | { readonly kind: "binary" };
 }
 
-export type ConflictPrompt = (context: ConflictContext) => Promise<ConflictChoice>;
+export type Prompt = (context: Context) => Promise<Choice>;
 
-export type ConflictResolutionResult =
-  | { readonly status: "none" }
-  | { readonly status: "resolved"; readonly winningText?: string; readonly winner: "local" | "remote" | "merged" }
-  | { readonly status: "postponed" };
+export type Result = { readonly status: "none" } | { readonly status: "resolved" } | { readonly status: "postponed" };
 
-export function tryAutoMergeText(baseText: string, localText: string, remoteText: string): string | undefined {
-  if (localText === remoteText) return localText;
-  const dmp = new DiffMatchPatch();
-  const patches = dmp.patch_make(baseText, remoteText);
-  const [merged, results] = dmp.patch_apply(patches, localText);
-  for (const applied of results) {
-    if (!applied) return undefined;
-  }
-  return merged;
-}
+const KEEP_LOCAL: Choice = { kind: "keep-local" };
 
-export function concatConflictText(path: string, localText: string, remoteText: string): string {
-  return `${localText}\n\n<!-- Conflict in ${path} -->\n\n${remoteText}`;
-}
-
-interface LoadedConflictPair {
-  readonly winning: NoteDoc & { readonly _rev: string };
-  readonly remoteDoc: NoteDoc;
+interface Pair {
+  readonly path: string;
+  readonly winning: CouchDoc.Note & { readonly _rev: string };
+  readonly remote: CouchDoc.Note;
   readonly conflictRev: string;
-  readonly path: string;
-  readonly localContent: LocalFileContent;
-  readonly remoteContent: LocalFileContent;
+  readonly localContent: LocalDb.Content;
+  readonly remoteContent: LocalDb.Content;
 }
 
-interface MutableConflictContext {
-  path: string;
-  localDoc: NoteDoc;
-  remoteDoc: NoteDoc;
-  isBinary: boolean;
-  localText?: string;
-  remoteText?: string;
+export function merge(base: string, local: string, remote: string): string | null {
+  if (local === remote) return local;
+  const dmp = new DiffMatchPatch();
+  const [merged, applied] = dmp.patch_apply(dmp.patch_make(base, remote), local);
+  return applied.every(Boolean) ? merged : null;
 }
 
-function buildConflictContext(pair: LoadedConflictPair): ConflictContext {
-  const isBinary = pair.localContent.kind === "binary" || pair.remoteContent.kind === "binary";
-  const ctx: MutableConflictContext = {
-    path: pair.path,
-    localDoc: pair.winning,
-    remoteDoc: pair.remoteDoc,
-    isBinary,
-  };
-  if (pair.localContent.kind === "text") ctx.localText = pair.localContent.text;
-  if (pair.remoteContent.kind === "text") ctx.remoteText = pair.remoteContent.text;
-  return ctx;
+export function concat(path: string, local: string, remote: string): string {
+  return `${local}\n\n<!-- Conflict in ${path} -->\n\n${remote}`;
 }
 
-export class ConflictResolver {
+export class Resolver {
   constructor(
-    private readonly db: LocalDB,
-    private readonly promptUser: ConflictPrompt,
+    private readonly db: LocalDb.Store,
+    private readonly prompt: Prompt,
   ) {}
 
-  private async loadConflictPair(docId: string): Promise<LoadedConflictPair | "none" | "postponed"> {
-    const winning = await this.db.getNoteById(docId, true);
+  async resolve(docId: string, policy: Settings.ConflictPolicy): Promise<Result> {
+    const loaded = await this.load(docId);
+    if (loaded.status !== "loaded") return loaded;
+    const pair = loaded.pair;
+    const pairTexts = texts(pair);
+    const same = pairTexts !== null && pairTexts.local === pairTexts.remote;
+    return await this.apply(pair, same ? KEEP_LOCAL : await this.choose(policy, pair));
+  }
+
+  private async load(
+    docId: string,
+  ): Promise<{ readonly status: "loaded"; readonly pair: Pair } | { readonly status: "none" | "postponed" }> {
+    const winning = await this.db.getNote(docId, { conflicts: true });
     const conflictRev = winning?._conflicts?.[0];
-    if (winning === undefined || winning._rev === undefined || conflictRev === undefined) return "none";
-    const remoteDoc = await this.db.getRevision(docId, conflictRev);
-    if (remoteDoc === undefined) return "none";
-    const localContent = await this.db.readNoteContent(winning);
-    const remoteContent = await this.db.readNoteContent(remoteDoc);
-    if (localContent.kind === "missing-chunks" || remoteContent.kind === "missing-chunks") return "postponed";
-    return {
+    if (winning?._rev === undefined || conflictRev === undefined) return { status: "none" };
+    const remote = await this.db.getNote(docId, { rev: conflictRev });
+    if (remote === null) return { status: "none" };
+    const localContent = await this.db.readContent(winning);
+    const remoteContent = await this.db.readContent(remote);
+    if (localContent.kind === "missing-chunks" || remoteContent.kind === "missing-chunks") {
+      return { status: "postponed" };
+    }
+    const pair = {
+      path: PathCodec.fromNote(winning),
       winning: { ...winning, _rev: winning._rev },
-      remoteDoc,
+      remote,
       conflictRev,
-      path: this.db.getPathForDoc(winning),
       localContent,
       remoteContent,
     };
+    return { status: "loaded", pair };
   }
 
-  async resolveIfConflicted(
-    docId: string,
-    policy: ConflictPolicy,
-    config: LocalDbConfig,
-  ): Promise<ConflictResolutionResult> {
-    const loaded = await this.loadConflictPair(docId);
-    if (loaded === "none") return { status: "none" };
-    if (loaded === "postponed") return { status: "postponed" };
-
-    if (
-      loaded.localContent.kind === "text" &&
-      loaded.remoteContent.kind === "text" &&
-      loaded.localContent.text === loaded.remoteContent.text
-    ) {
-      await this.db.resolveConflict(docId, loaded.winning._rev, [loaded.conflictRev]);
-      return { status: "resolved", winningText: loaded.localContent.text, winner: "local" };
-    }
-
-    const choice = await this.chooseResolution(policy, loaded);
-    return await this.applyChoice(docId, loaded, choice, config);
-  }
-
-  private async tryThreeWayMerge(pair: LoadedConflictPair): Promise<string | undefined> {
-    if (pair.localContent.kind !== "text" || pair.remoteContent.kind !== "text") return undefined;
-    const ancestor = await this.db.findCommonAncestorDoc(pair.winning._id, pair.winning._rev, pair.conflictRev);
-    if (ancestor === undefined) return undefined;
-    const baseContent = await this.db.readNoteContent(ancestor);
-    if (baseContent.kind !== "text") return undefined;
-    return tryAutoMergeText(baseContent.text, pair.localContent.text, pair.remoteContent.text);
-  }
-
-  private async chooseResolution(policy: ConflictPolicy, pair: LoadedConflictPair): Promise<ConflictChoice> {
-    const ctx = buildConflictContext(pair);
+  private async choose(policy: Settings.ConflictPolicy, pair: Pair): Promise<Choice> {
     switch (policy) {
       case "newer":
-        return ctx.remoteDoc.mtime > ctx.localDoc.mtime ? { kind: "keep-remote" } : { kind: "keep-local" };
+        return pair.remote.mtime > pair.winning.mtime ? { kind: "keep-remote" } : KEEP_LOCAL;
       case "auto-merge": {
-        const merged = await this.tryThreeWayMerge(pair);
-        if (merged !== undefined) return { kind: "use-merged", content: merged };
-        return await this.promptUser(ctx);
+        const merged = await this.threeWayMerge(pair);
+        return merged === null ? await this.prompt(context(pair)) : { kind: "use-merged", content: merged };
       }
       case "ask":
-        return await this.promptUser(ctx);
+        return await this.prompt(context(pair));
     }
   }
 
-  private async applyChoice(
-    docId: string,
-    pair: LoadedConflictPair,
-    choice: ConflictChoice,
-    config: LocalDbConfig,
-  ): Promise<ConflictResolutionResult> {
+  private async threeWayMerge(pair: Pair): Promise<string | null> {
+    const pairTexts = texts(pair);
+    if (pairTexts === null) return null;
+    const ancestor = await this.db.commonAncestor(pair.winning._id, pair.winning._rev, pair.conflictRev);
+    if (ancestor === null) return null;
+    const base = await this.db.readContent(ancestor);
+    return base.kind === "text" ? merge(base.text, pairTexts.local, pairTexts.remote) : null;
+  }
+
+  private async apply(pair: Pair, choice: Choice): Promise<Result> {
+    const resolveWith = async (replacement: LocalDb.File | null) => {
+      await this.db.resolveConflict(pair.winning._id, pair.winning._rev, [pair.conflictRev], replacement);
+      return { status: "resolved" } as const;
+    };
     switch (choice.kind) {
       case "cancel":
         return { status: "postponed" };
       case "keep-local":
-        await this.db.resolveConflict(docId, pair.winning._rev, [pair.conflictRev]);
-        return { status: "resolved", winner: "local" };
-      case "keep-remote": {
-        const payload: LocalFilePayload = {
+        return await resolveWith(null);
+      case "keep-remote":
+        return await resolveWith({
           path: pair.path,
-          ctime: pair.remoteDoc.ctime,
-          mtime: pair.remoteDoc.mtime,
-          size: pair.remoteDoc.size,
+          ctime: pair.remote.ctime,
+          mtime: pair.remote.mtime,
+          size: pair.remote.size,
           content: pair.remoteContent,
-        };
-        await this.db.resolveConflict(docId, pair.winning._rev, [pair.conflictRev], { payload, config });
-        if (pair.remoteContent.kind === "text") {
-          return { status: "resolved", winner: "remote", winningText: pair.remoteContent.text };
-        }
-        return { status: "resolved", winner: "remote" };
-      }
+        });
       case "use-merged":
-      case "keep-both": {
-        const payload: LocalFilePayload = {
+      case "keep-both":
+        return await resolveWith({
           path: pair.path,
-          ctime: Math.min(pair.winning.ctime, pair.remoteDoc.ctime),
+          ctime: Math.min(pair.winning.ctime, pair.remote.ctime),
           mtime: Date.now(),
           size: new TextEncoder().encode(choice.content).byteLength,
           content: { kind: "text", text: choice.content },
-        };
-        await this.db.resolveConflict(docId, pair.winning._rev, [pair.conflictRev], { payload, config });
-        return { status: "resolved", winningText: choice.content, winner: "merged" };
-      }
+        });
     }
   }
+}
+
+function context(pair: Pair): Context {
+  const pairTexts = texts(pair);
+  const content = pairTexts === null ? { kind: "binary" as const } : { kind: "text" as const, ...pairTexts };
+  return { path: pair.path, local: pair.winning, remote: pair.remote, content };
+}
+
+function texts(pair: Pair): { readonly local: string; readonly remote: string } | null {
+  if (pair.localContent.kind !== "text" || pair.remoteContent.kind !== "text") return null;
+  return { local: pair.localContent.text, remote: pair.remoteContent.text };
 }

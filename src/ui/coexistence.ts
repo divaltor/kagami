@@ -1,42 +1,40 @@
+import type { App } from "obsidian";
 import { z } from "zod";
-import type { App } from "@/deps";
 
-export const OFFICIAL_LIVESYNC_PLUGIN_ID = "obsidian-livesync";
+export * as Coexistence from "@/ui/coexistence";
 
-const pluginManagerSchema = z.looseObject({
-  enabledPlugins: z.instanceof(Set).optional(),
-  disablePluginAndSave: z.unknown().optional(),
-  unloadPlugin: z.unknown().optional(),
+const LIVESYNC_PLUGIN_ID = "obsidian-livesync";
+
+type PluginAction = (id: string) => Promise<void> | void;
+
+const PluginAction = z.custom<PluginAction>(isPluginAction);
+
+const AppWithPlugins = z.looseObject({
+  plugins: z.looseObject({
+    enabledPlugins: z.instanceof(Set).optional(),
+    disablePluginAndSave: PluginAction.optional(),
+    unloadPlugin: PluginAction.optional(),
+  }),
 });
 
-const appWithPluginsSchema = z.looseObject({
-  plugins: pluginManagerSchema.optional(),
-});
+export function isLiveSyncEnabled(app: App): boolean {
+  const parsed = AppWithPlugins.safeParse(app);
+  return parsed.success && parsed.data.plugins.enabledPlugins?.has(LIVESYNC_PLUGIN_ID) === true;
+}
 
-function isPluginAction(value: unknown): value is (id: string) => Promise<void> | void {
+export async function disableLiveSync(app: App): Promise<boolean> {
+  const parsed = AppWithPlugins.safeParse(app);
+  if (!parsed.success) return false;
+  const plugins = parsed.data.plugins;
+  if (plugins.disablePluginAndSave !== undefined) {
+    await plugins.disablePluginAndSave(LIVESYNC_PLUGIN_ID);
+    return true;
+  }
+  if (plugins.unloadPlugin === undefined) return false;
+  await plugins.unloadPlugin(LIVESYNC_PLUGIN_ID);
+  return true;
+}
+
+function isPluginAction(value: unknown): value is PluginAction {
   return typeof value === "function";
-}
-
-function getPluginManager(app: App | undefined) {
-  const parsed = appWithPluginsSchema.safeParse(app);
-  return parsed.success ? parsed.data.plugins : undefined;
-}
-
-export function isOfficialLiveSyncEnabled(app: App | undefined): boolean {
-  const enabled = getPluginManager(app)?.enabledPlugins;
-  return enabled !== undefined && enabled.has(OFFICIAL_LIVESYNC_PLUGIN_ID);
-}
-
-export async function disableOfficialLiveSync(app: App | undefined): Promise<boolean> {
-  const manager = getPluginManager(app);
-  if (manager === undefined) return false;
-  if (isPluginAction(manager.disablePluginAndSave)) {
-    await manager.disablePluginAndSave(OFFICIAL_LIVESYNC_PLUGIN_ID);
-    return true;
-  }
-  if (isPluginAction(manager.unloadPlugin)) {
-    await manager.unloadPlugin(OFFICIAL_LIVESYNC_PLUGIN_ID);
-    return true;
-  }
-  return false;
 }
