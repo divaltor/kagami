@@ -1,10 +1,10 @@
 {
   "id": "kagami",
   "name": "Kagami",
-  "version": "1.0.59",
+  "version": "1.0.0",
   "minAppVersion": "1.13.2",
   "description": "Self-hosted CouchDB vault synchronisation with end-to-end encryption. Disable other sync plugins to avoid content duplication.",
-  "author": "vorotamoroz",
-  "authorUrl": "https://github.com/vrtmrz",
+  "author": "divaltor",
+  "authorUrl": "https://github.com/divaltor",
   "isDesktopOnly": false
 }

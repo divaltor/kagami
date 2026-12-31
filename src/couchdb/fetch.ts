@@ -22,22 +22,21 @@ export function collectRequestHeaders(input: string | Request, init?: RequestIni
 export function createCouchFetch(
   auth: CouchAuth,
   customHeadersRaw: string,
-  useRequestApi: boolean,
+  _useRequestApi: boolean,
   authProvider = new CouchAuthProvider(),
 ): FetchLike {
   const customHeaders = parseCustomHeaders(customHeadersRaw);
-  const transport: FetchLike =
-    useRequestApi && requestApiTransport !== undefined
-      ? requestApiTransport
-      : async (req, init) => await globalThis.fetch(req, init);
 
   return async (input, init) => {
+    if (requestApiTransport === undefined) {
+      throw new Error("No HTTP transport registered. Call setRequestApiTransport() before making CouchDB requests.");
+    }
     const headers = collectRequestHeaders(input, init);
     for (const [key, value] of customHeaders.entries()) {
       headers.set(key, value);
     }
     const authHeader = await authProvider.getAuthorizationHeader(auth);
     if (authHeader.length > 0) headers.set("authorization", authHeader);
-    return await transport(input, { ...init, headers });
+    return await requestApiTransport(input, { ...init, headers });
   };
 }

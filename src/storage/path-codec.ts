@@ -39,7 +39,7 @@ function hasControlCharacter(value: string): boolean {
 async function sha256Hex(input: string): Promise<string> {
   const cached = sha256Cache.get(input);
   if (cached !== undefined) return cached;
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   const hex = bytesToHex(new Uint8Array(digest));
   if (sha256Cache.size >= MAX_SHA_CACHE) sha256Cache.clear();
   sha256Cache.set(input, hex);

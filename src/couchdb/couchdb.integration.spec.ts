@@ -16,10 +16,12 @@ import {
   testCouchConnection,
   writeRemoteLockState,
 } from "./client";
+import { setRequestApiTransport } from "./fetch";
 import { CouchReplicator } from "./replicator";
 import type { ReplicatorCallbacks } from "./replicator";
 
 PouchDB.plugin(MemoryAdapter);
+setRequestApiTransport(async (input, init) => await fetch(input, init));
 
 interface CouchEnv {
   readonly uri: string;

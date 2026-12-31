@@ -1,7 +1,8 @@
 {
   "name": "kagami",
-  "version": "1.0.59",
-  "description": "Reflect your vault changes to some other devices immediately. Please make sure to disable other synchronize solutions to avoid content corruption or duplication.",
+  "version": "1.0.0",
+  "description": "Self-hosted CouchDB vault synchronisation with end-to-end encryption.",
+  "repository": "https://github.com/divaltor/kagami",
   "main": "main.js",
   "type": "module",
   "packageManager": "bun@1.5.0",
@@ -13,7 +14,7 @@
     "build": "bun scripts/build.ts production",
     "buildDev": "bun scripts/build.ts",
     "typecheck": "bun check --no-script",
-    "lint:obsidian": "eslint src --max-warnings 0",
+    "lint:obsidian": "eslint src manifest.json LICENSE package.json --max-warnings 0",
     "lint": "bun lint --no-script && bun fmt --check && bun run lint:obsidian && bun run scripts/check-obsidian.ts",
     "format": "bun fmt",
     "precheck:compatibility": "bun run build",
@@ -27,7 +28,7 @@
     "version": "bun scripts/version-bump.ts && bun fmt manifest.json versions.json && git add manifest.json versions.json"
   },
   "keywords": [],
-  "author": "vorotamoroz",
+  "author": "divaltor",
   "license": "MIT",
   "devDependencies": {
     "@emnapi/core": "1.11.1",

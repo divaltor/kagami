@@ -89,7 +89,7 @@ export async function ensureRemoteSalt(remote: PouchDB.Database<CouchDoc>): Prom
     const status = statusErrorSchema.safeParse(error);
     if (!status.success || !isNotFoundStatus(status.data.status)) throw error;
     const salt = new Uint8Array(new ArrayBuffer(32));
-    globalThis.crypto.getRandomValues(salt);
+    crypto.getRandomValues(salt);
     const doc: SyncParamsDoc = {
       _id: REMOTE_SYNC_PARAMS_DOC_ID,
       type: "sync-parameters",

@@ -35,14 +35,14 @@ export function isValidIdKey(key: string): boolean {
 
 export async function deriveIdKey(source: string): Promise<string> {
   if (source.length === 0) throw new Error("An ID source is required.");
-  const keyMaterial = await globalThis.crypto.subtle.importKey(
+  const keyMaterial = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(source.normalize("NFC")),
     "PBKDF2",
     false,
     ["deriveBits"],
   );
-  const bits = await globalThis.crypto.subtle.deriveBits(
+  const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt: SOURCE_SALT, iterations: SOURCE_ITERATIONS },
     keyMaterial,
     256,
@@ -70,36 +70,26 @@ export async function deriveOrImportIdKey(input: string): Promise<string> {
 
 export async function computeKeyedDocumentId(key: string, normalisedPath: string): Promise<string> {
   if (!HEX_KEY_RE.test(key)) throw new Error(INVALID_ID_KEY_MSG);
-  const hmacKey = await globalThis.crypto.subtle.importKey(
-    "raw",
-    hexToBytes(key),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
+  const hmacKey = await crypto.subtle.importKey("raw", hexToBytes(key), { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
   const payload = new TextEncoder().encode(`self-hosted-livesync:id-v1:document\0${normalisedPath}`);
-  const digest = await globalThis.crypto.subtle.sign("HMAC", hmacKey, payload);
+  const digest = await crypto.subtle.sign("HMAC", hmacKey, payload);
   return bytesToHex(new Uint8Array(digest));
 }
 
 export async function createKeyedChunkIdGenerator(key: string): Promise<(piece: string) => Promise<string>> {
   if (!HEX_KEY_RE.test(key)) throw new Error(INVALID_ID_KEY_MSG);
-  const masterKey = await globalThis.crypto.subtle.importKey(
-    "raw",
-    hexToBytes(key),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const derived = await globalThis.crypto.subtle.sign("HMAC", masterKey, CHUNK_KEY_CONTEXT);
-  const chunkKey = await globalThis.crypto.subtle.importKey("raw", derived, { name: "HMAC", hash: "SHA-256" }, false, [
+  const masterKey = await crypto.subtle.importKey("raw", hexToBytes(key), { name: "HMAC", hash: "SHA-256" }, false, [
     "sign",
   ]);
+  const derived = await crypto.subtle.sign("HMAC", masterKey, CHUNK_KEY_CONTEXT);
+  const chunkKey = await crypto.subtle.importKey("raw", derived, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const xxhash = await xxhashFactory();
   const encoder = new TextEncoder();
   return async (piece: string) => {
     const digest = xxhash.h64(piece).toString(16).padStart(16, "0");
-    const sig = await globalThis.crypto.subtle.sign("HMAC", chunkKey, encoder.encode(CHUNK_ID_PREFIX + digest));
+    const sig = await crypto.subtle.sign("HMAC", chunkKey, encoder.encode(CHUNK_ID_PREFIX + digest));
     return bytesToHex(new Uint8Array(sig));
   };
 }
