@@ -2,6 +2,37 @@
   margin-bottom: var(--size-4-4);
 }
 
+/* Obsidian 1.16+ defaults .setting-item to flex-start, leaving labels above taller controls. */
+.kagami-settings .setting-item:not(.setting-item-heading),
+.kagami-setting-group .setting-item:not(.setting-item-heading) {
+  align-items: center;
+}
+
+.kagami-settings .setting-item-info,
+.kagami-setting-group .setting-item-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+@container (max-width: 400px) {
+  .kagami-settings
+    .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading, .mod-list *)),
+  .kagami-setting-group
+    .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading, .mod-list *)) {
+    align-items: flex-start;
+  }
+}
+
+body.is-phone
+  .kagami-settings
+  .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading)),
+body.is-phone
+  .kagami-setting-group
+  .setting-item:not(:is(.mod-toggle, .mod-stepper, .mod-navigable, .mod-action, .setting-item-heading)) {
+  align-items: flex-start;
+}
+
 .kagami-password-wrap {
   position: relative;
   display: flex;
