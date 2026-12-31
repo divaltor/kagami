@@ -32,7 +32,7 @@ bun run check
 bun run test:unit
 ```
 
-`bun run build` produces a minified CommonJS `main.js`. `bun run buildDev`
+`bun run build` produces a minified CommonJS `main.js`. `bun run build:dev`
 builds once with an inline source map; `bun run dev` watches `src/`. Set
 `PATHS_TEST_INSTALL` to plug-in directories separated by your system path
 delimiter (`:` on Unix or `;` on Windows) to copy builds there.

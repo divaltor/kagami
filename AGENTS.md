@@ -81,7 +81,7 @@ Use Bun 1.5.0 or later and `bun install --frozen-lockfile`.
 - Run `bun run check` for type checking, lint, formatting, Obsidian checks, and
   the production build.
 - Run `bun run test:unit`; use `bun run test:unit:coverage` when coverage is needed.
-- Run `bun run build` for production, `bun run buildDev` for a single development
+- Run `bun run build` for production, `bun run build:dev` for a single development
   build, or `bun run dev` to watch `src/`.
 - Format changed files with `bun fmt <paths>`.
 - Run focused integration or real-Obsidian tests when the changed boundary
