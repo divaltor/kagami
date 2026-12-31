@@ -1,6 +1,6 @@
 {
   "name": "kagami",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Self-hosted CouchDB vault synchronisation with end-to-end encryption.",
   "repository": "https://github.com/divaltor/kagami",
   "main": "main.js",
@@ -31,16 +31,12 @@
   "author": "divaltor",
   "license": "MIT",
   "devDependencies": {
-    "@emnapi/core": "1.11.1",
-    "@emnapi/runtime": "1.11.1",
     "@interfere/landmines": "0.1.1",
     "@types/bun": "1.5.0",
     "@types/diff-match-patch": "^1.0.36",
-    "@types/markdown-it": "^14.1.2",
     "@types/node": "^24.10.13",
     "@types/pouchdb": "^6.4.2",
     "@types/pouchdb-adapter-http": "^6.1.6",
-    "@types/pouchdb-adapter-idb": "^6.1.7",
     "@types/pouchdb-browser": "^6.1.5",
     "@types/pouchdb-core": "^7.0.15",
     "@types/pouchdb-mapreduce": "^6.1.10",
@@ -52,41 +48,25 @@
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-obsidianmd": "0.6.0",
     "eslint-plugin-sonarjs": "4.2.3",
-    "events": "^3.3.0",
-    "fake-indexeddb": "6.2.5",
-    "globals": "^14.0.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.96.0",
     "oxlint-tsgolint": "7.0.2009",
     "playwright": "^1.58.2",
     "pouchdb-adapter-http": "^9.0.0",
-    "pouchdb-adapter-idb": "^9.0.0",
     "pouchdb-adapter-indexeddb": "^9.0.0",
     "pouchdb-adapter-memory": "^9.0.0",
     "pouchdb-core": "^9.0.0",
-    "pouchdb-errors": "^9.0.0",
-    "pouchdb-find": "^9.0.0",
     "pouchdb-mapreduce": "^9.0.0",
-    "pouchdb-merge": "^9.0.0",
     "pouchdb-replication": "^9.0.0",
-    "pouchdb-utils": "^9.0.0",
     "transform-pouch": "^2.0.0",
     "typescript": "6.0.3",
     "ultracite": "8.3.2",
     "yaml": "^2.8.2"
   },
   "dependencies": {
-    "@vrtmrz/browser-ui-kit": "0.1.0",
-    "@vrtmrz/obsidian-plugin-kit": "0.1.7",
-    "@vrtmrz/ui-interactions": "0.1.2",
-    "@vrtmrz/value-store": "0.2.1",
     "diff-match-patch": "^1.0.5",
-    "fflate": "^0.8.2",
-    "idb": "^8.0.3",
     "ignore": "7.0.17",
     "jose": "6.3.1",
-    "markdown-it": "^14.3.3",
-    "minimatch": "^11.0.10",
     "obsidian": "^1.13.1",
     "octagonal-wheels": "0.1.57",
     "qrcode-generator": "^1.4.4",
@@ -105,13 +85,13 @@
     },
     "eslint-plugin-n/minimatch": "11.0.28",
     "eslint": {
-      "minimatch": "$minimatch"
+      "minimatch": "11.0.28"
     },
     "@eslint/config-array": {
-      "minimatch": "$minimatch"
+      "minimatch": "11.0.28"
     },
     "@eslint/eslintrc": {
-      "minimatch": "$minimatch"
+      "minimatch": "11.0.28"
     }
   }
 }

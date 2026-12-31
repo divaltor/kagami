@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { setRequestApiTransport } from "@/couchdb/fetch";
 import { Notice, Plugin, TFile } from "@/deps";
+import type { App } from "@/deps";
 import { DEFAULT_KAGAMI_SETTINGS, parseSettings } from "@/domain/settings";
 import type { KagamiSettings } from "@/domain/settings";
 import { KAGAMI_SETUP_PROTOCOL, LEGACY_SETUP_PROTOCOL } from "@/domain/types";
@@ -20,14 +21,15 @@ import { ObsidianVaultIO } from "@/vault/vault-io";
 z.config({ jitless: true });
 
 const DEVICE_ID_STORAGE_KEY = "kagami-device-id";
+const deviceIdSchema = z.string().min(1);
 const rawDataSchema = z.looseObject({}).nullable().optional().catch(undefined);
 
-function getOrCreateDeviceId(): string {
+function getOrCreateDeviceId(app: App): string {
   try {
-    const existing = window.localStorage.getItem(DEVICE_ID_STORAGE_KEY);
-    if (existing !== null && existing.length > 0) return existing;
+    const existing = deviceIdSchema.safeParse(app.loadLocalStorage(DEVICE_ID_STORAGE_KEY));
+    if (existing.success) return existing.data;
     const created = crypto.randomUUID();
-    window.localStorage.setItem(DEVICE_ID_STORAGE_KEY, created);
+    app.saveLocalStorage(DEVICE_ID_STORAGE_KEY, created);
     return created;
   } catch {
     return crypto.randomUUID();
@@ -278,7 +280,7 @@ export default class KagamiPlugin extends Plugin {
         db,
         vault: vaultIo,
         logs: this.logs,
-        deviceId: getOrCreateDeviceId(),
+        deviceId: getOrCreateDeviceId(this.app),
         promptConflict: async (ctx) => await openConflictModal(this.app, ctx),
         onSyncGuardTripped: (paths) => {
           this.guardOverlay?.show(paths.length);
