@@ -1,9 +1,9 @@
 import { evalObsidianJson } from "./cli.ts";
 import { SERVICE_CONTEXT_MEMBERS } from "../../contracts/service-context.ts";
 import { DATABASE_COMPATIBILITY_VERSION_KEY } from "../../../src/service-features/compatibility-review.evaluation.ts";
-import { CURRENT_SETTING_VERSION } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
-import { type ObsidianLiveSyncSettings, VER } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { upsertRemoteConfigurationInPlace } from "@vrtmrz/livesync-commonlib/remote-configurations";
+import { CURRENT_SETTING_VERSION } from "@lib/common/models/setting.const";
+import { type ObsidianLiveSyncSettings, VER } from "@lib/common/types";
+import { upsertRemoteConfigurationInPlace } from "@lib/remote-configurations";
 import type { CouchDbConfig } from "./couchdb.ts";
 import { withObsidianPage } from "./ui.ts";
 

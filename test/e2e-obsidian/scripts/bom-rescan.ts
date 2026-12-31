@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { DoctorRegulation } from "@lib/common/config-for-doc";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {

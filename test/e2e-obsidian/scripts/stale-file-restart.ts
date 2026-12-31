@@ -1,4 +1,4 @@
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { DoctorRegulation } from "@lib/common/config-for-doc";
 import { createHash } from "node:crypto";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";

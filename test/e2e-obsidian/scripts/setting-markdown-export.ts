@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { REMOTE_MINIO } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { deriveIdKey } from "@vrtmrz/livesync-commonlib/settings";
+import { REMOTE_MINIO } from "@lib/common/types";
+import { deriveIdKey } from "@lib/settings";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import { assertEqual } from "../runner/live-sync-workflow.ts";

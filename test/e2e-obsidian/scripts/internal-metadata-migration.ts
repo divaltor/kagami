@@ -1,13 +1,10 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
-import {
-  FlagFilesHumanReadable,
-  FlagFilesOriginal,
-} from "@vrtmrz/livesync-commonlib/compat/common/models/redflag.const";
-import { VERSIONING_DOCID, type LoadedEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { readContent } from "@vrtmrz/livesync-commonlib/compat/common/utils";
-import { ENCRYPTED_INTERNAL_METADATA_FEATURE } from "@vrtmrz/livesync-commonlib/replication";
+import { DoctorRegulation } from "@lib/common/config-for-doc";
+import { FlagFilesHumanReadable, FlagFilesOriginal } from "@lib/common/models/redflag.const";
+import { VERSIONING_DOCID, type LoadedEntry } from "@lib/common/types";
+import { readContent } from "@lib/common/utils";
+import { ENCRYPTED_INTERNAL_METADATA_FEATURE } from "@lib/replication/index";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

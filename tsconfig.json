@@ -3,27 +3,26 @@
   "compilerOptions": {
     "module": "ESNext",
     "target": "ESNext",
-    "allowJs": true,
-    "noImplicitAny": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
     "moduleResolution": "bundler",
     "esModuleInterop": true,
     "isolatedModules": true,
     "skipLibCheck": true,
     "types": ["node", "bun"],
     "importHelpers": false,
-    "alwaysStrict": true,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "noImplicitOverride": true,
     "noEmit": true,
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "strictBindCallApply": true,
-    "strictFunctionTypes": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@lib/*": ["./packages/livesync-commonlib/src/*"]
+      "@/*": ["./src/*"]
     }
   },
-  "include": ["**/*.ts", "test/**/*.test.ts", "**/*.unit.spec.ts"],
-  "exclude": ["node_modules", "src/**/*.test.ts", "**/_test/**"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"],
+  "exclude": ["node_modules", "test/e2e-obsidian/**"]
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { DoctorRegulation } from "@lib/common/config-for-doc";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

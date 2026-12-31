@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "bun:test";
 
-const stylesheet = readFileSync(fileURLToPath(new URL("../styles.css", import.meta.url)), "utf8");
+const stylesheet = readFileSync(fileURLToPath(new URL("../styles.css", import.meta.url)), "utf-8");
 
 describe("SyncGuard CSS", () => {
   it("closes its bypass rule before the existing status display rules", () => {
@@ -11,8 +11,8 @@ describe("SyncGuard CSS", () => {
     expect(bypassStart).toBeGreaterThanOrEqual(0);
     expect(statusStart).toBeGreaterThan(bypassStart);
     const bypassRule = stylesheet.slice(bypassStart, statusStart);
-    expect(bypassRule).toMatch(/min-height:\s*44px;/);
-    expect(bypassRule).toMatch(/min-width:\s*44px;/);
-    expect(bypassRule).toMatch(/}\s*$/);
+    expect(bypassRule).toMatch(/min-height:\s*44px;/u);
+    expect(bypassRule).toMatch(/min-width:\s*44px;/u);
+    expect(bypassRule).toMatch(/\}\s*$/u);
   });
 });

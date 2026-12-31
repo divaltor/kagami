@@ -7,9 +7,6 @@ if (tsParser === undefined) {
   throw new Error("Could not resolve TypeScript parser from eslint-plugin-obsidianmd.");
 }
 
-// Minimal ESLint config strictly for the 8 type-aware eslint-plugin-obsidianmd rules
-// that `bun lint` cannot execute yet (missing TypeScript `parserServices.program` for JS plugins).
-// Everything else is linted by `bun lint --no-script` (oxlint.config.ts) and `scripts/check-obsidian.ts`.
 export default [
   {
     files: ["src/**/*.ts"],
@@ -32,7 +29,6 @@ export default [
       "obsidianmd/no-view-references-in-plugin": "error",
       "obsidianmd/prefer-create-el": "warn",
       "obsidianmd/prefer-file-manager-trash-file": "warn",
-      // SyncGuardOverlay matches standard DOM elements in unit tests without Obsidian's prototype patch.
       "obsidianmd/prefer-instanceof": "off",
     },
   },

@@ -1,14 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
-import { decodeSettingsFromSetupURI } from "@vrtmrz/livesync-commonlib/setup-uri";
-import { decryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/string-encryption";
-import {
-  REMOTE_COUCHDB,
-  REMOTE_P2P,
-  SETTING_KEY_P2P_DEVICE_NAME,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { $msg } from "../../../src/common/translation.ts";
+import { decodeSettingsFromSetupURI } from "@lib/setup-uri";
+import { decryptString } from "@lib/encryption/string-encryption";
+import { REMOTE_COUCHDB, REMOTE_P2P, SETTING_KEY_P2P_DEVICE_NAME } from "@lib/common/types";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import { createE2eCouchDbPluginData, waitForLiveSyncCoreReady } from "../runner/live-sync-workflow.ts";
 import {
@@ -1153,7 +1148,7 @@ async function verifyGenerateSetupUriDialogue(mode: DialogueMode): Promise<strin
   const closeResult = async () => {
     await withObsidianPage(port, async (page) => {
       const result = modalByTitle(page, "Your Setup URI is ready to be copied");
-      await result.getByRole("button", { name: $msg("Ok"), exact: true }).click({ timeout: uiTimeoutMs });
+      await result.getByRole("button", { name: "Ok", exact: true }).click({ timeout: uiTimeoutMs });
       await result.waitFor({ state: "hidden", timeout: uiTimeoutMs });
     });
   };
@@ -1444,7 +1439,7 @@ async function verifyLogAndReportSurfaces(): Promise<{ log: string; report: stri
       if (!report.includes("# ---- Debug Info Dump ----")) {
         throw new Error("The full-report dialogue did not contain the generated debug report.");
       }
-      await modal.getByRole("button", { name: $msg("Ok"), exact: true }).waitFor({
+      await modal.getByRole("button", { name: "Ok", exact: true }).waitFor({
         state: "visible",
         timeout: uiTimeoutMs,
       });
@@ -1455,7 +1450,7 @@ async function verifyLogAndReportSurfaces(): Promise<{ log: string; report: stri
     const modal = page.locator(".modal-container").filter({
       hasText: "Your Debug info is ready to be copied",
     });
-    await modal.getByRole("button", { name: $msg("Ok"), exact: true }).click({ timeout: uiTimeoutMs });
+    await modal.getByRole("button", { name: "Ok", exact: true }).click({ timeout: uiTimeoutMs });
     await modal.waitFor({ state: "hidden", timeout: uiTimeoutMs });
   });
 

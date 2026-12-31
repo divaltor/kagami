@@ -1,5 +1,4 @@
 import type { Locator, Page } from "playwright";
-import { $msg } from "../../../src/common/translation.ts";
 import { evalObsidianJson } from "./cli.ts";
 import { captureObsidianDialogue, captureObsidianElement, withObsidianPage } from "./ui.ts";
 
@@ -128,7 +127,7 @@ export async function enterSetupURI(
       await setup.locator('input[placeholder^="obsidian://setuplivesync"]').fill(rejected.setupURI);
       await setup.locator('input[name="password"]').fill(rejected.setupPassphrase);
       await setup.getByRole("button", { name: "Test Settings and Continue" }).click({ timeout: uiTimeoutMs });
-      await setup.getByText($msg("Failed to parse Setup-URI."), { exact: false }).waitFor({
+      await setup.getByText("Failed to parse Setup-URI.", { exact: false }).waitFor({
         state: "visible",
         timeout: uiTimeoutMs,
       });
@@ -216,7 +215,7 @@ export async function generateSetupURIFromDevice(
   );
   await withObsidianPage(port, async (page) => {
     const result = modalByTitle(page, resultTitle);
-    await result.getByRole("button", { name: $msg("Ok"), exact: true }).click({ timeout: uiTimeoutMs });
+    await result.getByRole("button", { name: "Ok", exact: true }).click({ timeout: uiTimeoutMs });
     await result.waitFor({ state: "hidden", timeout: uiTimeoutMs });
   });
 

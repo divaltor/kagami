@@ -1,5 +1,6 @@
 import { copyFile, stat, watch } from "node:fs/promises";
 import path from "node:path";
+import { z } from "zod";
 
 const production = process.argv.includes("production") || process.env.BUILD_MODE === "production";
 const watching = process.argv.includes("--watch");
@@ -9,61 +10,16 @@ const installPaths = (process.env.PATHS_TEST_INSTALL ?? "")
   .map((directory) => directory.trim())
   .filter(Boolean);
 
+const versionedJsonSchema = z.looseObject({ version: z.string() });
+
 async function readVersionedJson(filename: string) {
   const value: unknown = await Bun.file(filename).json();
-
-  if (typeof value !== "object" || value === null || !("version" in value) || typeof value.version !== "string") {
-    throw new Error(`${filename} must contain a version string`);
-  }
-
-  return { ...value, version: value.version };
-}
-
-function createInlineWorkerPlugin() {
-  return {
-    name: "commonlib-inline-worker",
-    setup(buildContext: Bun.PluginBuilder) {
-      buildContext.onResolve({ filter: /bg\.worker\.ts\?worker&inline$/ }, (args) => ({
-        namespace: "commonlib-inline-worker",
-        path: path.resolve(path.dirname(args.importer), "bg.worker.ts"),
-      }));
-      buildContext.onLoad({ filter: /.*/, namespace: "commonlib-inline-worker" }, async (args) => {
-        const workerBuild = await Bun.build({
-          entrypoints: [args.path],
-          target: "browser",
-          format: "iife",
-          external: ["crypto"],
-          define: {
-            global: "self",
-          },
-          minify: production ? { whitespace: true, syntax: true, identifiers: true, keepNames: true } : false,
-        });
-
-        if (!workerBuild.success) throw new AggregateError(workerBuild.logs, "Inline worker build failed");
-
-        const workerSource = await workerBuild.outputs[0].text();
-        return {
-          contents: `const workerSource = ${JSON.stringify(workerSource)};
-export default function createWorker() {
-  const blob = new Blob([workerSource], { type: "text/javascript" });
-  const url = URL.createObjectURL(blob);
-  try {
-    return new Worker(url);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}`,
-          loader: "js" as const,
-        };
-      });
-    },
-  };
+  return versionedJsonSchema.parse(value);
 }
 
 async function build() {
   const manifest = await readVersionedJson("manifest.json");
   const pkg = await readVersionedJson("package.json");
-  const inlineWorkerPlugin = createInlineWorkerPlugin();
 
   const result = await Bun.build({
     entrypoints: ["src/main.ts"],
@@ -72,7 +28,6 @@ async function build() {
     target: "browser",
     format: "cjs",
     external: ["obsidian", "electron", "crypto", "@codemirror/*", "@lezer/*"],
-    plugins: [inlineWorkerPlugin],
     define: {
       MANIFEST_VERSION: JSON.stringify(manifest.version),
       PACKAGE_VERSION: JSON.stringify(pkg.version),
@@ -80,7 +35,6 @@ async function build() {
     },
     banner: "/* Generated bundle. See the kagami repository for source. */",
     sourcemap: production ? "none" : "inline",
-    // Service lookup and diagnostics depend on constructor and function names.
     minify: production ? { whitespace: true, syntax: true, identifiers: true, keepNames: true } : false,
   });
 
@@ -88,9 +42,9 @@ async function build() {
 
   for (const installPath of installPaths) {
     const destination = path.resolve(installPath);
-    const info = await stat(destination, { throwIfNoEntry: false });
+    const info = await stat(destination).catch(() => null);
 
-    if (info === undefined || !info.isDirectory()) {
+    if (info === null || !info.isDirectory()) {
       console.warn(`Test install path ${destination} does not exist`);
       continue;
     }
@@ -105,7 +59,8 @@ async function build() {
     ]);
   }
 
-  console.log(`Built main.js (${result.outputs[0].size.toLocaleString("en-GB")} bytes)`);
+  const [mainOutput] = result.outputs;
+  console.log(`Built main.js (${(mainOutput?.size ?? 0).toLocaleString("en-GB")} bytes)`);
 }
 
 async function rebuild() {

@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { displayRev } from "@vrtmrz/livesync-commonlib/compat/common/utils";
+import { displayRev } from "@lib/common/utils";
 import type { Locator, Page } from "playwright";
 import { waitForLocalDatabaseEntry } from "../runner/live-sync-workflow.ts";
 import { withObsidianPage } from "../runner/ui.ts";

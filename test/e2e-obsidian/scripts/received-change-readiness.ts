@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EVENT_APPLICATION_READY } from "@vrtmrz/livesync-commonlib/compat/events/core-events";
+import { EVENT_APPLICATION_READY } from "@lib/events/core-events";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

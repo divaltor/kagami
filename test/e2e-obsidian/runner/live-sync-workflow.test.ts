@@ -1,4 +1,4 @@
-import { VER } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { VER } from "@lib/common/types";
 import { describe, expect, it, vi } from "bun:test";
 
 const { evalObsidianJson } = vi.hoisted(() => ({

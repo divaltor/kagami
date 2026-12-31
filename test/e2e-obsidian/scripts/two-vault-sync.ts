@@ -1,9 +1,9 @@
 import { mkdir, readFile, rename as renameFilesystemPath, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { SALT_OF_PASSPHRASE } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { encryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/string-encryption";
-import { deriveIdKey } from "@vrtmrz/livesync-commonlib/settings";
-import { CENTRAL_COMPATIBILITY_REJECTION_REASONS } from "@vrtmrz/livesync-commonlib/replication";
+import { SALT_OF_PASSPHRASE } from "@lib/common/types";
+import { encryptString } from "@lib/encryption/string-encryption";
+import { deriveIdKey } from "@lib/settings";
+import { CENTRAL_COMPATIBILITY_REJECTION_REASONS } from "@lib/replication/index";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

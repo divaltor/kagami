@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { VERSIONING_DOCID } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { VERSIONING_DOCID } from "@lib/common/types";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

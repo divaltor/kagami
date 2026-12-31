@@ -4,8 +4,8 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import type { Page } from "playwright";
-import { DEVICE_ID_PREFERRED, MILESTONE_DOCID } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { deriveIdKey, formatIdRecoveryCode } from "@vrtmrz/livesync-commonlib/settings";
+import { DEVICE_ID_PREFERRED, MILESTONE_DOCID } from "@lib/common/types";
+import { deriveIdKey, formatIdRecoveryCode } from "@lib/settings";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

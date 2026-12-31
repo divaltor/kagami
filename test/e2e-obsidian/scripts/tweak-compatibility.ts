@@ -14,7 +14,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { MILESTONE_DOCID } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { MILESTONE_DOCID } from "@lib/common/types";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,

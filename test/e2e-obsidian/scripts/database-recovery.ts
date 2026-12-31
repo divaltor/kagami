@@ -11,8 +11,8 @@ import {
   requireObsidianBinary,
   type ObsidianProcess,
 } from "@vrtmrz/obsidian-test-session";
-import { CURRENT_SETTING_VERSION } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { CURRENT_SETTING_VERSION } from "@lib/common/models/setting.const";
+import { DoctorRegulation } from "@lib/common/config-for-doc";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
 import type { App } from "obsidian";
 import {
@@ -22,7 +22,7 @@ import {
   type EntryDoc,
   type EntryNodeInfo,
   type FilePathWithPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/common/types";
+} from "@lib/common/types";
 
 const vault = await createTemporaryVault({ prefix: "livesync-database-recovery-", pluginIds: [] });
 const port = Number(process.env.E2E_OBSIDIAN_REMOTE_DEBUGGING_PORT ?? 19361);
