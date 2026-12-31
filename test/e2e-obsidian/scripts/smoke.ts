@@ -2,7 +2,7 @@ import { discoverObsidianCli, requireObsidianBinary } from "../runner/environmen
 import {
   assertObsidianServiceContextContract,
   inspectObsidianServiceContextContract,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { withObsidianPage } from "../runner/ui.ts";
 import { createTemporaryVault } from "../runner/vault.ts";

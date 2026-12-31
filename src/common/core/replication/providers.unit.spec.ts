@@ -15,7 +15,7 @@ const constructorMocks = vi.hoisted(() => ({
   couchDBOneShot: vi.fn(async (..._args: unknown[]) => REPLICATION_COMPLETED),
 }));
 
-vi.mock("@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator", () => ({
+vi.mock("@vrtmrz/livesync-commonlib/compat/replication/couchdb/livesync-replicator", () => ({
   LiveSyncCouchDBReplicator: class {
     constructor(host: unknown) {
       constructorMocks.couchDB(host);

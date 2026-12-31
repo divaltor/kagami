@@ -30,7 +30,7 @@ vi.mock("@vrtmrz/livesync-commonlib/compat/pouchdb/negotiation", () => ({
   checkSyncInfo: mocks.checkSyncInfo,
 }));
 
-vi.mock("@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator", () => ({
+vi.mock("@vrtmrz/livesync-commonlib/compat/replication/couchdb/livesync-replicator", () => ({
   LiveSyncCouchDBReplicator: class {
     host: unknown;
     isMobile = vi.fn(() => false);

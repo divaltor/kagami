@@ -1,0 +1,89 @@
+import { LOG_LEVEL_VERBOSE } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import type { LoadedEntry, MetaEntry } from "@vrtmrz/livesync-commonlib/compat/common/types";
+import { isAnyNote } from "@vrtmrz/livesync-commonlib/compat/common/utils";
+import {
+  FilePairProcessResults,
+  FullScanModes,
+  processFilePair,
+} from "@vrtmrz/livesync-commonlib/compat/service-features/offline-scanner";
+import { createInstanceLogFunction } from "@vrtmrz/livesync-commonlib/compat/services/lib/log-utils";
+import type { NecessaryServices } from "@vrtmrz/livesync-commonlib/compat/interfaces/service-module";
+import type { ReflectionOperationContext } from "@vrtmrz/livesync-commonlib/compat/interfaces/file-handler";
+import type { PendingReflectionRecord } from "./pending-reflection-registry";
+
+type ReflectionInspectionHost = NecessaryServices<
+  "API" | "setting" | "conflict" | "database" | "path",
+  "storageAccess" | "fileHandler"
+>;
+
+type ScannedDocumentHost = NecessaryServices<
+  "API" | "setting" | "vault" | "path" | "keyValueDB",
+  "storageAccess" | "fileHandler"
+>;
+
+/** Confirm current provenance or deletion; keep unresolved and policy-owned work distinct. */
+export async function inspectReflection(
+  host: ReflectionInspectionHost,
+  entry: LoadedEntry,
+  source: PendingReflectionRecord["source"],
+): Promise<"reflected" | "policy" | "pending"> {
+  const { services, serviceModules } = host;
+  const path = services.path.getPath(entry);
+  if (entry._conflicts?.length) {
+    services.conflict.reportConflictStatus(path, true);
+    if (!services.setting.currentSettings().writeDocumentsIfConflicted) {
+      await services.conflict.queueCheckForIfOpen(path);
+      return "policy";
+    }
+  }
+  if (source === "received" && (entry.deleted || entry._deleted)) {
+    try {
+      if (await serviceModules.storageAccess.isExists(path)) {
+        return "pending";
+      }
+      const current = await services.database.localDatabase.getRaw<LoadedEntry>(entry._id, { conflicts: true });
+      const confirmed =
+        current._id === entry._id &&
+        current._rev === entry._rev &&
+        isAnyNote(current) &&
+        (current.deleted || current._deleted) &&
+        (!current._conflicts?.length || services.setting.currentSettings().writeDocumentsIfConflicted);
+      return confirmed ? "reflected" : "pending";
+    } catch (error) {
+      createInstanceLogFunction("ReflectionRecovery", services.API)(error, LOG_LEVEL_VERBOSE);
+      return "pending";
+    }
+  }
+  const confirmed = await serviceModules.fileHandler.inspectCurrentFileProvenance?.(path, entry._rev!);
+  return confirmed ? "reflected" : "pending";
+}
+
+/** Re-enter the ordinary scanner with the existing attempt scope and preserve its failure. */
+export async function reconcileScannedDocument(
+  host: ScannedDocumentHost,
+  entry: LoadedEntry,
+  operation: ReflectionOperationContext,
+): Promise<unknown> {
+  const { API, context, setting, vault, path, keyValueDB } = host.services;
+  const { storageAccess, fileHandler } = host.serviceModules;
+  const file = await storageAccess.getFileStub(path.getPath(entry));
+  operation.checkpoint?.();
+  const result = await processFilePair(
+    { services: { context, setting, vault, path, keyValueDB }, serviceModules: { storageAccess, fileHandler } },
+    createInstanceLogFunction("ReflectionRecovery", API),
+    { file: file ?? undefined, doc: entry as MetaEntry },
+    {
+      mode: FullScanModes.NEWER_WINS,
+      strictContentCheck: true,
+      reflectionOperation: operation,
+      onReflectionFailed: (_target, error) => {
+        throw error;
+      },
+    },
+  );
+  if (result === FilePairProcessResults.FAILED) {
+    throw new Error("Scanner reflection did not complete");
+  }
+  operation.checkpoint?.();
+  return result;
+}

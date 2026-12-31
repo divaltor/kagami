@@ -2,7 +2,7 @@ import { discoverObsidianCli, requireObsidianBinary } from "../runner/environmen
 import { launchObsidian } from "../runner/launch.ts";
 import { runObsidianCli } from "../runner/cli.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
-import { installBuiltPlugin } from "../runner/pluginInstaller.ts";
+import { installBuiltPlugin } from "../runner/plugin-installer.ts";
 
 async function main(): Promise<void> {
   const binary = requireObsidianBinary();

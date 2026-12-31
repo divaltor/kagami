@@ -5,7 +5,7 @@ import {
   assertLocatorWithinSafeArea,
   assertNoHorizontalOverflow,
 } from "@vrtmrz/obsidian-test-session";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/configForDoc";
+import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
 import { createDiagnosticNameMapper, parseDiagnosticPathToken } from "@vrtmrz/livesync-commonlib/diagnostics";
 import { requireObsidianBinary, requireObsidianCli } from "../runner/environment.ts";
 import { evalObsidianJson } from "../runner/cli.ts";
@@ -13,10 +13,10 @@ import {
   createE2eObsidianDeviceLocalState,
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { captureObsidianElement, captureObsidianPage, openLiveSyncSettings, withObsidianPage } from "../runner/ui.ts";
-import { assertMobileDialogueLayout, iPhoneSafeArea, setObsidianMobileTestMode } from "../runner/mobileUi.ts";
+import { assertMobileDialogueLayout, iPhoneSafeArea, setObsidianMobileTestMode } from "../runner/mobile-ui.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
 
 const fixturePath = "Private/diagnostic-秘密.md";

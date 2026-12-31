@@ -19,9 +19,51 @@ async function readVersionedJson(filename: string) {
   return { ...value, version: value.version };
 }
 
+function createInlineWorkerPlugin() {
+  return {
+    name: "commonlib-inline-worker",
+    setup(buildContext: Bun.PluginBuilder) {
+      buildContext.onResolve({ filter: /bg\.worker\.ts\?worker&inline$/ }, (args) => ({
+        namespace: "commonlib-inline-worker",
+        path: path.resolve(path.dirname(args.importer), "bg.worker.ts"),
+      }));
+      buildContext.onLoad({ filter: /.*/, namespace: "commonlib-inline-worker" }, async (args) => {
+        const workerBuild = await Bun.build({
+          entrypoints: [args.path],
+          target: "browser",
+          format: "iife",
+          external: ["crypto"],
+          define: {
+            global: "self",
+          },
+          minify: production ? { whitespace: true, syntax: true, identifiers: true, keepNames: true } : false,
+        });
+
+        if (!workerBuild.success) throw new AggregateError(workerBuild.logs, "Inline worker build failed");
+
+        const workerSource = await workerBuild.outputs[0].text();
+        return {
+          contents: `const workerSource = ${JSON.stringify(workerSource)};
+export default function createWorker() {
+  const blob = new Blob([workerSource], { type: "text/javascript" });
+  const url = URL.createObjectURL(blob);
+  try {
+    return new Worker(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}`,
+          loader: "js" as const,
+        };
+      });
+    },
+  };
+}
+
 async function build() {
   const manifest = await readVersionedJson("manifest.json");
   const pkg = await readVersionedJson("package.json");
+  const inlineWorkerPlugin = createInlineWorkerPlugin();
 
   const result = await Bun.build({
     entrypoints: ["src/main.ts"],
@@ -30,6 +72,7 @@ async function build() {
     target: "browser",
     format: "cjs",
     external: ["obsidian", "electron", "crypto", "@codemirror/*", "@lezer/*"],
+    plugins: [inlineWorkerPlugin],
     define: {
       MANIFEST_VERSION: JSON.stringify(manifest.version),
       PACKAGE_VERSION: JSON.stringify(pkg.version),

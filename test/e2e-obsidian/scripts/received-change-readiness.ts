@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { EVENT_APPLICATION_READY } from "@vrtmrz/livesync-commonlib/compat/events/coreEvents";
+import { EVENT_APPLICATION_READY } from "@vrtmrz/livesync-commonlib/compat/events/core-events";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
   assertCouchDbReachable,
@@ -24,7 +24,7 @@ import {
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
   type LocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
 

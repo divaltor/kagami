@@ -23,7 +23,7 @@ import {
   assertE2eCompatibilityUnpaused,
   pushLocalChanges,
   waitForLocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import {
   acknowledgeDisabledOptionalFeatures,
@@ -38,9 +38,9 @@ import {
   selectRadioOption,
   continueWithoutRemoteSettings,
   type SetupArtifact,
-} from "../runner/setupUri.ts";
+} from "../runner/setup-uri.ts";
 import { captureObsidianPage, openLiveSyncSettings, withObsidianPage } from "../runner/ui.ts";
-import { dismissConfigDoctorIfShown } from "../runner/upgradeWorkflow.ts";
+import { dismissConfigDoctorIfShown } from "../runner/upgrade-workflow.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
 
 process.env.E2E_OBSIDIAN_CLI_TIMEOUT_MS ??= "90000";

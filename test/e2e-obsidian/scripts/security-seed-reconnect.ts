@@ -49,7 +49,7 @@ import {
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
   type LocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import {
   SECURITY_SEED_DOCUMENT_ID,
   changedSynchronisationParameterFields,
@@ -60,7 +60,7 @@ import {
   snapshotSecuritySeedDocument,
   type SecuritySeedDocument,
   type SecuritySeedDocumentSnapshot,
-} from "../runner/securitySeed.ts";
+} from "../runner/security-seed.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { captureObsidianPage } from "../runner/ui.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";

@@ -54,7 +54,15 @@ export default defineConfig({
     antiSlop,
   ],
   options: { typeAware: true },
-  ignorePatterns: [...(core.ignorePatterns ?? []), "main.js", "oxlint.config.ts", "eslint.config.mjs", "test/**"],
+  ignorePatterns: [
+    ...(core.ignorePatterns ?? []),
+    "main.js",
+    "oxlint.config.ts",
+    "eslint.config.mjs",
+    "test/**",
+    "packages/livesync-commonlib/**",
+    ".amp/**",
+  ],
   jsPlugins: [
     ...nonReactJsPlugins.jsPlugins,
     { name: "landmines-testing", specifier: "@interfere/landmines/testing" },
@@ -155,8 +163,8 @@ export default defineConfig({
     "unicorn/prefer-string-replace-all": "off",
     // Blank-line placement is owned by oxfmt; this rule fights the formatter output.
     "anti-slop/require-readable-spacing": "off",
-    // Class modules are named after their PascalCase export (`ObsidianUIService.ts`), matching commonlib.
-    "unicorn/filename-case": "off",
+    // All TypeScript files and directories use kebab-case.
+    "unicorn/filename-case": ["error", { case: "kebabCase" }],
     "github/filenames-match-regex": "off",
     // PouchDB, commonlib, and Obsidian internals expose untyped or branded values (`FilePath`, `DocumentID`);
     // assertions and `any` at those boundaries are deliberate and checked by `tsc` strict mode.

@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename as renameFilesystemPath, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { SALT_OF_PASSPHRASE } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { encryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/stringEncryption";
+import { encryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/string-encryption";
 import { deriveIdKey } from "@vrtmrz/livesync-commonlib/settings";
 import { CENTRAL_COMPATIBILITY_REJECTION_REASONS } from "@vrtmrz/livesync-commonlib/replication";
 import { evalObsidianJson } from "../runner/cli.ts";
@@ -18,7 +18,7 @@ import {
   type CouchDbConfig,
 } from "../runner/couchdb.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
-import { waitForExactCaseOnlyRename } from "../runner/pathAssertions.ts";
+import { waitForExactCaseOnlyRename } from "../runner/path-assertions.ts";
 import {
   assertEqual,
   assertE2eCompatibilityUnpaused,
@@ -30,11 +30,11 @@ import {
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
   type LocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
 import { captureObsidianPage } from "../runner/ui.ts";
-import { FILE_REFLECTION_PROVENANCE_STORE } from "../../../src/serviceModules/FileReflectionProvenance.ts";
+import { FILE_REFLECTION_PROVENANCE_STORE } from "../../../src/service-modules/file-reflection-provenance.ts";
 
 process.env.E2E_OBSIDIAN_CLI_TIMEOUT_MS ??= "30000";
 process.env.E2E_OBSIDIAN_COUCHDB_TIMEOUT_MS ??= "20000";

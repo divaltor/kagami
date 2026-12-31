@@ -20,10 +20,10 @@ import {
   pushLocalChanges,
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
-import { ensurePinnedReleaseArtifact, type PinnedPluginRelease } from "../runner/releaseArtifact.ts";
+} from "../runner/live-sync-workflow.ts";
+import { ensurePinnedReleaseArtifact, type PinnedPluginRelease } from "../runner/release-artifact.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
-import { readRuntimeUpgradeState, waitForPersistentNodeIdentity } from "../runner/upgradeWorkflow.ts";
+import { readRuntimeUpgradeState, waitForPersistentNodeIdentity } from "../runner/upgrade-workflow.ts";
 import { createTemporaryVault, type TemporaryVault } from "../runner/vault.ts";
 
 const sourceRelease: PinnedPluginRelease = {

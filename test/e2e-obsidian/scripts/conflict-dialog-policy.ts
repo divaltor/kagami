@@ -1,7 +1,7 @@
 import type { Page } from "playwright";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/configForDoc";
+import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import { evalObsidianJson } from "../runner/cli.ts";
 import {
@@ -22,10 +22,10 @@ import {
   initialiseTemporaryDatabase,
   waitForLiveSyncCoreReady,
   waitForLocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { captureObsidianElement, captureObsidianPage, withObsidianPage } from "../runner/ui.ts";
-import { setObsidianMobileTestMode } from "../runner/mobileUi.ts";
+import { setObsidianMobileTestMode } from "../runner/mobile-ui.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
 
 const path = conflictDialogPath;

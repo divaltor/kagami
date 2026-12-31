@@ -1,5 +1,5 @@
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/configForDoc";
-import { matchesPlainDatabaseText } from "../runner/localFileRetryAssertions.ts";
+import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { matchesPlainDatabaseText } from "../runner/local-file-retry-assertions.ts";
 import { evalObsidianJson } from "../runner/cli.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
 import {
@@ -7,7 +7,7 @@ import {
   createE2eObsidianDeviceLocalState,
   initialiseTemporaryDatabase,
   waitForLiveSyncCoreReady,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
 

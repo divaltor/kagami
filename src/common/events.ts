@@ -1,5 +1,5 @@
 import { createLiveSyncEventHub } from "@vrtmrz/livesync-commonlib/context";
-import type { DatabaseUse } from "@vrtmrz/livesync-commonlib/compat/services/base/IService";
+import type { DatabaseUse } from "@vrtmrz/livesync-commonlib/compat/services/base/i-service";
 // import type ObsidianLiveSyncPlugin from "../main";
 
 export const EVENT_PLUGIN_LOADED = "plugin-loaded";
@@ -53,7 +53,7 @@ declare global {
   }
 }
 
-export * from "@vrtmrz/livesync-commonlib/compat/events/coreEvents";
+export * from "@vrtmrz/livesync-commonlib/compat/events/core-events";
 
 /**
  * Self-hosted LiveSync's host event channel.

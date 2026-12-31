@@ -9,7 +9,7 @@ import {
   isValidFilenameInAndroid,
   stripAllPrefixes,
   expandFilePathPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/string_and_binary/path";
+} from "@vrtmrz/livesync-commonlib/compat/string-and-binary/path";
 
 import { Logger } from "@vrtmrz/livesync-commonlib/compat/common/logger";
 import { LOG_LEVEL_INFO, LOG_LEVEL_NOTICE, LOG_LEVEL_VERBOSE } from "@vrtmrz/livesync-commonlib/compat/common/types";
@@ -23,18 +23,18 @@ import type {
   UXFileInfo,
   UXFileInfoStub,
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
-import { _requestToCouchDBFetch as fetchCouchDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/utils_couchdb";
+import { _requestToCouchDBFetch as fetchCouchDB } from "@vrtmrz/livesync-commonlib/compat/pouchdb/utils-couchdb";
 import { sameChangePairs } from "./stores.ts";
 
 import { scheduleTask } from "octagonal-wheels/concurrency/task";
 import { createCouchDBAuth, generateBasicCredentials } from "@vrtmrz/livesync-commonlib/compat/replication/httplib";
-import type { KeyValueDatabase } from "@vrtmrz/livesync-commonlib/compat/interfaces/KeyValueDatabase";
+import type { KeyValueDatabase } from "@vrtmrz/livesync-commonlib/compat/interfaces/key-value-database";
 import {
   isInternalFile,
   getPathFromUXFileInfo,
   getStoragePathFromUXFileInfo,
   getDatabasePathFromUXFileInfo,
-} from "@vrtmrz/livesync-commonlib/compat/common/typeUtils";
+} from "@vrtmrz/livesync-commonlib/compat/common/type-utils";
 import { BASE_IS_NEW, EVEN, TARGET_IS_NEW } from "@vrtmrz/livesync-commonlib/compat/common/models/shared.const.symbols";
 import { compareMTime } from "@vrtmrz/livesync-commonlib/compat/common/utils";
 
@@ -119,7 +119,7 @@ export {
   isCustomisationSyncMetadata,
   isPluginMetadata,
   stripInternalMetadataPrefix,
-} from "@vrtmrz/livesync-commonlib/compat/common/typeUtils";
+} from "@vrtmrz/livesync-commonlib/compat/common/type-utils";
 
 export const _requestToCouchDBFetch = async (
   baseUri: string,

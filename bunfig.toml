@@ -11,5 +11,5 @@ coveragePathIgnorePatterns = [
   "**/*.test.ts",
   "test/**",
   "src/deps.ts",
-  "src/serviceModules/FileSystemAdapters/ObsidianTypeGuardAdapter.ts",
+  "src/service-modules/file-system-adapters/obsidian-type-guard-adapter.ts",
 ]

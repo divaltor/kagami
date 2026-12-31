@@ -20,7 +20,8 @@
     "strictBindCallApply": true,
     "strictFunctionTypes": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@lib/*": ["./packages/livesync-commonlib/src/*"]
     }
   },
   "include": ["**/*.ts", "test/**/*.test.ts", "**/*.unit.spec.ts"],

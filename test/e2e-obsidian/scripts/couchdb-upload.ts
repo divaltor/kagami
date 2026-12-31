@@ -17,12 +17,12 @@ import {
   prepareRemote,
   waitForLiveSyncCoreReady,
   type LocalDatabaseEntry,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import {
   REMOTE_ACTIVITY_EXPECTED_STATE,
   captureRemoteActivityDiagnostics,
   waitForRemoteActivityState,
-} from "../runner/remoteActivity.ts";
+} from "../runner/remote-activity.ts";
 import {
   cleanUpHeldRemoteActivity,
   clearHeldRemoteActivity,
@@ -31,7 +31,7 @@ import {
   startHeldOneShotReplication,
   startHeldTrackedRequest,
   waitForRestoredChunk,
-} from "../runner/remoteActivityWorkflow.ts";
+} from "../runner/remote-activity-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
 

@@ -12,7 +12,7 @@ import {
   type ObsidianProcess,
 } from "@vrtmrz/obsidian-test-session";
 import { CURRENT_SETTING_VERSION } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/configForDoc";
+import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
 import type ObsidianLiveSyncPlugin from "@/main.ts";
 import type { App } from "obsidian";
 import {

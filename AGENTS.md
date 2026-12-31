@@ -7,16 +7,18 @@ prose; preserve exact interface labels, identifiers, and package names.
 ## Ownership
 
 - `src/main.ts` is the plug-in entry point. `src/features/`,
-  `src/serviceFeatures/`, `src/serviceModules/`, and `src/modules/` own the
+  `src/service-features/`, `src/service-modules/`, and `src/modules/` own the
   plug-in features and host adapters.
 - Keep `src/common/core/` independent of Obsidian. Keep file properties, sizes,
   and paths in Metadata, and file content in Chunks.
-- `@vrtmrz/livesync-commonlib` is the authoritative shared package. Make shared
-  changes in that repository and update the exact dependency here; do not
-  recreate a local library mirror.
+- `packages/livesync-commonlib/` is the in-repo CouchDB-only `@vrtmrz/livesync-commonlib`
+  workspace package. Keep shared core, chunking, replication, and PouchDB logic
+  there rather than duplicating it under `src/`.
 - `scripts/` owns Bun build and repository validation tooling. `test/` owns
-  shared fixtures, contracts, and real-Obsidian test tooling. Unit tests also
-  live beside the source they protect.
+  shared fixtures, contracts, and real-Obsidian test tooling. Unit and
+  integration tests also live beside the source they protect. Before writing,
+  proposing, or modifying any test, read `test/AGENTS.md` and pass its
+  admission gate.
 
 ## Safety
 

@@ -15,8 +15,8 @@ import {
   type ObsidianProcess,
 } from "@vrtmrz/obsidian-test-session";
 import { CURRENT_SETTING_VERSION } from "@vrtmrz/livesync-commonlib/compat/common/models/setting.const";
-import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/configForDoc";
-import { setObsidianMobileTestMode } from "../runner/mobileUi.ts";
+import { DoctorRegulation } from "@vrtmrz/livesync-commonlib/compat/common/config-for-doc";
+import { setObsidianMobileTestMode } from "../runner/mobile-ui.ts";
 
 const vault = await createTemporaryVault({ prefix: "livesync-idb-review-", pluginIds: ["obsidian-livesync"] });
 const port = Number(process.env.E2E_OBSIDIAN_REMOTE_DEBUGGING_PORT ?? 19360);

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { decodeSettingsFromSetupURI } from "@vrtmrz/livesync-commonlib/setup-uri";
-import { decryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/stringEncryption";
+import { decryptString } from "@vrtmrz/livesync-commonlib/compat/encryption/string-encryption";
 import {
   REMOTE_COUCHDB,
   REMOTE_P2P,
@@ -10,14 +10,14 @@ import {
 } from "@vrtmrz/livesync-commonlib/compat/common/types";
 import { $msg } from "../../../src/common/translation.ts";
 import { discoverObsidianCli, requireObsidianBinary } from "../runner/environment.ts";
-import { createE2eCouchDbPluginData, waitForLiveSyncCoreReady } from "../runner/liveSyncWorkflow.ts";
+import { createE2eCouchDbPluginData, waitForLiveSyncCoreReady } from "../runner/live-sync-workflow.ts";
 import {
   assertMobileDialogueLayout,
   assertMobileNoticeLayout,
   iPhoneSafeArea,
   mobileViewport,
   setObsidianMobileTestMode,
-} from "../runner/mobileUi.ts";
+} from "../runner/mobile-ui.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import {
   captureObsidianDialogue,

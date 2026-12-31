@@ -1,5 +1,5 @@
 import { launchObsidian } from "../runner/launch.ts";
-import { installBuiltPlugin } from "../runner/pluginInstaller.ts";
+import { installBuiltPlugin } from "../runner/plugin-installer.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
 import { requireObsidianBinary } from "../runner/environment.ts";
 import { writeFile } from "node:fs/promises";

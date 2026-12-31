@@ -19,9 +19,9 @@ import type {
   UserInitiatedOneShotRunner,
   UnattendedOneShotRunner,
 } from "@vrtmrz/livesync-commonlib/replication";
-import { LiveSyncCouchDBReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import type { LiveSyncCouchDBReplicatorEnv } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/LiveSyncReplicator";
-import { getCouchDBReplicatorConfigurationIdentity } from "./configurationIdentity";
+import { LiveSyncCouchDBReplicator } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/livesync-replicator";
+import type { LiveSyncCouchDBReplicatorEnv } from "@vrtmrz/livesync-commonlib/compat/replication/couchdb/livesync-replicator";
+import { getCouchDBReplicatorConfigurationIdentity } from "./configuration-identity";
 import {
   createCouchDBJoinedDevicesResourceFactory,
   createCouchDBConnectionProbeFactory,
@@ -30,7 +30,7 @@ import {
   createCouchDBSecuritySeedResourceFactory,
   createCouchDBSynchronisationInformationResourceFactory,
 } from "./resources";
-import { COUCHDB_CENTRAL_REMOTE_ADMINISTRATION_CAPABILITY } from "./centralRemoteAdministration";
+import { COUCHDB_CENTRAL_REMOTE_ADMINISTRATION_CAPABILITY } from "./central-remote-administration";
 
 /** Host environment sufficient to construct the CouchDB provider. */
 export type CentralReplicatorProviderHost = LiveSyncCouchDBReplicatorEnv;

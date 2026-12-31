@@ -11,7 +11,7 @@ import {
   createE2eCouchDbPluginData,
   createE2eObsidianDeviceLocalState,
   waitForLiveSyncCoreReady,
-} from "../runner/liveSyncWorkflow.ts";
+} from "../runner/live-sync-workflow.ts";
 import { startObsidianLiveSyncSession, type ObsidianLiveSyncSession } from "../runner/session.ts";
 import { waitForVisibleObsidianDialogue, withObsidianPage } from "../runner/ui.ts";
 import { createTemporaryVault } from "../runner/vault.ts";
@@ -102,9 +102,7 @@ async function main() {
       .digest("hex"),
     commonlibEntrySha256: createHash("sha256")
       .update(
-        new Uint8Array(
-          await readFile("node_modules/@vrtmrz/livesync-commonlib/dist/managers/EntryManager/EntryManagerImpls.js"),
-        ),
+        new Uint8Array(await readFile("packages/livesync-commonlib/src/managers/entry-manager/entry-manager-impls.ts")),
       )
       .digest("hex"),
     bundleSha256: createHash("sha256")

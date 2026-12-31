@@ -28,7 +28,7 @@ jobs:
       - name: Run unit tests with coverage
         run: bun run test:unit:coverage
       - name: Run in-memory conflict integration tests
-        run: bun test src/serviceFeatures/conflictResolution/conflictShutdown.integration.spec.ts
+        run: bun test src/service-features/conflict-resolution/conflict-shutdown.integration.spec.ts
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v6
