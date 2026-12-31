@@ -21,6 +21,7 @@ export function openCouchSetup(app: App, initial: Settings.Info, apply: Apply): 
   const lifetime = new Component();
   lifetime.load();
   modal.setTitle("Set up CouchDB sync");
+  modal.contentEl.addClass("kagami-settings");
 
   const draft: Draft = { ...initial };
   const settings = (): Settings.Info => ({ ...initial, ...draft, isConfigured: true });
