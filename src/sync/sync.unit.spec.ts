@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import MemoryAdapter from "pouchdb-adapter-memory";
+import type { Http } from "@/couchdb/http";
+import { CouchDoc } from "@/domain/couch-doc";
 import { Settings } from "@/domain/settings";
 import { LocalDb } from "@/storage/local-db";
 import { Pouch } from "@/storage/pouchdb";
@@ -349,6 +351,130 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
 
       expect(await written).toEqual({ kind: "text", text: "arrived in batch" });
     } finally {
+      await db.destroy();
+    }
+  });
+
+  it.each([
+    {
+      label: "HTTP 401 PouchError",
+      respond: () =>
+        Response.json({ error: "unauthorized", reason: "Name or password is incorrect." }, { status: 401 }),
+      expectedKind: "auth" as const,
+    },
+    {
+      label: "HTTP 403 PouchError",
+      respond: () =>
+        Response.json({ error: "forbidden", reason: "You are not allowed to access this db." }, { status: 403 }),
+      expectedKind: "auth" as const,
+    },
+    {
+      label: "Electron net::ERR_INTERNET_DISCONNECTED",
+      respond: async () => await Promise.reject(new Error("net::ERR_INTERNET_DISCONNECTED")),
+      expectedKind: "network" as const,
+    },
+    {
+      label: "Electron net::ERR_CONNECTION_TIMED_OUT",
+      respond: async () => await Promise.reject(new Error("net::ERR_CONNECTION_TIMED_OUT")),
+      expectedKind: "network" as const,
+    },
+    {
+      label: "WebKit Load failed",
+      respond: async () => await Promise.reject(new Error("Load failed")),
+      expectedKind: "network" as const,
+    },
+    {
+      label: "HTTP 502 gateway failure",
+      respond: () => Response.json({ error: "bad_gateway", reason: "Bad Gateway" }, { status: 502 }),
+      expectedKind: "network" as const,
+    },
+    {
+      label: "HTTP 404 missing database",
+      respond: () => Response.json({ error: "not_found", reason: "Database does not exist." }, { status: 404 }),
+      expectedKind: "protocol" as const,
+    },
+  ])("classifies $label replication failures accurately", async ({ respond, expectedKind }) => {
+    const db = openMemoryStore("error-kind");
+    const logs = new Log.Store();
+    const settings = Settings.Stored.parse({
+      isConfigured: true,
+      couchDB_URI: "https://couch.example.test",
+      couchDB_DBNAME: "vault",
+      encrypt: false,
+    });
+    const transport: Http.Transport = async (input) => {
+      const url = input instanceof Request ? input.url : input;
+      if (url.includes(CouchDoc.MILESTONE_ID)) {
+        return Response.json({ error: "not_found", reason: "missing" }, { status: 404 });
+      }
+      return await respond();
+    };
+    const engine = new Sync.Engine(
+      {
+        db,
+        vault: new MemoryVault(),
+        logs,
+        deviceId: "dev-err",
+        transport,
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: () => {},
+        onStateChange: () => {},
+        onNotice: () => {},
+        scheduleTimeout: () => () => {},
+      },
+      settings,
+    );
+
+    try {
+      const outcome = await engine.syncNow();
+      expect(outcome.status).toBe("failed");
+      if (outcome.status === "failed") expect(outcome.error.kind).toBe(expectedKind);
+      expect(logs.list().some((entry) => entry.level === "error" && entry.message.includes(`(${expectedKind})`))).toBe(
+        true,
+      );
+    } finally {
+      await engine.dispose();
+      await db.destroy();
+    }
+  });
+
+  it("logs live startup failures with their classified error kind", async () => {
+    const db = openMemoryStore("live-startup-error");
+    const logs = new Log.Store();
+    const settings = Settings.Stored.parse({
+      isConfigured: true,
+      couchDB_URI: "https://couch.example.test",
+      couchDB_DBNAME: "vault",
+      encrypt: false,
+    });
+    const engine = new Sync.Engine(
+      {
+        db,
+        vault: new MemoryVault(),
+        logs,
+        deviceId: "dev-startup-err",
+        transport: async () => await Promise.reject(new Error("net::ERR_NAME_NOT_RESOLVED")),
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: () => {},
+        onStateChange: () => {},
+        onNotice: () => {},
+        scheduleTimeout: () => () => {},
+      },
+      settings,
+    );
+
+    try {
+      await engine.applySettings(settings);
+      expect(engine.state.status).toBe("error");
+      if (engine.state.status === "error") expect(engine.state.error.kind).toBe("network");
+      expect(logs.list()).toEqual([
+        expect.objectContaining({
+          level: "error",
+          message: "Live sync failed (network): net::ERR_NAME_NOT_RESOLVED",
+        }),
+      ]);
+    } finally {
+      await engine.dispose();
       await db.destroy();
     }
   });

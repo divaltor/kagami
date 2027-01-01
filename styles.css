@@ -148,13 +148,13 @@ body.is-phone
 }
 
 .kagami-diff-del {
-  background: var(--background-modifier-error);
+  background: color-mix(in srgb, var(--background-modifier-error) 18%, transparent);
   color: var(--text-normal);
   text-decoration: line-through;
 }
 
 .kagami-diff-ins {
-  background: var(--background-modifier-success);
+  background: color-mix(in srgb, var(--background-modifier-success) 18%, transparent);
   color: var(--text-normal);
   text-decoration: none;
 }
@@ -180,7 +180,7 @@ body.is-phone
 }
 
 .kagami-log-row--error {
-  background: var(--background-modifier-error);
+  background: color-mix(in srgb, var(--background-modifier-error) 12%, transparent);
   color: var(--text-error);
 }
 

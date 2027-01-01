@@ -26,11 +26,26 @@ export interface Callbacks {
   readonly onError: (error: Failure) => void;
 }
 
+const NETWORK_PATTERNS = [
+  /\bnet::err_[a-z0-9_]+\b/iu,
+  /\b(?:econnrefused|econnreset|etimedout|enotfound|ehostunreach|enetunreach|eai_again|epipe)\b/iu,
+  /fetch|load failed|network|timeout|timed[\s_-]?out|offline|socket hang up/iu,
+] as const;
+
+const TRANSIENT_HTTP_STATUSES = new Set([0, 502, 503, 504, 520, 521, 522, 523, 524]);
+
+const ErrorFields = z.looseObject({
+  status: z.number().optional(),
+  name: z.string().optional(),
+  message: z.string().optional(),
+  reason: z.string().optional(),
+});
+
 const Cause = z
   .union([
     z.instanceof(Error).transform(fromError),
-    z.string().transform((message): Failure => ({ kind: "protocol", message, cause: message })),
-    z.looseObject({ status: z.number().optional(), message: z.string().optional() }).transform(fromHttp),
+    z.string().transform((message) => fromMessage(message)),
+    ErrorFields.transform((fields) => classifyFields(fields, fields)),
   ])
   .catch({ kind: "protocol", message: "Unknown replication error", cause: null });
 
@@ -238,13 +253,36 @@ function fromError(error: Error): Failure {
   if (error instanceof DocCodec.UnencryptedContentError || error instanceof DocCodec.UnsupportedCipherFormatError) {
     return { kind: "crypto", message: error.message, cause: error };
   }
-  const isNetwork = /fetch|network|timeout/iu.test(error.message);
-  return { kind: isNetwork ? "network" : "protocol", message: error.message, cause: error };
+  const fields = ErrorFields.safeParse(error);
+  if (fields.success) {
+    return classifyFields({ ...fields.data, message: nonEmpty(error.message) ?? fields.data.message }, error);
+  }
+  return fromMessage(error.message, error);
 }
 
-function fromHttp(error: { readonly status?: number | undefined; readonly message?: string | undefined }): Failure {
-  if (error.status === 401 || error.status === 403) {
-    return { kind: "auth", message: "CouchDB rejected credentials (HTTP 401/403).", cause: error };
+function classifyFields(fields: z.infer<typeof ErrorFields>, cause: unknown): Failure {
+  const name = fields.name?.toLowerCase();
+  if (fields.status === 401 || fields.status === 403 || name === "unauthorized" || name === "forbidden") {
+    return { kind: "auth", message: "CouchDB rejected credentials (HTTP 401/403).", cause };
   }
-  return { kind: "protocol", message: error.message ?? "Replication failed.", cause: error };
+  const message = nonEmpty(fields.message) ?? nonEmpty(fields.reason) ?? "Replication failed.";
+  if (isNetworkFailure(fields.status, message)) return { kind: "network", message, cause };
+  return { kind: "protocol", message, cause };
+}
+
+function fromMessage(message: string, cause: unknown = message): Failure {
+  const text = message.length > 0 ? message : "Replication failed.";
+  return { kind: isNetworkMessage(text) ? "network" : "protocol", message: text, cause };
+}
+
+function isNetworkFailure(status: number | undefined, message: string): boolean {
+  return (status !== undefined && TRANSIENT_HTTP_STATUSES.has(status)) || isNetworkMessage(message);
+}
+
+function isNetworkMessage(message: string): boolean {
+  return NETWORK_PATTERNS.some((pattern) => pattern.test(message));
+}
+
+function nonEmpty(value: string | undefined): string | undefined {
+  return value !== undefined && value.length > 0 ? value : undefined;
 }

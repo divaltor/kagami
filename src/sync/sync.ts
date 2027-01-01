@@ -235,7 +235,10 @@ export class Engine {
       this.setState({ status: "paused", reason: "locked" });
       this.host.onNotice("Remote server is locked. Unlock or mark this device resolved in settings.");
     }
-    if (outcome.status === "failed") this.setState({ status: "error", error: outcome.error });
+    if (outcome.status === "failed") {
+      this.host.logs.add("error", `Live sync failed (${outcome.error.kind}): ${outcome.error.message}`);
+      this.setState({ status: "error", error: outcome.error });
+    }
   }
 
   private async replicate(mode: "sync" | "pull" | "push"): Promise<Replication.Outcome> {
