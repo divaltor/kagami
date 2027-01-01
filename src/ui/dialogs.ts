@@ -8,6 +8,12 @@ const ACTIONS_CLASS = "modal-button-container";
 const DESCRIPTION_CLASS = "setting-item-description";
 const COPY_FEEDBACK_MS = 1500;
 
+type CopyState =
+  | { readonly status: "idle" }
+  | { readonly status: "copying" }
+  | { readonly status: "copied"; readonly timerId: number }
+  | { readonly status: "closed" };
+
 export function passwordToggle(inputEl: HTMLInputElement, label: string, lifetime: Component): HTMLButtonElement {
   const parent = inputEl.parentElement;
   if (parent === null) throw new Error("Password input must be attached before adding a visibility toggle.");
@@ -95,10 +101,11 @@ export function showCode(
   options: { readonly title: string; readonly description: string; readonly code: string },
 ): void {
   const modal = new Modal(app);
-  let resetTimer: number | null = null;
-  const clearTimer = () => {
-    if (resetTimer !== null) window.clearTimeout(resetTimer);
-    resetTimer = null;
+  let state: CopyState = { status: "idle" };
+  const transition = (next: CopyState): void => {
+    if (state.status === "closed") return;
+    if (state.status === "copied") window.clearTimeout(state.timerId);
+    state = next;
   };
   modal.setTitle(options.title);
   modal.contentEl.createEl("p", { cls: DESCRIPTION_CLASS, text: options.description });
@@ -120,28 +127,35 @@ export function showCode(
   });
 
   const copy = async () => {
+    transition({ status: "copying" });
     try {
       await navigator.clipboard.writeText(options.code);
     } catch (cause) {
+      if (state.status === "closed") return;
+      transition({ status: "idle" });
       new Notice(`Could not copy to clipboard: ${String(cause)}`);
       return;
     }
+    if (state.status === "closed") return;
     setIcon(copyBtn, "check");
     copyBtn.addClass("is-copied");
     status.setText("Copied to clipboard.");
-    clearTimer();
-    resetTimer = window.setTimeout(() => {
-      resetTimer = null;
+    const timerId = window.setTimeout(() => {
+      transition({ status: "idle" });
       setIcon(copyBtn, "copy");
       copyBtn.removeClass("is-copied");
     }, COPY_FEEDBACK_MS);
+    transition({ status: "copied", timerId });
   };
   copyBtn.addEventListener("click", () => {
+    if (state.status === "copying" || state.status === "closed") return;
     void copy();
   });
 
   addCloseButton(modal);
-  modal.onClose = clearTimer;
+  modal.onClose = () => {
+    transition({ status: "closed" });
+  };
   modal.open();
 }
 

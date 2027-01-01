@@ -27,7 +27,8 @@ export type Prompt = (context: Context) => Promise<Choice>;
 export type Result =
   | { readonly status: "none" }
   | { readonly status: "resolved" }
-  | { readonly status: "postponed"; readonly missingIds: readonly string[] };
+  | { readonly status: "cancelled" }
+  | { readonly status: "missing-chunks"; readonly missingIds: readonly string[] };
 
 const KEEP_LOCAL: Choice = { kind: "keep-local" };
 const MISSING_CHUNKS = "missing-chunks";
@@ -72,7 +73,7 @@ export class Resolver {
   ): Promise<
     | { readonly status: "loaded"; readonly pair: Pair }
     | { readonly status: "none" }
-    | { readonly status: "postponed"; readonly missingIds: readonly string[] }
+    | { readonly status: "missing-chunks"; readonly missingIds: readonly string[] }
   > {
     const winning = await this.db.getNote(docId, { conflicts: true });
     const conflictRev = winning?._conflicts?.[0];
@@ -82,7 +83,7 @@ export class Resolver {
     const localContent = await this.db.readContent(winning);
     const remoteContent = await this.db.readContent(remote);
     if (localContent.kind === MISSING_CHUNKS || remoteContent.kind === MISSING_CHUNKS) {
-      return { status: "postponed", missingIds: missingChunkIds(localContent, remoteContent) };
+      return { status: MISSING_CHUNKS, missingIds: missingChunkIds(localContent, remoteContent) };
     }
     const pair = {
       path: PathCodec.fromNote(winning),
@@ -124,7 +125,7 @@ export class Resolver {
     };
     switch (choice.kind) {
       case "cancel":
-        return { status: "postponed", missingIds: [] };
+        return { status: "cancelled" };
       case "keep-local":
         return await resolveWith(null);
       case "keep-remote":

@@ -16,6 +16,12 @@ type Draft = Pick<
   "couchDB_URI" | "couchDB_USER" | "couchDB_PASSWORD" | "couchDB_DBNAME" | "useRequestAPI" | "encrypt" | "passphrase"
 >;
 
+type SetupState =
+  | { readonly status: "idle"; readonly message: string }
+  | { readonly status: "testing"; readonly requestId: number }
+  | { readonly status: "saving" }
+  | { readonly status: "closed" };
+
 export function openCouchSetup(app: App, initial: Settings.Info, apply: Apply): void {
   const modal = new Modal(app);
   const lifetime = new Component();
@@ -29,31 +35,52 @@ export function openCouchSetup(app: App, initial: Settings.Info, apply: Apply): 
   renderFields(modal.contentEl, draft, lifetime);
 
   const actions = modal.contentEl.createDiv({ cls: "modal-button-container" });
-  actions.createEl("button", { text: "Test connection", attr: { type: "button" } }).addEventListener("click", () => {
-    void (async () => {
-      statusEl.setText("Testing connection...");
-      const res = await new CouchRemote.Server(settings(), RequestUrl.transport).test({ create: true });
-      statusEl.setText(res.ok ? `Connected (${res.docCount} documents).` : `Failed: ${res.message}`);
-    })();
-  });
-  actions
-    .createEl("button", { text: "Save & sync", cls: "mod-cta", attr: { type: "button" } })
-    .addEventListener("click", () => {
-      if (!CouchRemote.isValidUrl(draft.couchDB_URI) || draft.couchDB_DBNAME.length === 0) {
-        statusEl.setText("Enter a valid server URL and database name.");
-        return;
-      }
-      if (draft.encrypt && draft.passphrase.length === 0) {
-        statusEl.setText("Enter an encryption passphrase or disable encryption.");
-        return;
-      }
-      void (async () => {
-        await apply(settings(), "merge");
-        modal.close();
-      })();
+  const testBtn = actions.createEl("button", { text: "Test connection", attr: { type: "button" } });
+  const saveBtn = actions.createEl("button", { text: "Save & sync", cls: "mod-cta", attr: { type: "button" } });
+  let state: SetupState = { status: "idle", message: "" };
+  let requests = 0;
+  const transition = (next: SetupState): void => {
+    if (state.status === "closed") return;
+    state = next;
+    render(next, statusEl, testBtn, saveBtn);
+  };
+
+  const test = async () => {
+    requests += 1;
+    const requestId = requests;
+    transition({ status: "testing", requestId });
+    const res = await new CouchRemote.Server(settings(), RequestUrl.transport).test({ create: true });
+    if (state.status !== "testing" || state.requestId !== requestId) return;
+    transition({
+      status: "idle",
+      message: res.ok ? `Connected (${res.docCount} documents).` : `Failed: ${res.message}`,
     });
+  };
+  const save = async () => {
+    const invalid = validate(draft);
+    if (invalid !== null) {
+      transition({ status: "idle", message: invalid });
+      return;
+    }
+    transition({ status: "saving" });
+    try {
+      await apply(settings(), "merge");
+    } catch (error) {
+      if (state.status !== "saving") return;
+      transition({ status: "idle", message: error instanceof Error ? error.message : String(error) });
+      return;
+    }
+    if (state.status === "saving") modal.close();
+  };
+  testBtn.addEventListener("click", () => {
+    if (state.status === "idle") void test();
+  });
+  saveBtn.addEventListener("click", () => {
+    if (state.status === "idle") void save();
+  });
 
   modal.onClose = () => {
+    transition({ status: "closed" });
     lifetime.unload();
   };
   modal.open();
@@ -153,6 +180,41 @@ async function encodeWithPrompt(
     secret: true,
   });
   return passphrase === null ? null : await SetupUri.encode(settings, passphrase);
+}
+
+function render(
+  state: SetupState,
+  statusEl: HTMLElement,
+  testBtn: HTMLButtonElement,
+  saveBtn: HTMLButtonElement,
+): void {
+  switch (state.status) {
+    case "idle":
+      statusEl.setText(state.message);
+      testBtn.disabled = false;
+      saveBtn.disabled = false;
+      return;
+    case "testing":
+      statusEl.setText("Testing connection...");
+      break;
+    case "saving":
+      statusEl.setText("Saving...");
+      break;
+    case "closed":
+      break;
+  }
+  testBtn.disabled = true;
+  saveBtn.disabled = true;
+}
+
+function validate(draft: Draft): string | null {
+  if (!CouchRemote.isValidUrl(draft.couchDB_URI) || draft.couchDB_DBNAME.length === 0) {
+    return "Enter a valid server URL and database name.";
+  }
+  if (draft.encrypt && draft.passphrase.length === 0) {
+    return "Enter an encryption passphrase or disable encryption.";
+  }
+  return null;
 }
 
 function renderFields(container: HTMLElement, draft: Draft, lifetime: Component): void {

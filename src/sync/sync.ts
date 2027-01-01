@@ -36,16 +36,24 @@ export interface Host {
   readonly scheduleTimeout: EventQueue.Schedule;
 }
 
+interface Machine {
+  lifecycle: "active" | "disposed";
+  visibility: "foreground" | "background";
+  epoch: number;
+}
+
+const CANCELLED: Replication.Outcome = { status: "cancelled" };
+
 export class Engine {
   private readonly replication = new Replication.Runner();
   private readonly reflector: Reflector.Mirror;
   private readonly queue: EventQueue.Queue;
   private readonly guard: SyncGuard.Guard;
+  private readonly machine: Machine = { lifecycle: "active", visibility: "foreground", epoch: 0 };
   private settings: Settings.Info;
   private server: CouchRemote.Server;
   private current: State = { status: "unconfigured" };
   private activeScan: Promise<ScanResult> | null = null;
-  private hidden = false;
 
   constructor(
     private readonly host: Host,
@@ -54,6 +62,8 @@ export class Engine {
     this.settings = settings;
     this.server = new CouchRemote.Server(settings, host.transport);
     this.guard = new SyncGuard.Guard(guardConfig(settings), (paths) => {
+      if (this.isDisposed()) return;
+      this.advance();
       this.setState({ status: "paused", reason: "sync-guard" });
       void this.replication.stop();
       host.onSyncGuardTripped(paths);
@@ -84,17 +94,12 @@ export class Engine {
   }
 
   async applySettings(next: Settings.Info): Promise<void> {
+    if (this.isDisposed()) return;
     this.configure(next);
+    const epoch = this.advance();
     await this.replication.stop();
-    if (!Settings.isConnected(next)) {
-      this.setState({ status: "unconfigured" });
-      return;
-    }
-    if (next.suspended) {
-      this.setState({ status: "paused", reason: "suspended" });
-      return;
-    }
-    await this.startLive();
+    if (this.stale(epoch)) return;
+    await this.settle();
   }
 
   async resumeAfterSyncGuard(): Promise<void> {
@@ -103,7 +108,8 @@ export class Engine {
   }
 
   enqueueVaultEvent(event: EventQueue.Event): void {
-    if (!Settings.isConnected(this.settings) || this.settings.suspended) return;
+    if (this.isDisposed() || !Settings.isConnected(this.settings) || this.settings.suspended) return;
+    if (this.guard.state.status === "tripped") return;
     this.queue.enqueue(event);
   }
 
@@ -119,28 +125,32 @@ export class Engine {
   }
 
   async syncNow(): Promise<Replication.Outcome> {
+    if (this.isDisposed()) return CANCELLED;
     if (!Settings.isConnected(this.settings)) {
       return { status: "failed", error: { kind: "protocol", message: "CouchDB is not configured.", cause: null } };
     }
+    const epoch = this.machine.epoch;
     await this.activeScan;
     await this.queue.flush();
+    if (this.stale(epoch)) return CANCELLED;
     const outcome = await this.replicate("sync");
-    await this.resumeLiveIfNeeded(outcome);
+    await this.resumeLiveIfNeeded(outcome, epoch);
     return outcome;
   }
 
   async rebuild(direction: "pull" | "push"): Promise<Replication.Outcome> {
+    if (this.isDisposed()) return CANCELLED;
+    this.advance();
     await this.replication.stop();
     this.reflector.clear();
     if (direction === "push") await this.server.recreate();
     await this.host.db.reset();
     if (direction === "push") await this.scanVault();
+    if (this.isDisposed()) return CANCELLED;
     const outcome = await this.replicate(direction);
-    if (direction === "pull" && outcome.status === "completed") await this.scanVault();
-    if (outcome.status === "completed" && this.current.status === "idle") {
-      if (this.shouldPauseInBackground()) this.setState({ status: "paused", reason: "background" });
-      else await this.applySettings(this.settings);
-    }
+    const afterReplicate = this.machine.epoch;
+    if (direction === "pull" && outcome.status === "completed" && !this.isDisposed()) await this.scanVault();
+    await this.resumeLiveIfNeeded(outcome, afterReplicate);
     return outcome;
   }
 
@@ -156,44 +166,76 @@ export class Engine {
   }
 
   async pauseForBackground(): Promise<void> {
-    this.hidden = true;
+    if (this.isDisposed()) return;
+    this.machine.visibility = "background";
     if (this.settings.keepReplicationActiveInBackground) return;
-    const shouldResume = this.isActiveForBackground();
+    const epoch = this.advance();
+    const wasActive = this.isActiveForBackground();
     await this.queue.flush();
-    if (!this.isHidden()) return;
+    if (this.stale(epoch)) return;
+    if (wasActive) this.setState({ status: "paused", reason: "background" });
     await this.replication.stop();
-    if (!this.isHidden()) {
-      if (shouldResume) await this.applySettings(this.settings);
-      return;
-    }
-    if (shouldResume && this.current.status !== "paused") this.setState({ status: "paused", reason: "background" });
   }
 
   async resumeFromBackground(): Promise<void> {
-    this.hidden = false;
+    if (this.isDisposed()) return;
+    this.machine.visibility = "foreground";
+    if (!this.settings.keepReplicationActiveInBackground) this.advance();
     if (this.current.status === "paused" && this.current.reason === "background") {
       await this.applySettings(this.settings);
     }
   }
 
   async abortActiveSync(): Promise<void> {
+    if (this.isDisposed()) return;
+    const epoch = this.advance();
     await this.replication.stop();
-    this.setState({ status: "idle" });
+    if (this.stale(epoch)) return;
+    const desired = this.desiredState();
+    this.setState(desired === "live" ? { status: "idle" } : desired);
   }
 
   async dispose(): Promise<void> {
+    this.machine.lifecycle = "disposed";
+    this.advance();
     this.queue.stop();
     this.reflector.clear();
     await this.replication.stop();
   }
 
   private setState(next: State): void {
+    if (this.isDisposed()) return;
     this.current = next;
     this.host.onStateChange(next);
   }
 
-  private isHidden(): boolean {
-    return this.hidden;
+  private isDisposed(): boolean {
+    return this.machine.lifecycle === "disposed";
+  }
+
+  private advance(): number {
+    this.machine.epoch++;
+    return this.machine.epoch;
+  }
+
+  private stale(epoch: number): boolean {
+    return this.machine.epoch !== epoch;
+  }
+
+  private desiredState(): State | "live" {
+    if (!Settings.isConnected(this.settings)) return { status: "unconfigured" };
+    if (this.guard.state.status === "tripped") return { status: "paused", reason: "sync-guard" };
+    if (this.settings.suspended) return { status: "paused", reason: "suspended" };
+    if (this.machine.visibility === "background" && !this.settings.keepReplicationActiveInBackground) {
+      return { status: "paused", reason: "background" };
+    }
+    return "live";
+  }
+
+  private async settle(): Promise<void> {
+    const desired = this.desiredState();
+    if (desired === "live") await this.startLive();
+    else this.setState(desired);
   }
 
   private isActiveForBackground(): boolean {
@@ -209,18 +251,9 @@ export class Engine {
     }
   }
 
-  private shouldPauseInBackground(): boolean {
-    return this.hidden && !this.settings.keepReplicationActiveInBackground;
-  }
-
-  private async resumeLiveIfNeeded(outcome: Replication.Outcome): Promise<void> {
-    if (outcome.status !== "completed" || this.current.status !== "idle") return;
-    if (!Settings.isConnected(this.settings) || this.settings.suspended) return;
-    if (this.shouldPauseInBackground()) {
-      this.setState({ status: "paused", reason: "background" });
-      return;
-    }
-    await this.startLive();
+  private async resumeLiveIfNeeded(outcome: Replication.Outcome, epoch: number): Promise<void> {
+    if (outcome.status !== "completed" || this.stale(epoch) || this.current.status !== "idle") return;
+    await this.settle();
   }
 
   private async startLive(): Promise<void> {
@@ -231,13 +264,19 @@ export class Engine {
         this.setState({ status: "live", sent, received });
       },
     });
-    if (outcome.status === "locked") {
-      this.setState({ status: "paused", reason: "locked" });
-      this.host.onNotice("Remote server is locked. Unlock or mark this device resolved in settings.");
-    }
-    if (outcome.status === "failed") {
-      this.host.logs.add("error", `Live sync failed (${outcome.error.kind}): ${outcome.error.message}`);
-      this.setState({ status: "error", error: outcome.error });
+    switch (outcome.status) {
+      case "locked":
+        this.setState({ status: "paused", reason: "locked" });
+        this.host.onNotice("Remote server is locked. Unlock or mark this device resolved in settings.");
+        break;
+      case "failed":
+        this.host.logs.add("error", `Live sync failed (${outcome.error.kind}): ${outcome.error.message}`);
+        this.setState({ status: "error", error: outcome.error });
+        break;
+      case "completed":
+      case "started":
+      case "cancelled":
+        break;
     }
   }
 
@@ -263,6 +302,8 @@ export class Engine {
         this.setState({ status: "error", error: outcome.error });
         this.host.logs.add("error", `Sync failed (${outcome.error.kind}): ${outcome.error.message}`);
         break;
+      case "cancelled":
+        break;
     }
     return outcome;
   }
@@ -270,6 +311,7 @@ export class Engine {
   private callbacks(): Replication.Callbacks {
     return {
       onPulled: (notes, chunkIds) => {
+        if (this.isDisposed()) return;
         for (const note of notes) void this.reflector.reflectPulled(note, this.settings.conflictPolicy);
         if (chunkIds.length > 0) this.reflector.retryReady(chunkIds, this.settings.conflictPolicy);
       },
@@ -277,6 +319,7 @@ export class Engine {
         this.setState({ status: "syncing", sent, received });
       },
       onError: (error) => {
+        if (this.isDisposed()) return;
         this.host.logs.add("error", `Replication error (${error.kind}): ${error.message}`);
         this.setState({ status: "error", error });
       },

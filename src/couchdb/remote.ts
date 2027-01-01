@@ -90,7 +90,13 @@ export class Server {
       };
       return { pouch: raw, close, takeCryptoError: () => null };
     }
-    const salt = await ensureSalt(raw);
+    let salt: Uint8Array<ArrayBuffer>;
+    try {
+      salt = await ensureSalt(raw);
+    } catch (cause) {
+      await raw.close();
+      throw cause;
+    }
     const encrypted = this.open();
     const takeCryptoError = encrypt(encrypted, {
       passphrase: encryption.passphrase,

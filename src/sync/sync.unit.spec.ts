@@ -127,6 +127,67 @@ describe("VaultEventQueue and SyncGuard invariants", () => {
     guard.reset();
     expect(guard.state).toEqual({ status: "armed", recentDeletes: [] });
   });
+
+  it("serialises concurrent flushes without overlapping batches and drops queued events when stopped mid-flush", async () => {
+    const delivered: string[] = [];
+    const firstEntered = Promise.withResolvers<null>();
+    const firstGate = Promise.withResolvers<null>();
+    const stopEntered = Promise.withResolvers<null>();
+    const stopGate = Promise.withResolvers<null>();
+    let inFlight = 0;
+    let maxInFlight = 0;
+    let scheduledTimers = 0;
+
+    const queue = new EventQueue.Queue(
+      async (event) => {
+        inFlight += 1;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        const label = event.kind === "rename" ? event.newPath : event.path;
+        delivered.push(label);
+        try {
+          if (label === "a.md") {
+            firstEntered.resolve(null);
+            await firstGate.promise;
+          }
+          if (label === "c.md") {
+            stopEntered.resolve(null);
+            await stopGate.promise;
+          }
+        } finally {
+          inFlight -= 1;
+        }
+      },
+      () => {
+        scheduledTimers += 1;
+        return () => {};
+      },
+    );
+
+    queue.enqueue({ kind: "upsert", path: "a.md" });
+    expect(scheduledTimers).toBe(1);
+    const firstFlush = queue.flush();
+    await firstEntered.promise;
+    queue.enqueue({ kind: "upsert", path: "b.md" });
+    expect(scheduledTimers).toBe(1);
+    const secondFlush = queue.flush();
+    firstGate.resolve(null);
+    await Promise.all([firstFlush, secondFlush]);
+
+    expect(maxInFlight).toBe(1);
+    expect(delivered).toEqual(["a.md", "b.md"]);
+
+    queue.enqueue({ kind: "upsert", path: "c.md" });
+    const stoppedFlush = queue.flush();
+    await stopEntered.promise;
+    queue.enqueue({ kind: "upsert", path: "d.md" });
+    queue.stop();
+    stopGate.resolve(null);
+    await stoppedFlush;
+    queue.enqueue({ kind: "upsert", path: "e.md" });
+    await queue.flush();
+
+    expect(delivered).toEqual(["a.md", "b.md", "c.md"]);
+  });
 });
 
 describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
@@ -476,6 +537,143 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
     } finally {
       await engine.dispose();
       await db.destroy();
+    }
+  });
+
+  it("preserves SyncGuard, background pause, suspension, and disposal across settings updates and aborts", async () => {
+    const db = openMemoryStore("engine-lifecycle");
+    const vault = new MemoryVault();
+    const base = Settings.Stored.parse({
+      isConfigured: true,
+      couchDB_URI: "https://couch.example.test",
+      couchDB_DBNAME: "vault",
+      encrypt: false,
+      keepReplicationActiveInBackground: false,
+      syncGuardEnabled: true,
+      syncGuardMinimumFiles: 1,
+    });
+    let liveStarts = 0;
+    const engine = new Sync.Engine(
+      {
+        db,
+        vault,
+        logs: new Log.Store(),
+        deviceId: "dev-lifecycle",
+        transport: async () => await Promise.reject(new Error("CouchDB unreachable")),
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+        onSyncGuardTripped: () => {},
+        onStateChange: (state) => {
+          if (state.status === "live") liveStarts += 1;
+        },
+        onNotice: () => {},
+        scheduleTimeout: () => () => {},
+      },
+      base,
+    );
+
+    try {
+      await engine.applySettings(base);
+      expect(liveStarts).toBe(1);
+
+      await engine.pauseForBackground();
+      expect(engine.state).toEqual({ status: "paused", reason: "background" });
+
+      await engine.applySettings({ ...base, showVerboseLog: true });
+      expect(engine.state).toEqual({ status: "paused", reason: "background" });
+      expect(liveStarts).toBe(1);
+
+      await engine.resumeFromBackground();
+      expect(liveStarts).toBe(2);
+
+      engine.enqueueVaultEvent({ kind: "delete", path: "Gone.md" });
+      await engine.flushPendingVaultEvents();
+      expect(engine.state).toEqual({ status: "paused", reason: "sync-guard" });
+
+      await engine.applySettings({ ...base, showVerboseLog: false });
+      expect(engine.state).toEqual({ status: "paused", reason: "sync-guard" });
+      expect(liveStarts).toBe(2);
+
+      await engine.resumeAfterSyncGuard();
+      expect(liveStarts).toBe(3);
+
+      await engine.applySettings({ ...base, suspended: true });
+      expect(engine.state).toEqual({ status: "paused", reason: "suspended" });
+      await engine.abortActiveSync();
+      expect(engine.state).toEqual({ status: "paused", reason: "suspended" });
+
+      await engine.dispose();
+      await engine.applySettings(base);
+      expect(await engine.syncNow()).toEqual({ status: "cancelled" });
+      expect(liveStarts).toBe(3);
+    } finally {
+      await engine.dispose();
+      await db.destroy();
+    }
+  });
+
+  it("serialises concurrent conflict prompts for the same note and discards stale reflections after clear", async () => {
+    const dbA = openMemoryStore("reflect-a");
+    const dbB = openMemoryStore("reflect-b");
+    const vault = new MemoryVault();
+    const promptEntered = Promise.withResolvers<null>();
+    const promptGate = Promise.withResolvers<Conflicts.Choice>();
+    let promptCalls = 0;
+    const mirror = new Reflector.Mirror({
+      db: dbA,
+      vault,
+      logs: new Log.Store(),
+      guard: new SyncGuard.Guard({ enabled: false, minimumFiles: 20 }, () => {}),
+      promptConflict: async () => {
+        promptCalls += 1;
+        promptEntered.resolve(null);
+        return await promptGate.promise;
+      },
+    });
+
+    try {
+      const docId = await createConflictedPair(dbA, dbB, "seed", "local v1", "remote v1", 2000, 3000);
+      const note = await dbA.getNote(docId);
+      expect(note).not.toBeNull();
+      if (note === null) return;
+
+      const first = mirror.reflectPulled(note, "ask");
+      const second = mirror.reflectPulled(note, "ask");
+      await promptEntered.promise;
+      expect(promptCalls).toBe(1);
+
+      promptGate.resolve({ kind: "keep-local" });
+      await Promise.all([first, second]);
+      expect(promptCalls).toBe(1);
+      expect(vault.files.get("shared.md")?.content).toEqual({ kind: "text", text: "local v1" });
+
+      const staleVault = new MemoryVault();
+      const staleEntered = Promise.withResolvers<null>();
+      const staleGate = Promise.withResolvers<null>();
+      const baseIsIgnored = staleVault.isIgnored.bind(staleVault);
+      const gatedVault = Object.assign(staleVault, {
+        isIgnored: async (path: string) => {
+          staleEntered.resolve(null);
+          await staleGate.promise;
+          return await baseIsIgnored(path);
+        },
+      });
+      const staleMirror = new Reflector.Mirror({
+        db: dbA,
+        vault: gatedVault,
+        logs: new Log.Store(),
+        guard: new SyncGuard.Guard({ enabled: false, minimumFiles: 20 }, () => {}),
+        promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
+      });
+
+      const inFlight = staleMirror.reflectPulled(note, "newer");
+      await staleEntered.promise;
+      staleMirror.clear();
+      staleGate.resolve(null);
+      await inFlight;
+      expect(staleVault.files.has("shared.md")).toBe(false);
+    } finally {
+      await dbA.destroy();
+      await dbB.destroy();
     }
   });
 });

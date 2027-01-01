@@ -24,32 +24,52 @@ export interface Deps {
   readonly promptConflict: Conflicts.Prompt;
 }
 
+type NoteState =
+  | { readonly status: "reflecting"; readonly rerun: Settings.ConflictPolicy | null }
+  | { readonly status: "awaiting-chunks"; readonly missing: Set<string> };
+
+type Outcome =
+  | { readonly status: "done" }
+  | { readonly status: "stale" }
+  | { readonly status: "cancelled" }
+  | { readonly status: "missing-chunks"; readonly missingIds: readonly string[] };
+
+const MISSING_CHUNKS = "missing-chunks";
+const REFLECTING = "reflecting";
+const DONE: Outcome = { status: "done" };
+const STALE: Outcome = { status: "stale" };
+
 export class Mirror {
   private readonly conflicts: Conflicts.Resolver;
-  private readonly missingChunks = new Map<string, Set<string>>();
+  private readonly notes = new Map<string, NoteState>();
+  private epoch = 0;
 
   constructor(private readonly deps: Deps) {
     this.conflicts = new Conflicts.Resolver(deps.db, deps.promptConflict);
   }
 
   clear(): void {
-    this.missingChunks.clear();
+    this.epoch++;
+    this.notes.clear();
   }
 
   async reflectPulled(note: CouchDoc.Note, policy: Settings.ConflictPolicy): Promise<void> {
     try {
-      await this.reflectNote(note, policy);
+      await this.reflect(note, policy);
     } catch (error) {
       this.deps.logs.add("error", `Failed reflecting ${note._id}: ${String(error)}`);
     }
   }
 
   retryReady(chunkIds: readonly string[], policy: Settings.ConflictPolicy): void {
-    if (this.missingChunks.size === 0) return;
-    for (const [noteId, pending] of this.missingChunks) {
-      for (const chunkId of chunkIds) pending.delete(chunkId);
-      if (pending.size === 0) {
-        this.missingChunks.delete(noteId);
+    for (const [noteId, state] of this.notes) {
+      if (state.status === REFLECTING) {
+        this.notes.set(noteId, { status: REFLECTING, rerun: policy });
+        continue;
+      }
+      for (const chunkId of chunkIds) state.missing.delete(chunkId);
+      if (state.missing.size === 0) {
+        this.notes.delete(noteId);
         void this.reflectById(noteId, policy);
       }
     }
@@ -69,7 +89,7 @@ export class Mirror {
       if (note.deleted === true || (await this.deps.vault.isIgnored(path, note.size))) continue;
       const localMtime = localMtimes.get(path);
       if (localMtime === undefined || note.mtime > localMtime + MTIME_TOLERANCE_MS) {
-        await this.reflectNote(note, policy);
+        await this.reflect(note, policy);
         reflected++;
       }
     }
@@ -78,38 +98,96 @@ export class Mirror {
   }
 
   private async reflectById(noteId: string, policy: Settings.ConflictPolicy): Promise<void> {
-    const note = await this.deps.db.getNote(noteId);
-    if (note !== null) await this.reflectPulled(note, policy);
+    try {
+      const note = await this.deps.db.getNote(noteId);
+      if (note !== null) await this.reflect(note, policy);
+    } catch (error) {
+      this.deps.logs.add("error", `Failed reflecting ${noteId}: ${String(error)}`);
+    }
   }
 
-  private async reflectNote(note: CouchDoc.Note, policy: Settings.ConflictPolicy): Promise<void> {
-    const resolution = await this.conflicts.resolve(note._id, policy);
-    if (resolution.status === "postponed") {
-      if (resolution.missingIds.length > 0) this.missingChunks.set(note._id, new Set(resolution.missingIds));
+  private async reflect(note: CouchDoc.Note, policy: Settings.ConflictPolicy): Promise<void> {
+    const noteId = note._id;
+    if (this.notes.get(noteId)?.status === REFLECTING) {
+      this.notes.set(noteId, { status: REFLECTING, rerun: policy });
       return;
     }
+    const epoch = this.epoch;
+    this.notes.set(noteId, { status: REFLECTING, rerun: null });
+    let next: NoteState | null = null;
+    try {
+      next = await this.settle(note, policy, epoch);
+    } finally {
+      if (epoch === this.epoch) {
+        if (next === null) this.notes.delete(noteId);
+        else this.notes.set(noteId, next);
+      }
+    }
+  }
+
+  private async settle(
+    first: CouchDoc.Note,
+    policy: Settings.ConflictPolicy,
+    epoch: number,
+  ): Promise<NoteState | null> {
+    let note: CouchDoc.Note | null = first;
+    let current = policy;
+    while (note !== null) {
+      const outcome = await this.reflectNote(note, current, epoch);
+      if (outcome.status === "stale" || outcome.status === "cancelled") return null;
+      const rerun = this.pendingRerun(note._id);
+      if (rerun === null) {
+        return outcome.status === MISSING_CHUNKS
+          ? { status: "awaiting-chunks", missing: new Set(outcome.missingIds) }
+          : null;
+      }
+      this.notes.set(note._id, { status: REFLECTING, rerun: null });
+      current = rerun;
+      note = await this.deps.db.getNote(note._id);
+      if (epoch !== this.epoch) return null;
+    }
+    return null;
+  }
+
+  private pendingRerun(noteId: string): Settings.ConflictPolicy | null {
+    const state = this.notes.get(noteId);
+    return state?.status === REFLECTING ? state.rerun : null;
+  }
+
+  private async reflectNote(note: CouchDoc.Note, policy: Settings.ConflictPolicy, epoch: number): Promise<Outcome> {
+    const resolution = await this.conflicts.resolve(note._id, policy);
+    if (epoch !== this.epoch) return STALE;
+    switch (resolution.status) {
+      case MISSING_CHUNKS:
+      case "cancelled":
+        return resolution;
+      case "none":
+      case "resolved":
+        return await this.write(note, epoch);
+    }
+  }
+
+  private async write(note: CouchDoc.Note, epoch: number): Promise<Outcome> {
     const latest = (await this.deps.db.getNote(note._id)) ?? note;
     const vaultPath = PathCodec.fromNote(latest);
-    if (await this.deps.vault.isIgnored(vaultPath, latest.size)) {
-      this.missingChunks.delete(latest._id);
-      return;
-    }
+    const ignored = await this.deps.vault.isIgnored(vaultPath, latest.size);
+    if (epoch !== this.epoch) return STALE;
+    if (ignored) return DONE;
     if (latest.deleted === true) {
-      this.missingChunks.delete(latest._id);
-      if (!this.deps.guard.recordDeletion(vaultPath)) return;
+      if (!this.deps.guard.recordDeletion(vaultPath)) return DONE;
       await this.deps.vault.deleteFile(vaultPath);
       this.deps.logs.add("debug", `Reflected deletion: ${vaultPath}`);
-      return;
+      return DONE;
     }
     const content = await this.deps.db.readContent(latest);
-    if (content.kind === "missing-chunks") {
-      this.missingChunks.set(latest._id, new Set(content.missingIds));
+    if (epoch !== this.epoch) return STALE;
+    if (content.kind === MISSING_CHUNKS) {
       this.deps.logs.add("info", `Skipped ${vaultPath}: missing ${content.missingIds.length} chunk(s).`);
-      return;
+      return { status: MISSING_CHUNKS, missingIds: content.missingIds };
     }
-    this.missingChunks.delete(latest._id);
     await this.deps.vault.writeFile(vaultPath, content, latest.mtime, latest.ctime);
     this.deps.logs.add("debug", `Reflected remote file: ${vaultPath}`);
+    return DONE;
   }
 
   private async storeIfNewer(stat: Vault.FileStat): Promise<boolean> {

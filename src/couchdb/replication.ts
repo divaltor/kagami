@@ -18,6 +18,7 @@ export type Outcome =
   | { readonly status: "completed"; readonly sent: number; readonly received: number }
   | { readonly status: "started" }
   | { readonly status: "locked" }
+  | { readonly status: "cancelled" }
   | { readonly status: "failed"; readonly error: Failure };
 
 export interface Callbacks {
@@ -72,16 +73,41 @@ interface Handle {
 }
 
 interface Events {
-  readonly change: (direction: "push" | "pull", written: number, docs: readonly unknown[]) => void;
+  readonly change: (direction: Direction, written: number, docs: readonly unknown[]) => void;
   readonly active: (direction: "push" | "pull") => void;
   readonly paused: (direction: "push" | "pull", error: Failure | null) => void;
   readonly complete: () => void;
   readonly error: (error: Failure) => void;
 }
 
+type Direction = "push" | "pull";
+
+type DirectionHealth = "ok" | "failed";
+
+type RunnerState =
+  | { readonly status: "idle" }
+  | { readonly status: "connecting"; readonly id: number }
+  | { readonly status: "checking-lock"; readonly id: number; readonly session: CouchRemote.Session }
+  | {
+      readonly status: "running";
+      readonly id: number;
+      readonly mode: Mode;
+      readonly session: CouchRemote.Session;
+      readonly handle: Handle;
+      readonly cancelWait: (() => void) | null;
+    };
+
+interface Run {
+  readonly id: number;
+  readonly mode: Mode;
+  readonly local: Pouch.Database;
+  readonly session: CouchRemote.Session;
+  readonly callbacks: Callbacks;
+}
+
 export class Runner {
-  private active: Handle | null = null;
-  private closeSession: (() => Promise<void>) | null = null;
+  private state: RunnerState = { status: "idle" };
+  private nextRunId = 0;
 
   async run(
     mode: Mode,
@@ -91,77 +117,133 @@ export class Runner {
     callbacks: Callbacks,
   ): Promise<Outcome> {
     await this.stop();
-    const session = await server.connect();
-    this.closeSession = session.close;
+    this.nextRunId += 1;
+    const id = this.nextRunId;
+    this.state = { status: "connecting", id };
+    let session: CouchRemote.Session | null = null;
     try {
-      const outcome = await this.replicate(mode, local, session, deviceId, callbacks);
-      if (outcome.status !== "started") await this.stop();
-      return outcome;
+      session = await server.connect();
+      return await this.proceed({ id, mode, local, session, callbacks }, deviceId);
     } catch (error) {
-      await this.stop();
-      return { status: "failed", error: resolveFailure(session, Cause.parse(error)) };
+      if (!this.isCurrentRun(id)) return { status: "cancelled" };
+      const failure = Cause.parse(error);
+      const resolved = session === null ? failure : resolveFailure(session, failure);
+      await this.stopRun(id);
+      return { status: "failed", error: resolved };
     }
   }
 
   async stop(): Promise<void> {
-    const active = this.active;
-    const close = this.closeSession;
-    this.active = null;
-    this.closeSession = null;
-    active?.cancel();
-    if (close !== null) await close();
+    const state = this.state;
+    this.state = { status: "idle" };
+    switch (state.status) {
+      case "idle":
+      case "connecting": {
+        return;
+      }
+      case "checking-lock": {
+        await state.session.close();
+        return;
+      }
+      case "running": {
+        state.handle.cancel();
+        state.cancelWait?.();
+        await state.session.close();
+      }
+    }
   }
 
-  private async replicate(
-    mode: Mode,
-    local: Pouch.Database,
-    session: CouchRemote.Session,
-    deviceId: string,
-    callbacks: Callbacks,
-  ): Promise<Outcome> {
+  private async stopRun(id: number): Promise<void> {
+    if (this.isCurrentRun(id)) await this.stop();
+  }
+
+  private isCurrentRun(id: number): boolean {
+    return this.state.status !== "idle" && this.state.id === id;
+  }
+
+  private async proceed(run: Run, deviceId: string): Promise<Outcome> {
+    const { id, mode, session } = run;
+    if (!this.isCurrentRun(id)) {
+      await session.close();
+      return { status: "cancelled" };
+    }
+    this.state = { status: "checking-lock", id, session };
     const checksLock = mode === "sync" || mode === "live";
-    if (checksLock && (await CouchRemote.isLockedFor(session.pouch, deviceId))) return { status: "locked" };
-    let sent = 0;
-    let received = 0;
-    const failed = new Set<"push" | "pull">();
-    const recover = (direction: "push" | "pull") => {
-      if (failed.delete(direction) && failed.size === 0) callbacks.onProgress(sent, received);
-    };
+    const locked = checksLock ? await CouchRemote.isLockedFor(session.pouch, deviceId) : false;
+    if (!this.isCurrentRun(id)) return { status: "cancelled" };
+    if (locked) {
+      await this.stopRun(id);
+      return { status: "locked" };
+    }
+    const outcome = await this.replicate(run);
+    if (outcome.status !== "started") await this.stopRun(id);
+    return outcome;
+  }
+
+  private async replicate(run: Run): Promise<Outcome> {
+    const { id, mode, local, session } = run;
     return await new Promise<Outcome>((resolve) => {
-      this.active = start(mode, local, session.pouch, {
-        change: (direction, written, docs) => {
-          if (direction === "push") sent = written;
-          if (direction === "pull") received = written;
-          failed.delete(direction);
-          if (direction === "pull") notifyPulled(docs, callbacks.onPulled);
-          if (failed.size === 0) callbacks.onProgress(sent, received);
-        },
-        active: recover,
-        paused: (direction, err) => {
-          if (err === null) {
-            recover(direction);
-            return;
-          }
-          const resolved = resolveFailure(session, err);
-          failed.add(direction);
-          if (resolved.kind === "crypto" || resolved.kind === "auth") this.active?.cancel();
-          callbacks.onError(resolved);
-        },
-        complete: () => {
-          resolve({ status: "completed", sent, received });
-        },
-        error: (error) => {
-          const resolved = resolveFailure(session, error);
-          if (mode === "live") {
-            this.active?.cancel();
-            callbacks.onError(resolved);
-          } else {
-            resolve({ status: "failed", error: resolved });
-          }
-        },
-      });
+      const handle = start(mode, local, session.pouch, this.events(run, resolve));
+      const cancelWait =
+        mode === "live"
+          ? null
+          : () => {
+              resolve({ status: "cancelled" });
+            };
+      this.state = { status: "running", id, mode, session, handle, cancelWait };
       if (mode === "live") resolve({ status: "started" });
     });
+  }
+
+  private events(run: Run, resolve: (outcome: Outcome) => void): Events {
+    const { id, mode, session, callbacks } = run;
+    const health: Record<Direction, DirectionHealth> = { push: "ok", pull: "ok" };
+    let sent = 0;
+    let received = 0;
+    const healthy = () => health.push === "ok" && health.pull === "ok";
+    const recover = (direction: Direction) => {
+      if (health[direction] === "ok") return;
+      health[direction] = "ok";
+      if (healthy()) callbacks.onProgress(sent, received);
+    };
+    const current = () => this.isCurrentRun(id);
+    return {
+      change: (direction, written, docs) => {
+        if (!current()) return;
+        if (direction === "push") sent = written;
+        if (direction === "pull") received = written;
+        health[direction] = "ok";
+        if (direction === "pull") notifyPulled(docs, callbacks.onPulled);
+        if (healthy()) callbacks.onProgress(sent, received);
+      },
+      active: (direction) => {
+        if (current()) recover(direction);
+      },
+      paused: (direction, error) => {
+        if (!current()) return;
+        if (error === null) {
+          recover(direction);
+          return;
+        }
+        const resolved = resolveFailure(session, error);
+        health[direction] = "failed";
+        if (resolved.kind === "crypto" || resolved.kind === "auth") void this.stopRun(id);
+        callbacks.onError(resolved);
+      },
+      complete: () => {
+        if (current()) resolve({ status: "completed", sent, received });
+      },
+      error: (error) => {
+        if (!current()) return;
+        const resolved = resolveFailure(session, error);
+        if (mode !== "live") {
+          resolve({ status: "failed", error: resolved });
+          return;
+        }
+        void this.stopRun(id);
+        callbacks.onError(resolved);
+      },
+    };
   }
 }
 
