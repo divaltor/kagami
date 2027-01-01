@@ -21,8 +21,6 @@ const EDITABLE = [
   "encrypt",
   "passphrase",
   "usePathObfuscation",
-  "syncMode",
-  "periodicReplicationInterval",
   "keepReplicationActiveInBackground",
   "conflictPolicy",
   "syncMaxSizeInMB",
@@ -35,7 +33,7 @@ const EDITABLE = [
 ] as const;
 
 type EditableKey = (typeof EDITABLE)[number];
-export type NumberKey = "periodicReplicationInterval" | "syncMaxSizeInMB" | "syncGuardMinimumFiles";
+export type NumberKey = "syncMaxSizeInMB" | "syncGuardMinimumFiles";
 export type SecretKey = "couchDB_PASSWORD" | "passphrase";
 
 function isEditable(key: string): key is EditableKey {
@@ -223,29 +221,7 @@ export class Tab extends PluginSettingTab {
       cls: SettingPages.GROUP_CLS,
       heading: "Sync",
       items: [
-        {
-          name: "Sync mode",
-          control: {
-            type: "dropdown",
-            key: "syncMode",
-            options: {
-              live: "Live (real-time)",
-              periodic: "Periodic",
-              "on-events": "On file events",
-              manual: "Manual only",
-            },
-          },
-        },
-        this.number(
-          "Periodic interval (seconds)",
-          "periodicReplicationInterval",
-          () => this.settings.syncMode === "periodic",
-        ),
-        this.toggle(
-          "Keep syncing in background",
-          "keepReplicationActiveInBackground",
-          () => !Platform.isMobile && (this.settings.syncMode === "live" || this.settings.syncMode === "periodic"),
-        ),
+        this.toggle("Keep syncing in background", "keepReplicationActiveInBackground", () => !Platform.isMobile),
         {
           name: "Conflict resolution",
           control: {

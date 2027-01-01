@@ -34,7 +34,6 @@ export interface Host {
   readonly onStateChange: (state: State) => void;
   readonly onNotice: (message: string) => void;
   readonly scheduleTimeout: EventQueue.Schedule;
-  readonly scheduleInterval: EventQueue.Schedule;
 }
 
 export class Engine {
@@ -45,7 +44,6 @@ export class Engine {
   private settings: Settings.Info;
   private server: CouchRemote.Server;
   private current: State = { status: "unconfigured" };
-  private cancelPeriodic: EventQueue.Cancel | null = null;
   private activeScan: Promise<ScanResult> | null = null;
   private hidden = false;
 
@@ -87,7 +85,6 @@ export class Engine {
 
   async applySettings(next: Settings.Info): Promise<void> {
     this.configure(next);
-    this.stopPeriodic();
     await this.replication.stop();
     if (!Settings.isConnected(next)) {
       this.setState({ status: "unconfigured" });
@@ -97,21 +94,7 @@ export class Engine {
       this.setState({ status: "paused", reason: "suspended" });
       return;
     }
-    const mode = Settings.syncMode(next);
-    switch (mode.kind) {
-      case "live":
-        await this.startLive();
-        return;
-      case "periodic":
-        this.setState({ status: "idle" });
-        this.cancelPeriodic = this.host.scheduleInterval(() => {
-          void this.syncNow();
-        }, mode.intervalMs);
-        return;
-      case "on-events":
-      case "manual":
-        this.setState({ status: "idle" });
-    }
+    await this.startLive();
   }
 
   async resumeAfterSyncGuard(): Promise<void> {
@@ -147,7 +130,6 @@ export class Engine {
   }
 
   async rebuild(direction: "pull" | "push"): Promise<Replication.Outcome> {
-    this.stopPeriodic();
     await this.replication.stop();
     this.reflector.clear();
     if (direction === "push") await this.server.recreate();
@@ -179,7 +161,6 @@ export class Engine {
     const shouldResume = this.isActiveForBackground();
     await this.queue.flush();
     if (!this.isHidden()) return;
-    this.stopPeriodic();
     await this.replication.stop();
     if (!this.isHidden()) {
       if (shouldResume) await this.applySettings(this.settings);
@@ -201,7 +182,6 @@ export class Engine {
   }
 
   async dispose(): Promise<void> {
-    this.stopPeriodic();
     this.queue.stop();
     this.reflector.clear();
     await this.replication.stop();
@@ -210,11 +190,6 @@ export class Engine {
   private setState(next: State): void {
     this.current = next;
     this.host.onStateChange(next);
-  }
-
-  private stopPeriodic(): void {
-    this.cancelPeriodic?.();
-    this.cancelPeriodic = null;
   }
 
   private isHidden(): boolean {
@@ -228,7 +203,6 @@ export class Engine {
       case "error":
         return true;
       case "idle":
-        return this.cancelPeriodic !== null;
       case "unconfigured":
       case "paused":
         return false;
@@ -243,10 +217,10 @@ export class Engine {
     if (outcome.status !== "completed" || this.current.status !== "idle") return;
     if (!Settings.isConnected(this.settings) || this.settings.suspended) return;
     if (this.shouldPauseInBackground()) {
-      if (this.settings.syncMode === "live") this.setState({ status: "paused", reason: "background" });
+      this.setState({ status: "paused", reason: "background" });
       return;
     }
-    if (this.settings.syncMode === "live") await this.startLive();
+    await this.startLive();
   }
 
   private async startLive(): Promise<void> {
@@ -320,7 +294,6 @@ export class Engine {
         await this.storeLocalFile(event.newPath);
         break;
     }
-    if (this.settings.syncMode === "on-events") await this.syncNow();
   }
 
   private async storeLocalFile(path: string): Promise<void> {

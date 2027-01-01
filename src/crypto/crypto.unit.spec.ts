@@ -103,8 +103,6 @@ describe("ID derivation v1 and Setup URI codec", () => {
       couchDB_PASSWORD: "pw",
       couchDB_DBNAME: "vault",
       passphrase: "e2ee-password",
-      syncMode: "periodic",
-      periodicReplicationInterval: 120,
       conflictPolicy: "ask",
     });
 
@@ -120,8 +118,6 @@ describe("ID derivation v1 and Setup URI codec", () => {
     const decoded = await SetupUri.decode(encoded.uri, "transfer-pass", nowMs + 60_000);
     expect(decoded.couchDB_URI).toBe("https://couch.example.test");
     expect(decoded.couchDB_DBNAME).toBe("vault");
-    expect(decoded.syncMode).toBe("periodic");
-    expect(decoded.periodicReplicationInterval).toBe(120);
     expect(decoded.conflictPolicy).toBe("ask");
 
     const legacyPrefixUri = encoded.uri.replace(SetupUri.BASE, SetupUri.LEGACY_BASE);

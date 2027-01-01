@@ -3,28 +3,6 @@ import { CouchAuth } from "@/couchdb/auth";
 import { Settings } from "@/domain/settings";
 
 describe("settings parsing and legacy migration", () => {
-  it.each([
-    { label: "liveSync flag", input: { liveSync: true }, expected: { kind: "live" } },
-    {
-      label: "periodicReplication flag",
-      input: { liveSync: false, periodicReplication: true, periodicReplicationInterval: 45 },
-      expected: { kind: "periodic", intervalMs: 45_000 },
-    },
-    {
-      label: "syncOnSave event flag",
-      input: { liveSync: false, periodicReplication: false, syncOnSave: true },
-      expected: { kind: "on-events" },
-    },
-    {
-      label: "explicitly disabled live and periodic flags",
-      input: { liveSync: false, periodicReplication: false },
-      expected: { kind: "manual" },
-    },
-  ])("migrates legacy $label into discriminated SyncMode", ({ input, expected }) => {
-    const settings = Settings.Stored.parse(input);
-    expect(Settings.syncMode(settings)).toEqual(expected);
-  });
-
   it("migrates legacy conflict policy booleans without overriding explicit conflictPolicy", () => {
     expect(Settings.Stored.parse({ resolveConflictsByNewerFile: true }).conflictPolicy).toBe("newer");
     expect(Settings.Stored.parse({ disableMarkdownAutoMerge: true }).conflictPolicy).toBe("ask");
@@ -38,10 +16,8 @@ describe("settings parsing and legacy migration", () => {
       isConfigured: true,
       couchDB_URI: "https://sync.example.test///",
       couchDB_DBNAME: "///notes",
-      periodicReplicationInterval: 1,
       syncGuardMinimumFiles: 0,
     });
-    expect(parsed.periodicReplicationInterval).toBe(Settings.DEFAULT.periodicReplicationInterval);
     expect(parsed.syncGuardMinimumFiles).toBe(Settings.DEFAULT.syncGuardMinimumFiles);
     expect(Settings.databaseUrl(parsed)).toBe("https://sync.example.test/notes");
     expect(Settings.isConnected(parsed)).toBe(true);

@@ -5,9 +5,6 @@ export * as Settings from "@/domain/settings";
 export const JwtAlgorithm = z.enum(["HS256", "HS512", "ES256", "ES512"]);
 export type JwtAlgorithm = z.infer<typeof JwtAlgorithm>;
 
-export const SyncModeKind = z.enum(["live", "periodic", "on-events", "manual"]);
-export type SyncModeKind = z.infer<typeof SyncModeKind>;
-
 const DEFAULT_CONFLICT_POLICY = "auto-merge";
 
 export const ConflictPolicy = z.enum([DEFAULT_CONFLICT_POLICY, "newer", "ask"]);
@@ -35,8 +32,6 @@ export const Info = z.object({
   idDerivationKey: z.string().catch(""),
   acceptUnencryptedContent: z.boolean().catch(false),
 
-  syncMode: SyncModeKind.catch("live"),
-  periodicReplicationInterval: z.number().int().min(5).max(5000).catch(60),
   keepReplicationActiveInBackground: z.boolean().catch(false),
   conflictPolicy: ConflictPolicy.catch(DEFAULT_CONFLICT_POLICY),
 
@@ -59,12 +54,6 @@ export type Info = z.infer<typeof Info>;
 
 export const DEFAULT: Info = Info.parse({});
 
-export type SyncMode =
-  | { readonly kind: "manual" }
-  | { readonly kind: "live" }
-  | { readonly kind: "periodic"; readonly intervalMs: number }
-  | { readonly kind: "on-events" };
-
 export type Encryption =
   | { readonly kind: "none" }
   | {
@@ -77,14 +66,8 @@ export type Encryption =
 
 const Legacy = z
   .looseObject({
-    liveSync: z.boolean().optional(),
-    periodicReplication: z.boolean().optional(),
-    syncOnSave: z.boolean().optional(),
-    syncOnStart: z.boolean().optional(),
-    syncOnFileOpen: z.boolean().optional(),
     resolveConflictsByNewerFile: z.boolean().optional(),
     disableMarkdownAutoMerge: z.boolean().optional(),
-    syncMode: SyncModeKind.optional(),
     conflictPolicy: ConflictPolicy.optional(),
   })
   .catch({});
@@ -92,21 +75,8 @@ const Legacy = z
 type Legacy = z.infer<typeof Legacy>;
 
 export const Stored = Legacy.transform((legacy) =>
-  Info.parse({ ...legacy, syncMode: legacySyncMode(legacy), conflictPolicy: legacyConflictPolicy(legacy) }),
+  Info.parse({ ...legacy, conflictPolicy: legacyConflictPolicy(legacy) }),
 );
-
-export function syncMode(settings: Info): SyncMode {
-  switch (settings.syncMode) {
-    case "live":
-      return { kind: "live" };
-    case "periodic":
-      return { kind: "periodic", intervalMs: settings.periodicReplicationInterval * 1000 };
-    case "on-events":
-      return { kind: "on-events" };
-    case "manual":
-      return { kind: "manual" };
-  }
-}
 
 export function encryption(settings: Info): Encryption {
   if (!settings.encrypt) return { kind: "none" };
@@ -148,15 +118,6 @@ export function ignorePatterns(settings: Info): string[] {
 
 export function joinIgnorePatterns(patterns: readonly string[]): string {
   return patterns.join("|[]|");
-}
-
-function legacySyncMode(raw: Legacy): SyncModeKind {
-  if (raw.syncMode !== undefined) return raw.syncMode;
-  if (raw.liveSync === true) return "live";
-  if (raw.periodicReplication === true) return "periodic";
-  if (raw.syncOnSave === true || raw.syncOnStart === true || raw.syncOnFileOpen === true) return "on-events";
-  if (raw.liveSync === false && raw.periodicReplication === false) return "manual";
-  return "live";
 }
 
 function legacyConflictPolicy(raw: Legacy): ConflictPolicy {

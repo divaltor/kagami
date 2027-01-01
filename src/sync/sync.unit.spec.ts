@@ -190,7 +190,6 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
       couchDB_URI: "https://couch.example.test",
       couchDB_DBNAME: "vault",
       encrypt: false,
-      syncMode: "manual",
       syncGuardEnabled: true,
       syncGuardMinimumFiles: 2,
     });
@@ -203,7 +202,7 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
         vault,
         logs: new Log.Store(),
         deviceId: "dev-test",
-        transport: async () => await Promise.reject(new Error("Manual mode must not reach CouchDB.")),
+        transport: async () => await Promise.reject(new Error("Vault scans must not reach CouchDB.")),
         promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
         onSyncGuardTripped: (paths) => {
           guardTrips.push(paths);
@@ -217,17 +216,11 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
         scheduleTimeout: () => () => {
           cancelledTimers++;
         },
-        scheduleInterval: () => () => {
-          cancelledTimers++;
-        },
       },
       settings,
     );
 
     try {
-      await engine.applySettings(settings);
-      expect(engine.state).toEqual({ status: "idle" });
-
       vault.putText("Local.md", "from local vault", 10_000);
       await db.putFile({
         path: "Remote.md",
@@ -257,7 +250,7 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
     }
   });
 
-  it("flushes pending edits before background pause and keeps periodic sync active when foreground returns mid-pause", async () => {
+  it("flushes pending edits before background pause and keeps live sync running when foreground returns mid-pause", async () => {
     const db = openMemoryStore("bg-race");
     const vault = new MemoryVault();
     const settings = Settings.Stored.parse({
@@ -265,12 +258,10 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
       couchDB_URI: "https://couch.example.test",
       couchDB_DBNAME: "vault",
       encrypt: false,
-      syncMode: "periodic",
-      periodicReplicationInterval: 30,
       keepReplicationActiveInBackground: false,
     });
 
-    let activeIntervals = 0;
+    let liveStarts = 0;
     const readGate = Promise.withResolvers<null>();
     const baseRead = vault.readFile.bind(vault);
     const gatedVault = Object.assign(vault, {
@@ -286,37 +277,31 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
         vault: gatedVault,
         logs: new Log.Store(),
         deviceId: "dev-bg",
-        transport: async () => await Promise.reject(new Error("Periodic timer does not run automatically here.")),
+        transport: async () => await Promise.reject(new Error("CouchDB is unreachable in unit tests.")),
         promptConflict: async () => await Promise.resolve({ kind: "cancel" }),
         onSyncGuardTripped: () => {},
-        onStateChange: () => {},
+        onStateChange: (state) => {
+          if (state.status === "live") liveStarts++;
+        },
         onNotice: () => {},
         scheduleTimeout: () => () => {},
-        scheduleInterval: () => {
-          activeIntervals++;
-          return () => {
-            activeIntervals--;
-          };
-        },
       },
       settings,
     );
 
     try {
       await engine.applySettings(settings);
-      expect(activeIntervals).toBe(1);
+      expect(liveStarts).toBe(1);
 
       vault.putText("BeforePause.md", "flushed edit", 2000);
       engine.enqueueVaultEvent({ kind: "upsert", path: "BeforePause.md" });
       await engine.pauseForBackground();
       expect(engine.state).toEqual({ status: "paused", reason: "background" });
-      expect(activeIntervals).toBe(0);
       const flushed = await db.findNote("BeforePause.md");
       expect(flushed === null ? null : await db.readContent(flushed)).toEqual({ kind: "text", text: "flushed edit" });
 
       await engine.resumeFromBackground();
-      expect(engine.state).toEqual({ status: "idle" });
-      expect(activeIntervals).toBe(1);
+      expect(liveStarts).toBe(2);
 
       vault.putText("Race.md", "mid-pause edit", 3000);
       engine.enqueueVaultEvent({ kind: "upsert", path: "Race.md" });
@@ -324,9 +309,7 @@ describe("ConflictResolver and SyncEngine end-to-end workflows", () => {
       await engine.resumeFromBackground();
       readGate.resolve(null);
       await pausing;
-
-      expect(engine.state).toEqual({ status: "idle" });
-      expect(activeIntervals).toBe(1);
+      expect(engine.state.status).not.toBe("paused");
     } finally {
       await engine.dispose();
       await db.destroy();

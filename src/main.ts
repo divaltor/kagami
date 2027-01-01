@@ -57,12 +57,6 @@ export default class KagamiPlugin extends Plugin {
           window.clearTimeout(handle);
         };
       },
-      scheduleInterval: (task, ms) => {
-        const handle = window.setInterval(task, ms);
-        return () => {
-          window.clearInterval(handle);
-        };
-      },
     },
     Settings.DEFAULT,
   );
@@ -172,11 +166,6 @@ export default class KagamiPlugin extends Plugin {
     };
     command("livesync-replicate", "Sync now", async () => {
       await this.engine.syncNow();
-    });
-    command("livesync-toggle", "Toggle live sync", async () => {
-      const syncMode = this.current.syncMode === "live" ? "manual" : "live";
-      await this.updateSettings({ ...this.current, syncMode });
-      new Notice(syncMode === "live" ? "Live sync enabled." : "Live sync disabled.");
     });
     command("livesync-suspendall", "Toggle all sync", async () => {
       const suspended = !this.current.suspended;

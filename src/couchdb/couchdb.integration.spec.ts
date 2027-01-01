@@ -48,7 +48,6 @@ function makeSettings(env: CouchEnv, dbName: string, overrides: Partial<Settings
     passphrase: "integration-hkdf-passphrase",
     usePathObfuscation: true,
     acceptUnencryptedContent: false,
-    syncMode: "manual",
     ...overrides,
   });
 }
@@ -376,7 +375,6 @@ describe("Sync engine rebuild from CouchDB", () => {
           events.push(`notice: ${message}`);
         },
         scheduleTimeout: () => () => {},
-        scheduleInterval: () => () => {},
       },
       settings,
     );
@@ -396,7 +394,7 @@ describe("Sync engine rebuild from CouchDB", () => {
       const outcome = await engine.rebuild("pull");
 
       expect(outcome.status).toBe("completed");
-      expect(engine.state).toEqual({ status: "idle" });
+      expect(engine.state.status).toBe("live");
       expect(events).toEqual([]);
       expect(vault.files.get("Remote.md")?.content).toEqual({ kind: "text", text });
       const stored = await db.findNote("Local only.md");
@@ -415,7 +413,7 @@ describe("Sync engine rebuild from CouchDB", () => {
 
   it("onboards a second device end-to-end from a QR Setup URI protocol payload and pulls encrypted files", async () => {
     const env = readCouchEnv();
-    const deviceASettings = makeSettings(env, uniqueRemoteDbName("qr-e2e"), { syncMode: "manual" });
+    const deviceASettings = makeSettings(env, uniqueRemoteDbName("qr-e2e"));
     const dbA = openLocalMemoryDb("qr-a", deviceASettings);
     const repA = new Replication.Runner();
     const dbB = new LocalDb.Store(
@@ -435,7 +433,6 @@ describe("Sync engine rebuild from CouchDB", () => {
         onStateChange: () => {},
         onNotice: () => {},
         scheduleTimeout: () => () => {},
-        scheduleInterval: () => () => {},
       },
       Settings.DEFAULT,
     );
@@ -644,7 +641,6 @@ function createLiveHarness(
           clearTimeout(handle);
         };
       },
-      scheduleInterval: () => () => {},
     },
     settings,
   );
@@ -665,7 +661,7 @@ function createLiveHarness(
 describe("Live sync lifecycle, error reporting, and out-of-order chunks", () => {
   it("keeps live sync active after syncNow and after rebuild so subsequent remote edits propagate", async () => {
     const env = readCouchEnv();
-    const settings = makeSettings(env, uniqueRemoteDbName("live-lifecycle"), { syncMode: "live" });
+    const settings = makeSettings(env, uniqueRemoteDbName("live-lifecycle"));
     const desktop = createLiveHarness("desktop", settings);
     const mobile = createLiveHarness("mobile", settings);
 
@@ -708,7 +704,6 @@ describe("Live sync lifecycle, error reporting, and out-of-order chunks", () => 
   it("surfaces transient HTTP failures with automatic recovery and halts on fatal E2EE errors in live mode", async () => {
     const env = readCouchEnv();
     const recoverySettings = makeSettings(env, uniqueRemoteDbName("live-recover"), {
-      syncMode: "live",
       encrypt: false,
     });
     let injected503 = false;
@@ -723,7 +718,7 @@ describe("Live sync lifecycle, error reporting, and out-of-order chunks", () => 
     const receiver = createLiveHarness("recover", recoverySettings, flakyTransport);
     const sender = createLiveHarness("sender", recoverySettings);
 
-    const cryptoSettings = makeSettings(env, uniqueRemoteDbName("live-crypto"), { syncMode: "live" });
+    const cryptoSettings = makeSettings(env, uniqueRemoteDbName("live-crypto"));
     const guarded = createLiveHarness("crypto", cryptoSettings);
 
     try {
@@ -777,7 +772,6 @@ describe("Live sync lifecycle, error reporting, and out-of-order chunks", () => 
   it("reflects a pulled note in live mode once its missing chunk arrives in a later remote write", async () => {
     const env = readCouchEnv();
     const settings = makeSettings(env, uniqueRemoteDbName("live-late-chunk"), {
-      syncMode: "live",
       encrypt: false,
     });
     const device = createLiveHarness("late-chunk", settings);
